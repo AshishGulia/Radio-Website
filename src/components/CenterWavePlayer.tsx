@@ -184,7 +184,7 @@ export function CenterWavePlayer({
   }, []);
 
   return (
-    <div className="relative flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#11131A]/95 p-6 h-full">
+    <div className="relative flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-black p-6 h-full">
       {/* Top readout */}
       <div className="w-full flex items-center justify-between text-xs text-slate-400">
         <span className="font-mono tabular-nums text-slate-300">
@@ -211,7 +211,7 @@ export function CenterWavePlayer({
           }`}
         />
 
-        {/* Large Center Play/Pause Button */}
+        {/* Large Center Play/Pause Button (decreased to 1/4 size) */}
         <button
           type="button"
           onClick={onTogglePlay}
@@ -221,23 +221,23 @@ export function CenterWavePlayer({
               : `Play ${station.name}`
           }
           aria-pressed={isPlaying}
-          className={`group relative z-10 flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4 focus-visible:ring-offset-[#11131A] cursor-pointer ${
+          className={`group relative z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2 focus-visible:ring-offset-black cursor-pointer ${
             isPlaying
-              ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#090A0F] shadow-[0_0_48px_rgba(255,90,31,0.45)] scale-100 hover:scale-[1.03]'
-              : 'border-white/25 bg-[#181B24] text-white shadow-[0_12px_36px_rgba(0,0,0,0.65)] hover:border-[#FF5A1F]/70 hover:bg-[#1E222E] hover:scale-[1.03]'
+              ? 'border-[#FF5A1F] bg-[#FF5A1F] text-black shadow-[0_0_14px_rgba(255,90,31,0.45)] scale-100 hover:scale-[1.03]'
+              : 'border-white/25 bg-[#111111] text-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.65)] hover:border-[#FF5A1F]/70 hover:bg-[#1a1a1a] hover:scale-[1.03]'
           }`}
         >
           <span
             aria-hidden="true"
-            className={`absolute inset-2 rounded-full border transition-colors ${
+            className={`absolute inset-1 rounded-full border transition-colors ${
               isPlaying ? 'border-black/15' : 'border-white/10'
             }`}
           />
           {isPlaying ? (
-            <Pause className="h-11 w-11 fill-current" strokeWidth={1.75} />
+            <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" strokeWidth={1.75} />
           ) : (
             <Play
-              className="h-11 w-11 translate-x-0.5 fill-current"
+              className="h-3.5 w-3.5 sm:h-4 sm:w-4 translate-x-0.5 fill-current"
               strokeWidth={1.75}
             />
           )}
@@ -251,13 +251,13 @@ export function CenterWavePlayer({
             type="button"
             onClick={onPrevStation}
             aria-label="Previous FM station"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#161922] text-slate-300 hover:border-white/25 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#0a0a0a] text-slate-300 hover:border-white/25 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
           >
-            <SkipBack className="h-4 w-4" />
+            <SkipBack className="h-3.5 w-3.5" />
           </button>
 
           <div className="min-w-0 text-center">
-            <p className="truncate text-sm font-semibold text-white">
+            <p className="truncate text-sm font-semibold text-slate-100">
               {station.name}
             </p>
             <p className="truncate text-xs text-slate-400">
@@ -269,17 +269,17 @@ export function CenterWavePlayer({
             type="button"
             onClick={onNextStation}
             aria-label="Next FM station"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#161922] text-slate-300 hover:border-white/25 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#0a0a0a] text-slate-300 hover:border-white/25 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
           >
-            <SkipForward className="h-4 w-4" />
+            <SkipForward className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Calibrated Frequency Preset Strip */}
+        {/* Clean frequency segments without button boxes */}
         <div
-          className="grid grid-cols-4 gap-1.5 pt-1"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-xs"
           role="group"
-          aria-label="FM frequency presets"
+          aria-label="FM frequency segments"
         >
           {stations.map((item) => {
             const active = item.id === station.id;
@@ -288,10 +288,10 @@ export function CenterWavePlayer({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectStation(item)}
-                className={`px-2 py-1.5 rounded-md font-mono text-[11px] tabular-nums transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
+                className={`font-mono text-xs transition-colors cursor-pointer focus-visible:outline-none ${
                   active
-                    ? 'bg-[#FF5A1F] text-[#090A0F] font-semibold'
-                    : 'bg-[#171A23] text-slate-400 hover:bg-[#1F2430] hover:text-slate-100'
+                    ? 'text-[#FF5A1F] font-semibold underline underline-offset-4'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {item.freqNumeric.toFixed(1)}

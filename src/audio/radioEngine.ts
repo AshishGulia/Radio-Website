@@ -258,6 +258,43 @@ class RadioAudioEngine {
     gain.connect(this.filterNode);
     src.start(startTime);
   }
+
+  private crackleTimer: number | null = null;
+
+  public setVinylCrackle(enabled: boolean): void {
+    if (enabled) {
+      this.ensureContext();
+      if (this.crackleTimer === null && this.ctx) {
+        this.crackleTimer = window.setInterval(() => {
+          if (!this.isPlaying || !this.ctx || !this.masterGain) return;
+          if (Math.random() < 0.45) {
+            const now = this.ctx.currentTime;
+            const buffer = this.ctx.createBuffer(1, 240, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < 240; i++) {
+              data[i] = (Math.random() * 2 - 1) * (Math.random() < 0.04 ? 0.85 : 0.04);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buffer;
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.018, now);
+            src.connect(gain);
+            if (this.filterNode) {
+              gain.connect(this.filterNode);
+            } else {
+              gain.connect(this.masterGain);
+            }
+            src.start(now);
+          }
+        }, 110);
+      }
+    } else {
+      if (this.crackleTimer !== null) {
+        window.clearInterval(this.crackleTimer);
+        this.crackleTimer = null;
+      }
+    }
+  }
 }
 
 export const radioEngine = new RadioAudioEngine();

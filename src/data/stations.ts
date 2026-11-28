@@ -1,4 +1,4 @@
-export type RadioRegion = 'All' | 'Asia' | 'Europe' | 'Americas' | 'Africa & ME';
+export type RadioRegion = 'All' | 'Asia' | 'Europe' | 'Americas' | 'Africa & ME' | 'Global';
 
 export interface StationSoundProfile {
   bpm: number;
@@ -16,7 +16,7 @@ export interface RadioStation {
   name: string;
   city: string;
   country: string;
-  region: Exclude<RadioRegion, 'All'>;
+  region: string;
   lat: number;
   lng: number;
   coordLabel: string;
@@ -29,7 +29,206 @@ export interface RadioStation {
   image: string;
   imageAlt: string;
   fallbackGradient: string;
+  url_resolved: string;
+  favicon: string;
+  tags: string;
   sound: StationSoundProfile;
+}
+
+export interface RadioBrowserStation {
+  stationuuid: string;
+  name: string;
+  url: string;
+  url_resolved: string;
+  favicon: string;
+  country: string;
+  countrycode: string;
+  state: string;
+  language: string;
+  votes: number;
+  tags: string;
+  codec: string;
+  bitrate: number;
+  homepage: string;
+}
+
+export const WORLD_COUNTRIES = [
+  "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+  "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia",
+  "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada",
+  "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic",
+  "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Estonia", "Ethiopia", "Fiji",
+  "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Guinea",
+  "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland",
+  "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan", "Latvia",
+  "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia",
+  "Maldives", "Mali", "Malta", "Mauritania", "Mauritius", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro",
+  "Morocco", "Mozambique", "Myanmar", "Namibia", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria",
+  "North Korea", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Paraguay", "Peru", "Philippines", "Poland",
+  "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saudi Arabia", "Senegal", "Serbia", "Sierra Leone", "Singapore",
+  "Slovakia", "Slovenia", "Somalia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden", "Switzerland",
+  "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan",
+  "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Venezuela", "Vietnam",
+  "Yemen", "Zambia", "Zimbabwe"
+];
+
+export const COUNTRY_COORDINATES: Record<string, [number, number]> = {
+  "Japan": [35.68, 139.65],
+  "United Kingdom": [51.5, -0.12],
+  "United States": [38.9, -77.03],
+  "Germany": [52.52, 13.40],
+  "France": [48.85, 2.35],
+  "Brazil": [-15.78, -47.92],
+  "India": [28.61, 77.20],
+  "Canada": [45.42, -75.69],
+  "Australia": [-35.28, 149.13],
+  "Italy": [41.90, 12.49],
+  "Spain": [40.41, -3.70],
+  "Russia": [55.75, 37.61],
+  "China": [39.90, 116.40],
+  "Mexico": [19.43, -99.13],
+  "Argentina": [-34.60, -58.38],
+  "South Africa": [-25.74, 28.18],
+  "Egypt": [30.04, 31.23],
+  "Nigeria": [9.07, 7.39],
+  "Iran": [35.68, 51.38],
+  "Turkey": [39.93, 32.85],
+  "South Korea": [37.56, 126.97],
+  "Indonesia": [-6.20, 106.84],
+  "Thailand": [13.75, 100.50],
+  "Vietnam": [21.02, 105.83],
+  "Colombia": [4.71, -74.07],
+  "Chile": [-33.44, -70.66],
+  "Netherlands": [52.36, 4.90],
+  "Switzerland": [46.94, 7.44],
+  "Sweden": [59.32, 18.06],
+  "Poland": [52.22, 21.01],
+  "Ukraine": [50.45, 30.52],
+  "New Zealand": [-41.28, 174.77],
+  "Greece": [37.98, 23.72],
+  "Portugal": [38.72, -9.13],
+  "Ireland": [53.34, -6.26],
+  "Norway": [59.91, 10.75],
+  "Denmark": [55.67, 12.56],
+  "Finland": [60.16, 24.93],
+  "Austria": [48.20, 16.37],
+  "Belgium": [50.85, 4.35],
+  "Czech Republic": [50.07, 14.43],
+  "Hungary": [47.49, 19.04],
+  "Romania": [44.42, 26.10],
+  "Israel": [31.76, 35.21],
+  "Saudi Arabia": [24.71, 46.67],
+  "United Arab Emirates": [24.45, 54.37],
+  "Pakistan": [33.68, 73.04],
+  "Bangladesh": [23.81, 90.41],
+  "Philippines": [14.59, 120.98],
+  "Malaysia": [3.13, 101.68],
+  "Singapore": [1.35, 103.81],
+  "Default": [20.0, 0.0]
+};
+
+export function cleanCountryName(country: string): string {
+  if (!country) return 'International';
+  let c = country.trim();
+  c = c.replace(/^Republic of\s+/i, '');
+  c = c.replace(/^Democratic Republic of the\s+/i, '');
+  c = c.replace(/^Democratic Republic of\s+/i, '');
+  c = c.replace(/^Russian Federation/i, 'Russia');
+  c = c.replace(/^Syrian Arab Republic/i, 'Syria');
+  c = c.replace(/^Iran, Islamic Republic of/i, 'Iran');
+  c = c.replace(/^Islamic Republic of Iran/i, 'Iran');
+  c = c.replace(/^Bolivia, Plurinational State of/i, 'Bolivia');
+  c = c.replace(/^Venezuela, Bolivarian Republic of/i, 'Venezuela');
+  c = c.replace(/^Korea, Republic of/i, 'South Korea');
+  c = c.replace(/^Korea, Democratic People's Republic of/i, 'North Korea');
+  c = c.replace(/^Taiwan, Province of China/i, 'Taiwan');
+  c = c.replace(/^Lao People's Democratic Republic/i, 'Laos');
+  c = c.replace(/^Viet Nam/i, 'Vietnam');
+  return c;
+}
+
+export async function fetchRadioBrowserStations(options: {
+  limit?: number;
+  offset?: number;
+  name?: string;
+  country?: string;
+  tag?: string;
+}): Promise<RadioStation[]> {
+  const limit = options.limit ?? 50;
+  const offset = options.offset ?? 0;
+  const params = new URLSearchParams({
+    limit: limit.toString(),
+    offset: offset.toString(),
+    hidebroken: 'true',
+    order: 'votes',
+    reverse: 'true',
+  });
+
+  if (options.name && options.name.trim()) {
+    params.append('name', options.name.trim());
+  }
+  if (options.country && options.country !== 'All Countries') {
+    params.append('country', options.country);
+  }
+  if (options.tag && options.tag !== 'All Genres') {
+    params.append('tag', options.tag);
+  }
+
+  try {
+    const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`);
+    if (!res.ok) throw new Error('Failed to fetch from Radio-Browser API');
+    const data: RadioBrowserStation[] = await res.json();
+
+    // Filter so only stations where url_resolved starts with https:// are displayed
+    const secureStations = data.filter((s) => s.url_resolved && s.url_resolved.startsWith('https://'));
+
+    return secureStations.map((s, idx) => {
+      const lat = 20 + (idx * 7) % 50 - 25;
+      const lng = -40 + (idx * 23) % 300 - 150;
+      const primaryTag = s.tags ? s.tags.split(',')[0].trim() : 'Ambient';
+      const cleanedCountry = cleanCountryName(s.country);
+      return {
+        id: s.stationuuid || `station-${idx}`,
+        frequency: `${(87.5 + (idx % 20) * 0.8).toFixed(1)} MHz`,
+        freqNumeric: Number((87.5 + (idx % 20) * 0.8).toFixed(1)),
+        name: s.name || 'Global FM Station',
+        city: s.state || cleanedCountry || 'Global Stream',
+        country: cleanedCountry || 'International',
+        region: 'Global',
+        lat,
+        lng,
+        coordLabel: `${lat.toFixed(2)}° N, ${lng.toFixed(2)}° E`,
+        showTitle: primaryTag ? `${primaryTag} Session` : 'Live Broadcast Session',
+        host: s.language || 'Resident DJ',
+        genre: primaryTag || 'Ambient & Live',
+        bitrate: s.bitrate ? `${s.bitrate} kbps ${s.codec || 'AAC'}` : '320 kbps AAC',
+        schedule: '24/7 Live Relay',
+        description: `Independent live broadcast from ${s.state || cleanedCountry}. Streamed via secure HTTPS relay.`,
+        image: s.favicon && s.favicon.startsWith('https://') ? s.favicon : '',
+        imageAlt: `${s.name} live broadcast booth`,
+        fallbackGradient: 'from-slate-900 via-zinc-900 to-blue-950',
+        url_resolved: s.url_resolved,
+        favicon: s.favicon && s.favicon.startsWith('https://') ? s.favicon : '',
+        tags: s.tags || '',
+        sound: {
+          bpm: 96,
+          chords: [
+            [261.63, 329.63, 392.0, 493.88],
+            [220.0, 261.63, 329.63, 392.0],
+            [174.61, 220.0, 261.63, 329.63],
+            [196.0, 246.94, 293.66, 349.23],
+          ],
+          arpScale: [523.25, 587.33, 659.25, 783.99, 987.77],
+          waveform: 'triangle',
+          filterCutoff: 1200,
+          grooveStyle: 'ambient',
+        },
+      };
+    });
+  } catch (err) {
+    console.error('Radio-Browser fetch error:', err);
+    return [];
+  }
 }
 
 export const HERO_STUDIO_IMAGE =
@@ -57,6 +256,9 @@ export const RADIO_STATIONS: RadioStation[] = [
     image: '/src/assets/images/station_tokyo_night_1795710073901.jpg',
     imageAlt: 'Intimate Tokyo listening bar and FM radio booth with glowing tube amplifier and vinyl shelves',
     fallbackGradient: 'from-amber-950 via-slate-900 to-indigo-950',
+    url_resolved: 'https://stream.zeno.fm/f3wvbbqmdg8uv',
+    favicon: '',
+    tags: 'ambient,synth,tokyo',
     sound: {
       bpm: 88,
       chords: [
@@ -92,6 +294,9 @@ export const RADIO_STATIONS: RadioStation[] = [
     image: '/src/assets/images/station_london_session_1795710074320.jpg',
     imageAlt: 'London independent radio studio desk with silver microphone, vinyl crate, and warm tungsten lamp',
     fallbackGradient: 'from-emerald-950 via-slate-900 to-blue-950',
+    url_resolved: 'https://stream.zeno.fm/0r0p77qt3xhvv',
+    favicon: '',
+    tags: 'dub,breakbeat,london',
     sound: {
       bpm: 118,
       chords: [
@@ -104,216 +309,6 @@ export const RADIO_STATIONS: RadioStation[] = [
       waveform: 'sawtooth',
       filterCutoff: 780,
       grooveStyle: 'dub',
-    },
-  },
-  {
-    id: 'mumbai-marine',
-    frequency: '91.1 MHz',
-    freqNumeric: 91.1,
-    name: 'Marine Drive Dusk',
-    city: 'Mumbai',
-    country: 'India',
-    region: 'Asia',
-    lat: 19.076,
-    lng: 72.8777,
-    coordLabel: '19.08° N, 72.88° E',
-    showTitle: 'Arabian Sea Twilight Modular',
-    host: 'Arjun Deshmukh',
-    genre: 'Indo-Electronic & Synth',
-    bitrate: '320 kbps AAC',
-    schedule: '18:30 – 21:30 IST',
-    description:
-      'Coastal rooftop broadcasts blending modal synth textures, acoustic percussion, and dusk-hour Mumbai grooves.',
-    image: '/src/assets/images/station_mumbai_dusk_1795710074747.jpg',
-    imageAlt: 'Mumbai sea-facing rooftop music studio at magenta and gold twilight with analog synthesizer and turntable',
-    fallbackGradient: 'from-rose-950 via-slate-900 to-amber-950',
-    sound: {
-      bpm: 96,
-      chords: [
-        [164.81, 220.0, 246.94, 329.63],
-        [146.83, 196.0, 220.0, 293.66],
-        [130.81, 164.81, 196.0, 246.94],
-        [146.83, 185.0, 220.0, 277.18],
-      ],
-      arpScale: [329.63, 369.99, 440.0, 493.88, 659.25],
-      waveform: 'triangle',
-      filterCutoff: 1320,
-      grooveStyle: 'ambient',
-    },
-  },
-  {
-    id: 'rio-teresa',
-    frequency: '101.6 MHz',
-    freqNumeric: 101.6,
-    name: 'Santa Teresa Sound',
-    city: 'Rio de Janeiro',
-    country: 'Brazil',
-    region: 'Americas',
-    lat: -22.9068,
-    lng: -43.1729,
-    coordLabel: '22.91° S, 43.17° W',
-    showTitle: 'Hilltop Bossa & Analog Soul',
-    host: 'Camila Ferreira',
-    genre: 'MPB, Bossa & Boogie',
-    bitrate: '320 kbps AAC',
-    schedule: '17:00 – 20:00 BRT',
-    description:
-      'Sun-drenched Brazilian jazz-funk, lush acoustic guitar voicings, and open-air sound-system sessions above Guanabara Bay.',
-    image: '/src/assets/images/station_rio_terrace_1795710075027.jpg',
-    imageAlt: 'Rio de Janeiro hilltop sound studio terrace overlooking bay at coral sunset with wooden speakers',
-    fallbackGradient: 'from-orange-950 via-slate-900 to-teal-950',
-    sound: {
-      bpm: 106,
-      chords: [
-        [174.61, 220.0, 261.63, 329.63],
-        [196.0, 233.08, 293.66, 349.23],
-        [164.81, 196.0, 246.94, 293.66],
-        [146.83, 174.61, 220.0, 261.63],
-      ],
-      arpScale: [349.23, 440.0, 523.25, 587.33, 659.25],
-      waveform: 'sine',
-      filterCutoff: 1450,
-      grooveStyle: 'bossa',
-    },
-  },
-  {
-    id: 'berlin-kreuzberg',
-    frequency: '89.5 MHz',
-    freqNumeric: 89.5,
-    name: 'Kreuzberg Analog',
-    city: 'Berlin',
-    country: 'Germany',
-    region: 'Europe',
-    lat: 52.52,
-    lng: 13.405,
-    coordLabel: '52.52° N, 13.41° E',
-    showTitle: 'Nocturnal Tape Delay Lab',
-    host: 'Lukas Weber',
-    genre: 'Dub Techno & Minimal',
-    bitrate: '320 kbps AAC',
-    schedule: '00:00 – 04:00 CET',
-    description:
-      'Deep hypnotic chord washes, tape-saturated sub pulses, and midnight studio transmissions from Kreuzberg.',
-    image: HERO_STUDIO_IMAGE,
-    imageAlt: 'Architectural dark broadcast studio overlooking illuminated night skyline with warm amber console meters',
-    fallbackGradient: 'from-slate-900 via-zinc-900 to-blue-950',
-    sound: {
-      bpm: 120,
-      chords: [
-        [130.81, 155.56, 196.0, 233.08],
-        [130.81, 155.56, 196.0, 233.08],
-        [116.54, 138.59, 174.61, 207.65],
-        [123.47, 146.83, 185.0, 220.0],
-      ],
-      arpScale: [261.63, 311.13, 392.0, 466.16, 523.25],
-      waveform: 'sawtooth',
-      filterCutoff: 680,
-      grooveStyle: 'dub',
-    },
-  },
-  {
-    id: 'ny-les',
-    frequency: '96.8 MHz',
-    freqNumeric: 96.8,
-    name: 'Lower East Wave',
-    city: 'New York',
-    country: 'United States',
-    region: 'Americas',
-    lat: 40.7128,
-    lng: -74.006,
-    coordLabel: '40.71° N, 74.01° W',
-    showTitle: 'After-Hours Jazz & Lo-Fi',
-    host: 'Devon Brooks',
-    genre: 'Spiritual Jazz & Soul',
-    bitrate: '320 kbps AAC',
-    schedule: '22:00 – 01:00 EST',
-    description:
-      'Velvet Rhodes harmonies, brushed snare textures, and rare private-press jazz records from Manhattan.',
-    image: HERO_STUDIO_IMAGE,
-    imageAlt: 'Late-night broadcast console overlooking Manhattan-style lit city skyline',
-    fallbackGradient: 'from-blue-950 via-slate-900 to-amber-950',
-    sound: {
-      bpm: 84,
-      chords: [
-        [146.83, 174.61, 220.0, 261.63, 329.63],
-        [196.0, 246.94, 293.66, 349.23, 440.0],
-        [130.81, 164.81, 196.0, 246.94, 293.66],
-        [110.0, 138.59, 164.81, 196.0, 261.63],
-      ],
-      arpScale: [293.66, 349.23, 440.0, 523.25, 659.25],
-      waveform: 'sine',
-      filterCutoff: 1200,
-      grooveStyle: 'jazz',
-    },
-  },
-  {
-    id: 'nairobi-kilimani',
-    frequency: '106.4 MHz',
-    freqNumeric: 106.4,
-    name: 'Kilimani Groove',
-    city: 'Nairobi',
-    country: 'Kenya',
-    region: 'Africa & ME',
-    lat: -1.2921,
-    lng: 36.8219,
-    coordLabel: '1.29° S, 36.82° E',
-    showTitle: 'East African Synth & Highlife',
-    host: 'Zuri Ochieng',
-    genre: 'Afro-Fusion & Synth Funk',
-    bitrate: '320 kbps AAC',
-    schedule: '19:00 – 22:00 EAT',
-    description:
-      'Poly-rhythmic percussion, warm analog brass leads, and vibrant East African vinyl rarities.',
-    image: '/src/assets/images/station_rio_terrace_1795710075027.jpg',
-    imageAlt: 'Warm sunset broadcast terrace with wooden acoustic speakers and analog mixing desk',
-    fallbackGradient: 'from-amber-950 via-stone-900 to-emerald-950',
-    sound: {
-      bpm: 112,
-      chords: [
-        [196.0, 246.94, 293.66, 349.23],
-        [220.0, 261.63, 329.63, 392.0],
-        [174.61, 220.0, 261.63, 329.63],
-        [196.0, 246.94, 293.66, 392.0],
-      ],
-      arpScale: [392.0, 440.0, 493.88, 587.33, 659.25],
-      waveform: 'triangle',
-      filterCutoff: 1380,
-      grooveStyle: 'bossa',
-    },
-  },
-  {
-    id: 'seoul-seongsu',
-    frequency: '93.7 MHz',
-    freqNumeric: 93.7,
-    name: 'Seongsu Vinyl Club',
-    city: 'Seoul',
-    country: 'South Korea',
-    region: 'Asia',
-    lat: 37.5665,
-    lng: 126.978,
-    coordLabel: '37.57° N, 126.98° E',
-    showTitle: 'Midnight Velvet & Balearic',
-    host: 'Jisoo Park',
-    genre: 'Balearic & Neo-Soul',
-    bitrate: '320 kbps AAC',
-    schedule: '21:00 – 00:00 KST',
-    description:
-      'Silky synth basslines, sunlit Balearic guitars, and curated Seoul underground beats.',
-    image: '/src/assets/images/station_tokyo_night_1795710073901.jpg',
-    imageAlt: 'Warm wood-lined vinyl listening room with glowing tubes and colorful record library',
-    fallbackGradient: 'from-indigo-950 via-slate-900 to-rose-950',
-    sound: {
-      bpm: 98,
-      chords: [
-        [174.61, 207.65, 261.63, 311.13],
-        [155.56, 196.0, 233.08, 293.66],
-        [130.81, 155.56, 196.0, 246.94],
-        [155.56, 196.0, 233.08, 261.63],
-      ],
-      arpScale: [311.13, 349.23, 392.0, 466.16, 523.25],
-      waveform: 'sine',
-      filterCutoff: 1250,
-      grooveStyle: 'jazz',
     },
   },
 ];

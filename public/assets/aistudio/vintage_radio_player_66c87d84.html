@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vintage Radio Player — Brass &amp; Velvet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C8A45D',
+        'light-primary': '#775A1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C8A45D',
+        'light-on-primary-container': '#513A00',
+        'light-secondary': '#6C5C3F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F6E0BB',
+        'light-on-secondary-container': '#726245',
+        'light-tertiary': '#4B5D8B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FFF8F2',
+        'light-surface-container-low': '#FBF2E9',
+        'light-surface-container': '#F5EDE4',
+        'light-surface-container-high': '#EFE7DE',
+        'light-on-surface': '#1E1B16',
+        'light-on-surface-variant': '#4D4639',
+        'light-outline': '#7F7667',
+        'light-outline-variant': '#D1C5B4',
+        'dark-primary': '#E8C177',
+        'dark-on-primary': '#402D00',
+        'dark-primary-container': '#C8A45D',
+        'dark-on-primary-container': '#513A00',
+        'dark-secondary': '#D9C4A0',
+        'dark-on-secondary': '#3B2F15',
+        'dark-secondary-container': '#55472C',
+        'dark-on-secondary-container': '#CAB693',
+        'dark-tertiary': '#B3C6F9',
+        'dark-on-tertiary': '#1B2F5A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-surface': '#16130E',
+        'dark-surface-container-low': '#1E1B16',
+        'dark-surface-container': '#221F1A',
+        'dark-surface-container-high': '#2D2924',
+        'dark-on-surface': '#E9E1D9',
+        'dark-on-surface-variant': '#D1C5B4',
+        'dark-outline': '#9A8F80',
+        'dark-outline-variant': '#4D4639',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    /* Crystal-clear 3D recessed hardware speaker grille mesh */
+    .speaker-mesh {
+      background-color: #0B0907;
+      background-image:
+        linear-gradient(90deg, rgba(212, 175, 95, 0.8) 1.5px, transparent 1.5px),
+        linear-gradient(0deg, rgba(212, 175, 95, 0.8) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 42% 35%, rgba(242, 206, 128, 0.16), transparent 68%);
+      background-size: 6px 6px, 6px 6px, 100% 100%;
+      box-shadow:
+        inset 0 5px 14px rgba(0, 0, 0, 0.96),
+        inset 0 -2px 6px rgba(232, 193, 119, 0.18),
+        0 1px 0 rgba(232, 193, 119, 0.45);
+    }
+
+    /* Radial brushed brass finish shared by volume knob and all 3 main buttons */
+    .brushed-brass {
+      background:
+        conic-gradient(
+          from 20deg,
+          #8E6F32 0deg,
+          #E8C57B 50deg,
+          #AC8840 110deg,
+          #F2D492 175deg,
+          #7F6127 235deg,
+          #DEC07C 300deg,
+          #8E6F32 360deg
+        );
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 248, 224, 0.7),
+        0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Flat radial brushed-brass key finish matching the volume knob */
+    .brushed-brass-key {
+      background:
+        conic-gradient(
+          from 20deg,
+          #8E6F32 0deg,
+          #E8C57B 50deg,
+          #AC8840 110deg,
+          #F2D492 175deg,
+          #7F6127 235deg,
+          #DEC07C 300deg,
+          #8E6F32 360deg
+        );
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 248, 226, 0.7),
+        0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .brushed-brass-key:hover {
+      filter: brightness(1.06);
+    }
+
+    .brushed-brass-key:active {
+      filter: brightness(0.92);
+    }
+
+    /* Sleek slender telescopic antenna angled up-right from top-left */
+    .telescopic-antenna {
+      background: linear-gradient(90deg, #6B501B 0%, #F7E1AB 42%, #B8934A 78%, #523B10 100%);
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    /* 3D Physical Radio Gadget Chassis */
+    .chassis-leather {
+      background:
+        linear-gradient(175deg, rgba(255, 240, 200, 0.08) 0%, transparent 18%),
+        radial-gradient(circle at 50% 0%, #24201B 0%, #14120E 58%, #0A0907 100%);
+      box-shadow:
+        inset 0 2px 2px rgba(242, 212, 146, 0.52),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.95),
+        0 8px 0 #1C1710,
+        0 10px 0 #6B5120,
+        0 26px 44px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Recessed matte-black display bezel with subtle 3D glass sheen */
+    .display-bezel {
+      background:
+        linear-gradient(135deg, rgba(255, 246, 224, 0.07) 0%, rgba(255, 246, 224, 0.01) 42%, transparent 43%),
+        linear-gradient(180deg, #080705 0%, #100E0B 100%);
+      box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.98),
+        0 1px 0 rgba(232, 193, 119, 0.65);
+    }
+  </style>
+</head>
+<body class="bg-transparent text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[1024px] w-full max-w-xl mx-auto px-page-margin py-gutter-lg flex flex-col items-center justify-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Main Interactive Vintage Radio Hardware -->
+    <main class="w-full">
+      <section aria-label="Interactive Vintage Radio" class="relative pt-44 pb-6">
+
+        <!-- Sleek, Extended Telescopic Antenna mounted on Top-Left, angled upward-right -->
+        <div aria-hidden="true" class="absolute left-10 top-0 w-1 h-52 origin-bottom rotate-[36deg] rounded-full telescopic-antenna z-0">
+          <div class="absolute -top-1.5 -left-0.5 w-2 h-2 rounded-full brushed-brass"></div>
+        </div>
+
+        <!-- Top Knurled 3D Brass Knobs on Chassis Edge -->
+        <div class="flex items-end justify-between px-12 relative z-10">
+          <div class="w-9 h-4 rounded-t-sm brushed-brass border-x border-t border-dark-primary"></div>
+          <div class="w-9 h-4 rounded-t-sm brushed-brass border-x border-t border-dark-primary"></div>
+        </div>
+
+        <!-- Radio Chassis Outer Frame (3D Gadget Body + Side Lugs + Rubber Feet) -->
+        <div class="relative z-10">
+          <!-- Left & Right Side 3D Strap Lugs -->
+          <div aria-hidden="true" class="absolute -left-2 top-8 w-2 h-4 rounded-l-sm brushed-brass"></div>
+          <div aria-hidden="true" class="absolute -right-2 top-8 w-2 h-4 rounded-r-sm brushed-brass"></div>
+
+          <div class="rounded-xl chassis-leather border border-dark-primary p-gutter-sm">
+            <!-- Inner Gold Trim Border -->
+            <div class="rounded-lg border border-dark-primary/70 p-gutter-sm grid grid-cols-12 gap-gutter-sm">
+
+              <!-- LEFT COLUMN: Asymmetric Taller Speaker Mesh (~2/3) + Compact Volume Knob (~1/3) -->
+              <div class="col-span-5 flex flex-col gap-gutter-sm">
+                <!-- Extended Gold Speaker Mesh Grille -->
+                <div aria-label="Radio speaker grille" class="speaker-mesh rounded-md min-h-[212px] w-full flex items-center justify-center relative overflow-hidden">
+                  <div id="speaker-pulse" class="w-16 h-16 rounded-full border border-dark-primary/15 opacity-40 transition-transform duration-surface-enter ease-surface-enter"></div>
+                </div>
+
+                <!-- Compact Bottom-Left Volume Knob Compartment -->
+                <div class="rounded-md bg-dark-surface border border-dark-outline-variant/60 py-gutter-sm flex items-center justify-center">
+                  <button id="volume-knob" type="button" aria-label="Adjust volume (72%)" title="Volume: 72%" class="w-14 h-14 rounded-full brushed-brass border border-dark-primary flex items-center justify-center cursor-pointer transition-transform duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary" style="transform: rotate(35deg);">
+                    <span class="w-1 h-3.5 rounded-full bg-dark-on-primary -translate-y-3.5"></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- RIGHT COLUMN: Asymmetric Upper Display (~1/2) + Lower 3 Media Keys (~1/2) -->
+              <div class="col-span-7 flex flex-col justify-between gap-gutter-sm">
+                <!-- Recessed Matte-Black Station & Now Playing Display -->
+                <div class="display-bezel rounded-md px-gutter-md py-gutter-md flex flex-col items-center justify-center text-center min-h-[164px] gap-gutter-xs">
+                  <span id="station-status" class="font-label text-label-sm text-dark-secondary uppercase tracking-wider" data-design-text-token="label-sm">Now Playing • ON AIR</span>
+                  <h1 id="station-freq" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-primary tabular-nums text-balance">98.3 FM</h1>
+                  <p id="station-meta" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-dark-secondary">California, USA • Pop</p>
+                  <div class="w-full pt-gutter-xs mt-gutter-xs border-t border-dark-outline-variant/50 flex flex-col gap-gutter-xs">
+                    <h2 id="program-title" class="font-title text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Pacific Coast Morning Pop</h2>
+                    <p id="program-host" class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Hosted by Elena Vance • Los Angeles</p>
+                  </div>
+                </div>
+
+                <!-- Horizontal Gold Trim Divider -->
+                <div class="h-px w-full bg-dark-primary/40"></div>
+
+                <!-- Lower-Right 3 Radial Brushed-Gold Media Buttons -->
+                <div class="py-gutter-sm flex items-center justify-center">
+                  <div class="grid grid-cols-3 gap-gutter-md w-full max-w-[240px]">
+                    <!-- Previous Button -->
+                    <button id="btn-prev" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Previous station" class="w-full aspect-square rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+                      <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">skip_previous</span>
+                    </button>
+
+                    <!-- Play / Pause Button -->
+                    <button id="btn-play" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause broadcast" aria-pressed="true" class="w-full aspect-square rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+                      <span id="play-icon" class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+                    </button>
+
+                    <!-- Next Button -->
+                    <button id="btn-next" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next station" class="w-full aspect-square rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+                      <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">skip_next</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 3D Hardware Rubber Feet -->
+          <div class="flex items-start justify-between px-10">
+            <div class="w-10 h-2.5 rounded-b-md bg-dark-surface border-x border-b border-dark-outline-variant shadow-md"></div>
+            <div class="w-10 h-2.5 rounded-b-md bg-dark-surface border-x border-b border-dark-outline-variant shadow-md"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var stations = [
+        {
+          freq: '98.3 FM',
+          meta: 'California, USA • Pop',
+          program: 'Pacific Coast Morning Pop',
+          host: 'Hosted by Elena Vance • Los Angeles'
+        },
+        {
+          freq: '104.5 FM',
+          meta: 'New York, USA • Jazz',
+          program: 'Velvet Brass & Midnight Jazz',
+          host: 'Hosted by Marcus Cole • Manhattan'
+        },
+        {
+          freq: '91.7 FM',
+          meta: 'London, UK • Indie',
+          program: 'Thames Studio Sessions',
+          host: 'Hosted by Clara Bennett • Soho'
+        },
+        {
+          freq: '101.1 FM',
+          meta: 'Tokyo, JP • City Pop',
+          program: 'Shibuya Sunset Analog',
+          host: 'Hosted by Kenji Sato • Shibuya'
+        }
+      ];
+
+      var currentIndex = 0;
+      var isPlaying = true;
+      var volume = 72;
+
+      var freqEl = document.getElementById('station-freq');
+      var metaEl = document.getElementById('station-meta');
+      var statusEl = document.getElementById('station-status');
+      var programEl = document.getElementById('program-title');
+      var hostEl = document.getElementById('program-host');
+      var playBtn = document.getElementById('btn-play');
+      var playIcon = document.getElementById('play-icon');
+      var speakerPulse = document.getElementById('speaker-pulse');
+      var volumeKnob = document.getElementById('volume-knob');
+
+      function renderStation() {
+        var s = stations[currentIndex];
+        freqEl.textContent = s.freq;
+        metaEl.textContent = s.meta;
+        programEl.textContent = s.program;
+        hostEl.textContent = s.host;
+      }
+
+      function renderPlayback() {
+        playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        playBtn.setAttribute('aria-pressed', String(isPlaying));
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause broadcast' : 'Play broadcast');
+        statusEl.textContent = isPlaying ? 'Now Playing • ON AIR' : 'Now Playing • PAUSED';
+        speakerPulse.style.transform = isPlaying ? 'scale(1)' : 'scale(0.85)';
+      }
+
+      function renderVolume() {
+        var angle = -135 + (volume / 100) * 270;
+        volumeKnob.style.transform = 'rotate(' + angle + 'deg)';
+        volumeKnob.setAttribute('aria-label', 'Adjust volume (' + volume + '%)');
+        volumeKnob.setAttribute('title', 'Volume: ' + volume + '%');
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', function () {
+        currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+        renderStation();
+      });
+
+      document.getElementById('btn-next').addEventListener('click', function () {
+        currentIndex = (currentIndex + 1) % stations.length;
+        renderStation();
+      });
+
+      playBtn.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        renderPlayback();
+      });
+
+      volumeKnob.addEventListener('click', function () {
+        volume = (volume + 10) > 100 ? 10 : volume + 10;
+        renderVolume();
+      });
+
+      renderStation();
+      renderPlayback();
+      renderVolume();
+    })();
+  </script>
+
+
+</body></html>

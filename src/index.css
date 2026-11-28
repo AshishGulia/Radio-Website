@@ -19,6 +19,93 @@
   }
 }
 
+/* Crystal-clear 3D recessed hardware speaker grille mesh */
+.speaker-mesh {
+  background-color: #0B0907;
+  background-image:
+    linear-gradient(90deg, rgba(212, 175, 95, 0.8) 1.5px, transparent 1.5px),
+    linear-gradient(0deg, rgba(212, 175, 95, 0.8) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 42% 35%, rgba(242, 206, 128, 0.16), transparent 68%);
+  background-size: 6px 6px, 6px 6px, 100% 100%;
+  box-shadow:
+    inset 0 5px 14px rgba(0, 0, 0, 0.96),
+    inset 0 -2px 6px rgba(232, 193, 119, 0.18),
+    0 1px 0 rgba(232, 193, 119, 0.45);
+}
+
+/* Radial brushed brass finish shared by volume knob and all 3 main buttons */
+.brushed-brass {
+  background:
+    conic-gradient(
+      from 20deg,
+      #8E6F32 0deg,
+      #E8C57B 50deg,
+      #AC8840 110deg,
+      #F2D492 175deg,
+      #7F6127 235deg,
+      #DEC07C 300deg,
+      #8E6F32 360deg
+    );
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 248, 224, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Flat radial brushed-brass key finish matching the volume knob */
+.brushed-brass-key {
+  background:
+    conic-gradient(
+      from 20deg,
+      #8E6F32 0deg,
+      #E8C57B 50deg,
+      #AC8840 110deg,
+      #F2D492 175deg,
+      #7F6127 235deg,
+      #DEC07C 300deg,
+      #8E6F32 360deg
+    );
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 248, 226, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.brushed-brass-key:hover {
+  filter: brightness(1.06);
+}
+
+.brushed-brass-key:active {
+  filter: brightness(0.92);
+}
+
+/* Sleek slender telescopic antenna angled up-right from top-left */
+.telescopic-antenna {
+  background: linear-gradient(90deg, #6B501B 0%, #F7E1AB 42%, #B8934A 78%, #523B10 100%);
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.75);
+}
+
+/* 3D Physical Radio Gadget Chassis */
+.chassis-leather {
+  background:
+    linear-gradient(175deg, rgba(255, 240, 200, 0.08) 0%, transparent 18%),
+    radial-gradient(circle at 50% 0%, #24201B 0%, #14120E 58%, #0A0907 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(242, 212, 146, 0.52),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.95),
+    0 8px 0 #1C1710,
+    0 10px 0 #6B5120,
+    0 26px 44px rgba(0, 0, 0, 0.72);
+}
+
+/* Recessed matte-black display bezel with subtle 3D glass sheen */
+.display-bezel {
+  background:
+    linear-gradient(135deg, rgba(255, 246, 224, 0.07) 0%, rgba(255, 246, 224, 0.01) 42%, transparent 43%),
+    linear-gradient(180deg, #080705 0%, #100E0B 100%);
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.98),
+    0 1px 0 rgba(232, 193, 119, 0.65);
+}
+
 @keyframes fm-beacon-ring {
   0% {
     transform: translate(-50%, -50%) scale(0.5);
@@ -55,56 +142,4 @@
 
 .fm-beacon-core {
   animation: fm-beacon-core 1.2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fm-beacon-ring,
-  .fm-beacon-ring-delayed,
-  .fm-beacon-core {
-    animation: none;
-  }
-}
-
-/* Precision range slider for radio volume */
-input[type="range"].radio-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-input[type="range"].radio-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-input[type="range"].radio-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #ff5a1f;
-  margin-top: -5px;
-  border: 2px solid #090a0f;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-input[type="range"].radio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-}
-
-input[type="range"].radio-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-input[type="range"].radio-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #ff5a1f;
-  border: 2px solid #090a0f;
 }

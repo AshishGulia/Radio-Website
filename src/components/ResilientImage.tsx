@@ -18,7 +18,9 @@ export function ResilientImage({
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  const isValidSrc = src && src.trim() !== '' && src.startsWith('https://');
+
+  if (failed || !isValidSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br ${fallbackGradient} p-6 text-center ${className}`}

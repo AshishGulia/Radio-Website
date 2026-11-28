@@ -9,13 +9,15 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import countriesAtlas from 'world-atlas/countries-110m.json';
 import { Crosshair, MapPin } from 'lucide-react';
-import type { RadioStation } from '../data/stations';
+import { COUNTRY_COORDINATES, type RadioStation } from '../data/stations';
 
 interface StableGlobeMapProps {
   stations: RadioStation[];
   activeStation: RadioStation;
   isPlaying: boolean;
   onSelectStation: (station: RadioStation) => void;
+  hoveredCoord?: [number, number] | null;
+  selectedCountry?: string | null;
 }
 
 interface ProjectedMarker {
@@ -30,6 +32,8 @@ export function StableGlobeMap({
   activeStation,
   isPlaying,
   onSelectStation,
+  hoveredCoord,
+  selectedCountry,
 }: StableGlobeMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -51,7 +55,7 @@ export function StableGlobeMap({
 
   const [isCustomPan, setIsCustomPan] = useState(false);
   const [markers, setMarkers] = useState<ProjectedMarker[]>([]);
-  const [globeSize, setGlobeSize] = useState(310);
+  const [globeSize, setGlobeSize] = useState(560);
 
   const worldGeo = useMemo(() => {
     const topo = countriesAtlas as unknown as Topology<{
@@ -64,17 +68,36 @@ export function StableGlobeMap({
 
   // Smoothly focus the stable globe onto the newly selected FM station
   useEffect(() => {
-    targetRotRef.current = [-activeStation.lng, -activeStation.lat * 0.72];
-    setIsCustomPan(false);
-  }, [activeStation.id, activeStation.lng, activeStation.lat]);
+    if (!selectedCountry) {
+      targetRotRef.current = [-activeStation.lng, -activeStation.lat * 0.72];
+      setIsCustomPan(false);
+    }
+  }, [activeStation.id, activeStation.lng, activeStation.lat, selectedCountry]);
 
-  // Measure container cleanly so globe stays crisp and unclipped
+  // Smoothly rotate globe and enlarge country map when a country is selected
+  useEffect(() => {
+    if (selectedCountry && COUNTRY_COORDINATES[selectedCountry]) {
+      const [lat, lng] = COUNTRY_COORDINATES[selectedCountry];
+      targetRotRef.current = [-lng, -lat * 0.72];
+      setIsCustomPan(false);
+    }
+  }, [selectedCountry]);
+
+  // Smoothly rotate globe to hovered country/station coord
+  useEffect(() => {
+    if (hoveredCoord) {
+      targetRotRef.current = [-hoveredCoord[1], -hoveredCoord[0] * 0.72];
+      setIsCustomPan(false);
+    }
+  }, [hoveredCoord]);
+
+  // Measure container cleanly so globe stays crisp and unclipped at 2x size
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const updateSize = () => {
       const w = el.clientWidth;
-      const next = Math.max(240, Math.min(340, w - 16));
+      const next = Math.max(480, Math.min(680, w - 16));
       setGlobeSize(next);
     };
     updateSize();
@@ -83,7 +106,7 @@ export function StableGlobeMap({
     return () => ro.disconnect();
   }, []);
 
-  // Render stable orthographic globe and synchronize HTML blinking beacon coordinates
+  // Render stable orthographic globe
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -101,7 +124,6 @@ export function StableGlobeMap({
       const [curLng, curLat] = currentRotRef.current;
       const [tgtLng, tgtLat] = targetRotRef.current;
 
-      // Shortest-angle longitude interpolation for smooth stable transitions
       let dLng = tgtLng - curLng;
       while (dLng > 180) dLng -= 360;
       while (dLng < -180) dLng += 360;
@@ -115,7 +137,9 @@ export function StableGlobeMap({
       }
 
       const [rotLng, rotLat] = currentRotRef.current;
-      const radius = globeSize * 0.455;
+      const baseRadius = globeSize * 0.455;
+      // Enlarge country map (zoom in) when a country is selected
+      const radius = selectedCountry ? baseRadius * 1.7 : baseRadius;
       const cx = globeSize / 2;
       const cy = globeSize / 2;
 
@@ -186,9 +210,13 @@ export function StableGlobeMap({
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Compute visible markers for interactive DOM overlay
+      // Compute visible markers: when a country is selected, show its stations across different locations. Otherwise clean globe (no dots).
       const centerGeo: [number, number] = [-rotLng, -rotLat];
-      const nextMarkers: ProjectedMarker[] = stations.map((st) => {
+      const targetStations = selectedCountry
+        ? stations.filter((s) => s.country.toLowerCase() === selectedCountry.toLowerCase())
+        : stations.filter((s) => s.id === activeStation.id);
+
+      const nextMarkers: ProjectedMarker[] = targetStations.map((st) => {
         const dist = geoDistance([st.lng, st.lat], centerGeo);
         const visible = dist < Math.PI / 2 - 0.05;
         const pt = projection([st.lng, st.lat]);
@@ -218,7 +246,7 @@ export function StableGlobeMap({
 
     rafId = requestAnimationFrame(renderGlobe);
     return () => cancelAnimationFrame(rafId);
-  }, [globeSize, graticule, stations, worldGeo, activeStation.id, isCustomPan]);
+  }, [globeSize, graticule, stations, worldGeo, activeStation.id, isCustomPan, selectedCountry]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -244,13 +272,13 @@ export function StableGlobeMap({
     currentRotRef.current = [nextLng, nextLat];
     targetRotRef.current = [nextLng, nextLat];
 
-    // Trigger immediate redraw while dragging
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const radius = globeSize * 0.455;
+    const baseRadius = globeSize * 0.455;
+    const radius = selectedCountry ? baseRadius * 1.7 : baseRadius;
     const cx = globeSize / 2;
     const cy = globeSize / 2;
     const projection = geoOrthographic()
@@ -299,8 +327,12 @@ export function StableGlobeMap({
     ctx.stroke();
 
     const centerGeo: [number, number] = [-nextLng, -nextLat];
+    const targetStations = selectedCountry
+      ? stations.filter((s) => s.country.toLowerCase() === selectedCountry.toLowerCase())
+      : stations.filter((s) => s.id === activeStation.id);
+
     setMarkers(
-      stations.map((st) => {
+      targetStations.map((st) => {
         const dist = geoDistance([st.lng, st.lat], centerGeo);
         const visible = dist < Math.PI / 2 - 0.05;
         const pt = projection([st.lng, st.lat]);
@@ -326,16 +358,16 @@ export function StableGlobeMap({
   return (
     <div
       id="globe"
-      className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11131A]/95 p-6 h-full"
+      className="flex flex-col items-center justify-center w-full"
     >
       {/* Header row */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 w-full max-w-xl mb-4">
         <div>
-          <h2 className="text-sm font-semibold text-white">
-            Live Transmitter Globe
+          <h2 className="text-sm font-semibold text-slate-100">
+            {selectedCountry ? `${selectedCountry} Transmitter Map` : 'Live Transmitter Globe'}
           </h2>
           <p className="text-xs text-slate-400">
-            Drag to rotate · Click any pin to tune
+            {selectedCountry ? 'Enlarged country view with daily updated channels' : 'Drag to rotate · Click any pin to tune'}
           </p>
         </div>
 
@@ -343,7 +375,7 @@ export function StableGlobeMap({
           type="button"
           onClick={handleRecenter}
           title="Center globe on active FM station"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#171A23] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-white/25 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+          className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0a0a0a] px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-white/25 hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
         >
           <Crosshair className="h-3.5 w-3.5 text-[#FF5A1F]" />
           <span>Center FM</span>
@@ -353,7 +385,7 @@ export function StableGlobeMap({
       {/* Stable Globe Viewport */}
       <div
         ref={containerRef}
-        className="relative flex items-center justify-center my-2 select-none"
+        className="relative flex items-center justify-center my-2 select-none w-full"
       >
         <div
           onPointerDown={handlePointerDown}
@@ -370,7 +402,7 @@ export function StableGlobeMap({
             className="block"
           />
 
-          {/* Interactive FM Station Pins + Blinking Active FM Location */}
+          {/* Markers / Channel Locations for Selected Country or Active Station */}
           {markers.map(({ station, x, y, visible }) => {
             if (!visible) return null;
             const isActive = station.id === activeStation.id;
@@ -380,25 +412,21 @@ export function StableGlobeMap({
                 <div
                   key={station.id}
                   style={{ left: x, top: y }}
-                  className="pointer-events-none absolute z-20"
+                  className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
                 >
-                  {/* Blinking radar rings */}
                   <span
                     aria-hidden="true"
-                    className="fm-beacon-ring absolute left-0 top-0 h-7 w-7 rounded-full border border-[#FF5A1F]"
+                    className="fm-beacon-ring absolute -left-3.5 -top-3.5 h-7 w-7 rounded-full border border-[#FF5A1F]"
                   />
                   <span
                     aria-hidden="true"
-                    className="fm-beacon-ring-delayed absolute left-0 top-0 h-7 w-7 rounded-full border border-[#FF5A1F]/70"
+                    className="fm-beacon-ring-delayed absolute -left-3.5 -top-3.5 h-7 w-7 rounded-full border border-[#FF5A1F]/70"
                   />
-                  {/* Blinking core dot */}
                   <span
                     aria-hidden="true"
-                    className="fm-beacon-core absolute left-0 top-0 h-3.5 w-3.5 rounded-full bg-[#FF5A1F] ring-2 ring-[#090A0F] shadow-[0_0_14px_rgba(255,90,31,0.95)]"
+                    className="fm-beacon-core absolute -left-1.5 -top-1.5 h-3.5 w-3.5 rounded-full bg-[#FF5A1F] ring-2 ring-black shadow-[0_0_14px_rgba(255,90,31,0.95)]"
                   />
-
-                  {/* Active FM location callout */}
-                  <div className="absolute left-3.5 -top-3.5 whitespace-nowrap rounded-md border border-[#FF5A1F]/40 bg-[#090A0F]/92 px-2 py-0.5 text-[11px] font-medium text-white shadow-lg">
+                  <div className="absolute left-3.5 -top-3.5 whitespace-nowrap rounded-md border border-[#FF5A1F]/40 bg-black/92 px-2 py-0.5 text-[11px] font-medium text-slate-100 shadow-lg">
                     <span>{station.city}</span>
                     <span className="mx-1 text-slate-500">·</span>
                     <span className="font-mono text-[#FF5A1F] tabular-nums">
@@ -415,11 +443,11 @@ export function StableGlobeMap({
                 type="button"
                 onClick={() => onSelectStation(station)}
                 style={{ left: x, top: y }}
-                title={`Tune ${station.city} (${station.frequency})`}
+                title={`Tune ${station.name} (${station.frequency})`}
                 aria-label={`Tune to ${station.name} in ${station.city}, ${station.frequency}`}
                 className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 p-2 cursor-pointer focus-visible:outline-none"
               >
-                <span className="block h-2 w-2 rounded-full bg-slate-300/75 ring-2 ring-[#090A0F] transition-transform duration-150 group-hover:scale-150 group-hover:bg-white" />
+                <span className="block h-2.5 w-2.5 rounded-full bg-[#FF5A1F]/80 ring-2 ring-black shadow-[0_0_10px_rgba(255,90,31,0.8)] transition-transform duration-150 group-hover:scale-150 group-hover:bg-white" />
               </button>
             );
           })}
@@ -427,11 +455,11 @@ export function StableGlobeMap({
       </div>
 
       {/* Bottom coordinate lock bar */}
-      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
+      <div className="flex items-center justify-between gap-2 w-full max-w-xl border-t border-white/10 pt-3 text-xs mt-3">
         <div className="flex items-center gap-1.5 text-slate-300 min-w-0">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
           <span className="truncate font-medium">
-            {activeStation.city}, {activeStation.country}
+            {selectedCountry ? `${selectedCountry} Channels & Relays` : `${activeStation.city}, ${activeStation.country}`}
           </span>
         </div>
         <span className="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0">

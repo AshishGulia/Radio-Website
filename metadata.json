@@ -1,6 +1,6 @@
 {
-  "name": "Meridian FM",
-  "description": "Live global FM radio studio with animated acoustic waves and an interactive world globe.",
+  "name": "Radio Nerve",
+  "description": "Global live FM radio studio with interactive vintage radio player and world globe.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
