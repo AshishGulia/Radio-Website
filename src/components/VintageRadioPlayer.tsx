@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
-import type { RadioStation } from '../data/stations';
+import { getStationLocalTime, type RadioStation } from '../data/stations';
 
 interface VintageRadioPlayerProps {
   activeStation: RadioStation;
@@ -40,11 +40,9 @@ export function VintageRadioPlayer({
 
   return (
     <div className="relative w-full max-w-xl mx-auto flex flex-col items-center justify-center py-4 select-none">
-      {/* Background dark global map aura & accumulating wave signals flowing into radio */}
+      {/* Subtle core convergence halo */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
-        <div className="absolute w-[500px] h-[500px] rounded-full bg-gradient-to-r from-[#E8C177]/15 via-[#FF5A1F]/10 to-transparent blur-3xl animate-pulse" />
-        <div className="absolute w-72 h-72 rounded-full border border-[#E8C177]/25 animate-ping opacity-25" style={{ animationDuration: '4s' }} />
-        <div className="absolute w-96 h-96 rounded-full border border-[#FF5A1F]/20 animate-ping opacity-20" style={{ animationDuration: '6s', animationDelay: '1s' }} />
+        <div className="absolute w-80 h-80 rounded-full bg-gradient-to-r from-[#E8C177]/10 via-[#FF5A1F]/8 to-transparent blur-2xl" />
       </div>
 
       <section aria-label="Interactive Vintage Radio Nerve Player" className="relative pt-20 pb-4 w-full z-10">
@@ -85,9 +83,6 @@ export function VintageRadioPlayer({
                       isPlaying ? 'scale-110 bg-[#E8C177]/15 shadow-[0_0_24px_rgba(232,193,119,0.4)] animate-pulse' : 'scale-95 opacity-40'
                     }`}
                   />
-                  <div className="absolute bottom-2 left-2 text-[10px] font-mono text-[#E8C177] uppercase tracking-widest font-semibold">
-                    NERVE-HiFi
-                  </div>
                 </div>
 
                 {/* Bottom-Left Volume Knob Compartment with Volume Navigation Marks */}
@@ -141,32 +136,29 @@ export function VintageRadioPlayer({
 
               {/* RIGHT COLUMN: Upper Display (~1/2) + Lower 3 Media Keys (~1/2) */}
               <div className="col-span-7 flex flex-col justify-between gap-3">
-                {/* Recessed Matte-Black Station & Now Playing Display with Golden Accent Lines */}
-                <div className="display-bezel rounded-md px-4 py-3.5 flex flex-col items-center justify-center text-center min-h-[164px] gap-1 relative overflow-hidden border border-[#E8C177]/40">
-                  <div className="absolute top-1.5 right-2 flex items-center gap-1">
-                    <span className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-[#FF5A1F] animate-ping' : 'bg-amber-700'}`} />
-                    <span className="font-mono text-[9px] text-[#E8C177]">{isPlaying ? 'LIVE' : 'STANDBY'}</span>
-                  </div>
+                {/* Recessed Matte-Black Station Display showing ONLY: FM name, frequency, city & country, local time, and genre category */}
+                <div className="display-bezel rounded-md px-3.5 py-3 flex flex-col items-center justify-center text-center min-h-[164px] gap-1 relative overflow-hidden border border-[#E8C177]/40 bg-black/80">
+                  {/* FM Name */}
+                  <h2 className="font-title text-sm sm:text-base font-bold text-[#E8C177] truncate max-w-full">
+                    {activeStation.name}
+                  </h2>
 
-                  <span id="station-status" className="font-label text-[11px] text-[#E8C177] uppercase tracking-widest font-semibold">
-                    {isPlaying ? 'Now Playing • ON AIR' : 'Radio Nerve • Standby'}
-                  </span>
-                  
-                  <h1 className="font-display text-3xl font-bold text-[#E8C177] tabular-nums tracking-tight drop-shadow-[0_2px_8px_rgba(232,193,119,0.3)]">
+                  {/* Frequency */}
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#E8C177] tabular-nums tracking-tight drop-shadow-[0_2px_8px_rgba(232,193,119,0.35)] my-0.5">
                     {activeStation.frequency}
                   </h1>
 
-                  <p className="font-body text-xs text-[#E8C177]/85 truncate max-w-full font-medium">
-                    {activeStation.country} • {activeStation.genre}
+                  {/* City and Country */}
+                  <p className="font-body text-xs text-[#E8C177]/90 truncate max-w-full font-medium">
+                    {activeStation.city}, {activeStation.country}
                   </p>
 
-                  <div className="w-full pt-2 mt-1 border-t border-[#E8C177]/30 flex flex-col gap-0.5">
-                    <h2 className="font-title text-xs font-semibold text-[#E8C177] truncate">
-                      {activeStation.name}
-                    </h2>
-                    <p className="font-body text-[11px] text-[#E8C177]/75 truncate">
-                      {activeStation.city}, {activeStation.country} • Bitrate: {activeStation.bitrate}
-                    </p>
+                  <div className="w-full h-px bg-[#E8C177]/25 my-1" />
+
+                  {/* Local Time and Channel Songs Genre Category */}
+                  <div className="w-full flex items-center justify-between text-[11px] font-mono text-[#E8C177]/85 px-1">
+                    <span>{getStationLocalTime(activeStation)}</span>
+                    <span className="truncate max-w-[120px] text-right font-medium">{activeStation.genre}</span>
                   </div>
                 </div>
 

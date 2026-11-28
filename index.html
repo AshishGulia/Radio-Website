@@ -3,18 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Radio Nerve — Global Live Radio &amp; World Tuner</title>
+    <script>
+      // Suppress transient dev-server WebSocket handshake rejections in iframe sandboxes
+      window.addEventListener('unhandledrejection', function (e) {
+        if (
+          e.reason &&
+          (String(e.reason).includes('WebSocket') ||
+            String(e.reason?.message).includes('WebSocket') ||
+            String(e.reason).includes('websocket'))
+        ) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      });
+      window.addEventListener('error', function (e) {
+        if (
+          e.message &&
+          (e.message.includes('WebSocket') || e.message.includes('websocket'))
+        ) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      });
+    </script>
+    <title>Radio Nerve — Global Live Radio &amp; World Tuner | radionerve.com</title>
+    <link rel="canonical" href="https://radionerve.com" />
     <meta
       name="description"
-      content="Tune into global FM frequencies across continents with vintage radio player, radiating signal waves, and an interactive world globe."
+      content="Tune into global FM frequencies across continents with vintage radio player, radiating signal waves, and an interactive world globe on radionerve.com."
     />
-    <meta property="og:title" content="Radio Nerve — Global Live Radio &amp; World Tuner" />
+    <meta property="og:title" content="Radio Nerve — Global Live Radio &amp; World Tuner | radionerve.com" />
     <meta
       property="og:description"
-      content="Tune into global FM frequencies across continents with vintage radio player, radiating signal waves, and an interactive world globe."
+      content="Tune into global FM frequencies across continents with vintage radio player, radiating signal waves, and an interactive world globe on radionerve.com."
     />
+    <meta property="og:url" content="https://radionerve.com" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:domain" content="radionerve.com" />
+    <meta name="twitter:url" content="https://radionerve.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -312,3 +312,44 @@ export const RADIO_STATIONS: RadioStation[] = [
     },
   },
 ];
+
+export function getStationLocalTime(station: { country?: string; lng?: number }): string {
+  try {
+    const countryOffsets: Record<string, number> = {
+      Japan: 9,
+      'United Kingdom': 0,
+      'Great Britain': 0,
+      'United States': -5,
+      USA: -5,
+      Germany: 1,
+      France: 1,
+      Brazil: -3,
+      India: 5.5,
+      'South Korea': 9,
+      Australia: 10,
+      Canada: -5,
+      Italy: 1,
+      Spain: 1,
+      Kenya: 3,
+      Argentina: -3,
+      Mexico: -6,
+      'South Africa': 2,
+      China: 8,
+      Russia: 3,
+    };
+
+    let offset = station.country ? countryOffsets[station.country] : undefined;
+    if (offset === undefined && station.lng !== undefined) {
+      offset = Math.round((station.lng / 15) * 2) / 2;
+    }
+    if (offset === undefined) offset = 0;
+
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const localDate = new Date(utc + 3600000 * offset);
+    return localDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  } catch {
+    return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+}
+

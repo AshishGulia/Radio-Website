@@ -6,7 +6,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { radioEngine } from './audio/radioEngine';
-import { VintageRadioPlayer } from './components/VintageRadioPlayer';
+import { WorldWaveSiphonBackdrop } from './components/WorldWaveSiphonBackdrop';
+import { RadioSwitcherContainer } from './components/RadioSwitcherContainer';
 import { ResilientImage } from './components/ResilientImage';
 import { StableGlobeMap } from './components/StableGlobeMap';
 import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
@@ -56,6 +57,7 @@ export default function App() {
   const [activeStation, setActiveStation] = useState<RadioStation>(RADIO_STATIONS[0]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.72);
+  const [designIndex, setDesignIndex] = useState(0);
   const [isMuted] = useState(false);
   const [regionFilter, setRegionFilter] = useState<RadioRegion>('Global');
   const [vinylCrackle, setVinylCrackle] = useState(false);
@@ -429,19 +431,6 @@ export default function App() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setShowOnlyFavorites((p) => !p)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded transition-colors cursor-pointer border ${
-                showOnlyFavorites
-                  ? 'bg-[#FF5A1F] text-black font-semibold border-[#FF5A1F]'
-                  : 'bg-white/5 text-slate-300 hover:text-white border-white/10'
-              }`}
-            >
-              <Heart className={`h-3 w-3 ${showOnlyFavorites ? 'fill-current text-black' : ''}`} />
-              <span>Favorites ({favorites.length})</span>
-            </button>
-
-            <button
-              type="button"
               onClick={handleTogglePlay}
               className="inline-flex items-center gap-2 rounded-lg bg-[#FF5A1F] px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             >
@@ -453,51 +442,31 @@ export default function App() {
       </header>
 
       <main className="relative z-10">
-        {/* Hero & Vintage Radio Player Console (Below the description of dynamic global etc.) */}
-        <section id="tuner" className="relative overflow-hidden border-b border-white/10">
-          <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-            <img
-              src={activeStation.image || HERO_STUDIO_IMAGE}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover opacity-20 scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/88 to-black" />
-          </div>
+        {/* Tuner Section with Real Rotating Space Earth, Magical Wave Dots & Radio Switcher */}
+        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
+          {/* 4K Earth video for 1st radio, steady dark world map with active country beacon for all other radios */}
+          <WorldWaveSiphonBackdrop
+            activeStation={activeStation}
+            isPlaying={isPlaying}
+            designIndex={designIndex}
+          />
 
-          <div className="relative mx-auto max-w-[1320px] px-6 pt-10 pb-16 lg:pt-12 lg:pb-20 space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-              <div className="max-w-2xl">
-                <h1
-                  className="font-display font-bold tracking-tight text-slate-100 leading-[1.08]"
-                  style={{
-                    fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)',
-                    textWrap: 'balance',
-                  }}
-                >
-                  Global FM, tuned in real time.
-                </h1>
-                <p className="mt-3 text-base text-slate-300 leading-relaxed max-w-xl">
-                  Dynamic global radio powered by Radio-Browser API with live signal acquisition from around the world, secure HTTPS streams, and warm analog atmosphere.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 text-xs text-slate-400 whitespace-nowrap shrink-0">
-                <span className="font-mono text-[#E8C177] tabular-nums font-semibold">
-                  {activeStation.frequency}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {activeStation.city}, {activeStation.country}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{activeStation.bitrate}</span>
-              </div>
+          <div className="relative mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
+            <div className="text-center max-w-2xl mx-auto">
+              <h1
+                className="font-display font-bold tracking-tight text-slate-100 leading-[1.08]"
+                style={{
+                  fontSize: 'clamp(2rem, 3.5vw, 3.25rem)',
+                  textWrap: 'balance',
+                }}
+              >
+                Global FM, tuned in real time.
+              </h1>
             </div>
 
-            {/* Vintage Radio Player with Antenna Radiating Signals & Dark Global Map Accumulation Background */}
-            <div className="relative py-4">
-              <VintageRadioPlayer
+            {/* Radio Switcher Container */}
+            <div className="relative py-2">
+              <RadioSwitcherContainer
                 activeStation={activeStation}
                 isPlaying={isPlaying}
                 volume={volume}
@@ -505,6 +474,8 @@ export default function App() {
                 onPrevStation={handlePrevStation}
                 onNextStation={handleNextStation}
                 onVolumeChange={handleVolumeChange}
+                designIndex={designIndex}
+                onDesignChange={setDesignIndex}
               />
             </div>
 
@@ -916,7 +887,12 @@ export default function App() {
               Radio Nerve
             </span>
             <span aria-hidden="true">·</span>
-            <span>Global Independent FM Network</span>
+            <a
+              href="https://radionerve.com"
+              className="text-slate-300 hover:text-[#FF5A1F] transition-colors font-mono"
+            >
+              radionerve.com
+            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-5">

@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vintage Gramophone Player — Brass &amp; Velvet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C8A45D',
+        'light-primary': '#775A1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C8A45D',
+        'light-on-primary-container': '#513A00',
+        'light-secondary': '#6C5C3F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F6E0BB',
+        'light-on-secondary-container': '#726245',
+        'light-tertiary': '#4B5D8B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FFF8F2',
+        'light-surface-container-low': '#FBF2E9',
+        'light-surface-container': '#F5EDE4',
+        'light-surface-container-high': '#EFE7DE',
+        'light-on-surface': '#1E1B16',
+        'light-on-surface-variant': '#4D4639',
+        'light-outline': '#7F7667',
+        'light-outline-variant': '#D1C5B4',
+        'dark-primary': '#E8C177',
+        'dark-on-primary': '#402D00',
+        'dark-primary-container': '#C8A45D',
+        'dark-on-primary-container': '#513A00',
+        'dark-secondary': '#D9C4A0',
+        'dark-on-secondary': '#3B2F15',
+        'dark-secondary-container': '#55472C',
+        'dark-on-secondary-container': '#CAB693',
+        'dark-tertiary': '#B3C6F9',
+        'dark-on-tertiary': '#1B2F5A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-surface': '#16130E',
+        'dark-surface-container-low': '#1E1B16',
+        'dark-surface-container': '#221F1A',
+        'dark-surface-container-high': '#2D2924',
+        'dark-on-surface': '#E9E1D9',
+        'dark-on-surface-variant': '#D1C5B4',
+        'dark-outline': '#9A8F80',
+        'dark-outline-variant': '#4D4639',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    /* Radial brushed brass finish matching the Vintage Radio Player */
+    .brushed-brass {
+      background:
+        conic-gradient(
+          from 20deg,
+          #8E6F32 0deg,
+          #E8C57B 50deg,
+          #AC8840 110deg,
+          #F2D492 175deg,
+          #7F6127 235deg,
+          #DEC07C 300deg,
+          #8E6F32 360deg
+        );
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 248, 224, 0.72),
+        0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .brushed-brass-key {
+      background:
+        conic-gradient(
+          from 20deg,
+          #8E6F32 0deg,
+          #E8C57B 50deg,
+          #AC8840 110deg,
+          #F2D492 175deg,
+          #7F6127 235deg,
+          #DEC07C 300deg,
+          #8E6F32 360deg
+        );
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 248, 226, 0.72),
+        0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .brushed-brass-key:hover {
+      filter: brightness(1.08);
+    }
+
+    .brushed-brass-key:active {
+      filter: brightness(0.92);
+    }
+
+    /* Inlaid walnut & obsidian control plate on the gramophone box base */
+    .gramophone-plate {
+      background: linear-gradient(180deg, #1B1510 0%, #100C09 100%);
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(212, 175, 95, 0.65),
+        0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Recessed FM display bezel */
+    .display-bezel {
+      background: linear-gradient(180deg, #090705 0%, #110E0A 100%);
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.96),
+        0 0 0 1px rgba(212, 175, 95, 0.45);
+    }
+
+    /* Continuous slow vinyl record spin */
+    @keyframes spin-vinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-perspective {
+      transform: perspective(600px) rotateX(78deg);
+    }
+
+    .vinyl-rotor {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          rgba(18, 16, 14, 0.55) 0px,
+          rgba(18, 16, 14, 0.55) 2px,
+          rgba(232, 193, 119, 0.14) 3px,
+          rgba(18, 16, 14, 0.55) 4px
+        ),
+        conic-gradient(
+          from 0deg,
+          rgba(255, 244, 214, 0.16) 0deg,
+          transparent 35deg,
+          rgba(255, 244, 214, 0.1) 180deg,
+          transparent 215deg,
+          rgba(255, 244, 214, 0.16) 360deg
+        );
+      animation: spin-vinyl 7s linear infinite;
+    }
+
+    .vinyl-rotor.paused {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="bg-transparent text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[1024px] w-full max-w-3xl mx-auto px-page-margin py-gutter-md flex flex-col items-center justify-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <main class="w-full flex items-center justify-center">
+      <!-- Fixed 3:4 aspect-ratio stage matching the front-facing gramophone photograph -->
+      <section aria-label="Interactive Vintage Brass Gramophone" class="relative w-full max-w-[680px] aspect-[3/4]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8hhzMttT6PRKwSZa_o5JZCW3s4GxPRZS2VnB2xCP8WQr2aSfAzuJPVxTXwG5lTcTkGFft3TAr9HhoIr0i9b9MuFksJhgr4O7WSGbdrb0To5VuZ2phhZBP3sKshnlJIU_O6n6lmgKvgHu1ni_jCLHKL99aVf4nDCIwirKDEBKRHOxl5F2q1MfFWiW9ZbLcewh8tJXCcJdT2gZM4zRu4yPrzzwrsfnk8spJJU4aq6jE5sLxmzlk3hH_5Z1LrZbia9HD" alt="Front view of an antique engraved brass horn gramophone on a dark walnut wooden box base" class="w-full h-full object-contain select-none pointer-events-none mix-blend-multiply brightness-105 contrast-105">
+
+        <!-- Continuously Spinning Vinyl Record Disc Overlay aligned over the Platter -->
+        <div aria-hidden="true" class="vinyl-perspective absolute left-[27.5%] w-[45%] top-[45.5%] aspect-square pointer-events-none flex items-center justify-center">
+          <div id="vinyl-disc" class="vinyl-rotor w-full h-full rounded-full flex items-center justify-center relative">
+            <!-- Rotating Gold & Cream Center Label with Spindle Marker -->
+            <div class="w-[34%] h-[34%] rounded-full bg-dark-primary-container/85 border border-dark-primary flex items-center justify-center relative">
+              <div class="w-1.5 h-1.5 rounded-full bg-dark-surface"></div>
+              <div class="absolute top-1.5 w-0.5 h-3 rounded-full bg-dark-on-primary-container"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Control Plate inlaid cleanly between the two fluted brass corner pillars of the box base -->
+        <div class="gramophone-plate rounded-md px-gutter-xs sm:px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-xs sm:gap-gutter-sm absolute left-[27.5%] right-[26.5%] top-[73.5%] bottom-[13.5%]">
+          <!-- Left: Rotary Brushed-Brass Volume Knob -->
+          <div class="hidden sm:flex flex-col items-center justify-center gap-gutter-xs shrink-0">
+            <button id="volume-knob" type="button" aria-label="Adjust volume (72%)" title="Volume: 72%" class="w-9 h-9 rounded-full brushed-brass border border-dark-primary flex items-center justify-center cursor-pointer transition-transform duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary" style="transform: rotate(35deg);">
+              <span class="w-0.5 h-2.5 rounded-full bg-dark-on-primary -translate-y-2"></span>
+            </button>
+            <span id="volume-readout" class="font-mono text-label-sm text-dark-secondary tabular-nums" data-design-text-token="label-sm">72%</span>
+          </div>
+
+          <!-- Center: Recessed Matte-Black FM & Now Playing Display -->
+          <div class="display-bezel rounded px-gutter-xs sm:px-gutter-sm py-gutter-xs flex-1 min-w-0 h-full flex flex-col items-center justify-center text-center">
+            <span id="station-status" class="font-label text-label-sm text-dark-secondary uppercase tracking-wider" data-design-text-token="label-sm">ON AIR</span>
+            <h1 id="station-freq" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-display text-label-lg sm:text-headline-md text-dark-primary tabular-nums">98.3 FM</h1>
+            <p id="station-meta" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="label-sm" class="hidden sm:block font-body text-label-sm text-dark-on-surface-variant whitespace-nowrap">California • Pop</p>
+          </div>
+
+          <!-- Right: 3 Radial Brushed-Brass Media Buttons (Previous, Play/Pause, Next) -->
+          <div class="grid grid-cols-3 gap-gutter-xs shrink-0">
+            <button id="btn-prev" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Previous station" class="w-6 h-6 sm:w-8 sm:h-8 rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+              <span class="material-symbols-outlined text-body-md sm:text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">skip_previous</span>
+            </button>
+
+            <button id="btn-play" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause broadcast" aria-pressed="true" class="w-6 h-6 sm:w-8 sm:h-8 rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+              <span id="play-icon" class="material-symbols-outlined text-body-md sm:text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+            </button>
+
+            <button id="btn-next" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next station" class="w-6 h-6 sm:w-8 sm:h-8 rounded brushed-brass-key text-dark-on-primary-container border border-dark-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+              <span class="material-symbols-outlined text-body-md sm:text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">skip_next</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var stations = [
+        { freq: '98.3 FM', meta: 'California • Pop', notes: [261.63, 329.63, 392.00, 493.88] },
+        { freq: '104.5 FM', meta: 'New York • Jazz', notes: [220.00, 261.63, 329.63, 392.00] },
+        { freq: '91.7 FM', meta: 'London • Indie', notes: [293.66, 349.23, 440.00, 523.25] },
+        { freq: '101.1 FM', meta: 'Tokyo • City Pop', notes: [246.94, 311.13, 369.99, 440.00] }
+      ];
+
+      var currentIndex = 0;
+      var isPlaying = true;
+      var volume = 72;
+
+      var freqEl = document.getElementById('station-freq');
+      var metaEl = document.getElementById('station-meta');
+      var statusEl = document.getElementById('station-status');
+      var playBtn = document.getElementById('btn-play');
+      var playIcon = document.getElementById('play-icon');
+      var volumeKnob = document.getElementById('volume-knob');
+      var volumeReadout = document.getElementById('volume-readout');
+      var vinylDisc = document.getElementById('vinyl-disc');
+
+      /* Web Audio API Vintage Warmth Synthesizer */
+      var audioCtx = null;
+      var masterGain = null;
+      var loopTimer = null;
+      var step = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return false;
+          audioCtx = new AudioContext();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = (volume / 100) * 0.14;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return true;
+      }
+
+      function playTone(freq, duration) {
+        if (!audioCtx || !masterGain) return;
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var noteGain = audioCtx.createGain();
+        var filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        noteGain.gain.setValueAtTime(0.001, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.6, now + 0.05);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playClick() {
+        if (!ensureAudio()) return;
+        playTone(880, 0.04);
+      }
+
+      function startAudioLoop() {
+        stopAudioLoop();
+        if (!ensureAudio()) return;
+        loopTimer = setInterval(function () {
+          if (!isPlaying) return;
+          var notes = stations[currentIndex].notes;
+          playTone(notes[step % notes.length], 0.45);
+          step++;
+        }, 420);
+      }
+
+      function stopAudioLoop() {
+        if (loopTimer) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+      }
+
+      function renderStation() {
+        var s = stations[currentIndex];
+        freqEl.textContent = s.freq;
+        metaEl.textContent = s.meta;
+      }
+
+      function renderPlayback() {
+        playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        playBtn.setAttribute('aria-pressed', String(isPlaying));
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause broadcast' : 'Play broadcast');
+        statusEl.textContent = isPlaying ? 'ON AIR' : 'PAUSED';
+        if (isPlaying) {
+          vinylDisc.classList.remove('paused');
+        } else {
+          vinylDisc.classList.add('paused');
+        }
+      }
+
+      function renderVolume() {
+        var angle = -135 + (volume / 100) * 270;
+        volumeKnob.style.transform = 'rotate(' + angle + 'deg)';
+        volumeKnob.setAttribute('aria-label', 'Adjust volume (' + volume + '%)');
+        volumeKnob.setAttribute('title', 'Volume: ' + volume + '%');
+        volumeReadout.textContent = volume + '%';
+        if (masterGain && audioCtx) {
+          masterGain.gain.setValueAtTime((volume / 100) * 0.14, audioCtx.currentTime);
+        }
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', function () {
+        playClick();
+        currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+        step = 0;
+        renderStation();
+        if (isPlaying && !loopTimer) startAudioLoop();
+      });
+
+      document.getElementById('btn-next').addEventListener('click', function () {
+        playClick();
+        currentIndex = (currentIndex + 1) % stations.length;
+        step = 0;
+        renderStation();
+        if (isPlaying && !loopTimer) startAudioLoop();
+      });
+
+      playBtn.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        renderPlayback();
+        if (isPlaying) {
+          startAudioLoop();
+        } else {
+          stopAudioLoop();
+        }
+      });
+
+      volumeKnob.addEventListener('click', function () {
+        volume = (volume + 10) > 100 ? 10 : volume + 10;
+        renderVolume();
+        playClick();
+      });
+
+      renderStation();
+      renderPlayback();
+      renderVolume();
+    })();
+  </script>
+
+
+</body></html>
