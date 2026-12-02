@@ -184,7 +184,7 @@ export function CenterWavePlayer({
   }, []);
 
   return (
-    <div className="relative flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-black p-6 h-full">
+    <div className="relative flex flex-col items-center justify-between rounded-2xl border border-zinc-300 dark:border-white/10 bg-white dark:bg-black p-6 h-full transition-colors">
       {/* Top readout */}
       <div className="w-full flex items-center justify-between text-xs text-slate-400">
         <span className="font-mono tabular-nums text-slate-300">

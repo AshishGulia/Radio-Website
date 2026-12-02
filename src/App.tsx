@@ -771,9 +771,9 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 bg-black">
+      <main className="relative z-10 bg-white dark:bg-black transition-colors">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
-        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
+        <section id="tuner" className="relative overflow-hidden border-b border-zinc-200 dark:border-white/10 bg-white dark:bg-black transition-colors">
           {/* Upper-Hero Background Video starting directly below the top ribbon, cropped strictly on left/right sides to hide watermark while preserving 100% vertical height and native HD quality */}
           {designIndex === 0 && (
             <div
@@ -834,7 +834,7 @@ export default function App() {
           <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
-                className="font-display font-bold tracking-tight text-slate-100 leading-[1.08]"
+                className="font-display font-bold tracking-tight text-zinc-900 dark:text-slate-100 leading-[1.08]"
                 style={{
                   fontSize: 'clamp(2rem, 3.5vw, 3.25rem)',
                   textWrap: 'balance',
@@ -881,9 +881,9 @@ export default function App() {
             />
 
             {/* Quick Access Dashboard Options */}
-            <div className="rounded-2xl border border-white/10 bg-black/60 backdrop-blur-md p-5 space-y-4">
+            <div className="rounded-2xl border border-zinc-300 dark:border-white/10 bg-zinc-50/80 dark:bg-black/60 backdrop-blur-md p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wide">
+                <span className="text-xs font-semibold text-zinc-700 dark:text-slate-300 uppercase tracking-wide">
                   Quick Genre & Country Access (Pick in 1-Click)
                 </span>
                 <div className="flex items-center gap-3">
