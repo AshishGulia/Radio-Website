@@ -5,6 +5,9 @@ import {
   LogOut,
   User,
   Zap,
+  Sun,
+  Moon,
+  UserPlus,
 } from 'lucide-react';
 import { radioEngine } from './audio/radioEngine';
 import { WorldWaveSiphonBackdrop } from './components/WorldWaveSiphonBackdrop';
@@ -14,6 +17,9 @@ import { GlobeGenreExplorer } from './components/GlobeGenreExplorer';
 import { StableGlobeMap } from './components/StableGlobeMap';
 import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
 import { GlobeLeftGenreColumn, GlobeRightCountryColumn } from './components/GlobeSideColumns';
+import { LegalPages } from './components/LegalPages';
+import { TopSongs100Modal } from './components/TopSongs100Modal';
+import { AdSlot } from './components/AdSlot';
 import {
   COUNTRY_COORDINATES,
   RADIO_STATIONS,
@@ -129,6 +135,61 @@ export default function App() {
   const [detectedTrack, setDetectedTrack] = useState('');
   const [lyrics, setLyrics] = useState('');
   const [isLoadingLyrics, setIsLoadingLyrics] = useState(false);
+
+  // Theme & Compliance / Top 100 Modal state
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_theme_v1');
+      return saved !== null ? saved === 'dark' : true;
+    } catch {
+      return true;
+    }
+  });
+  const [activeLegalPage, setActiveLegalPage] = useState<null | 'privacy' | 'terms' | 'about' | 'contact'>(null);
+  const [showTop100Modal, setShowTop100Modal] = useState(false);
+  const [playingTop100SongId, setPlayingTop100SongId] = useState<string | null>(null);
+  const top100AudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    try {
+      window.localStorage.setItem('radionerve_theme_v1', isDarkMode ? 'dark' : 'light');
+    } catch {}
+  }, [isDarkMode]);
+
+  useEffect(() => {
+    return () => {
+      if (top100AudioRef.current) {
+        top100AudioRef.current.pause();
+        top100AudioRef.current.src = '';
+        top100AudioRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleToggleTop100Preview = (song: { id: string; previewUrl: string | null }) => {
+    if (!song.previewUrl) return;
+    if (playingTop100SongId === song.id) {
+      top100AudioRef.current?.pause();
+      setPlayingTop100SongId(null);
+      return;
+    }
+    if (!top100AudioRef.current) {
+      const audio = new Audio();
+      audio.volume = 0.75;
+      audio.addEventListener('ended', () => setPlayingTop100SongId(null));
+      audio.addEventListener('error', () => setPlayingTop100SongId(null));
+      top100AudioRef.current = audio;
+    }
+    const audio = top100AudioRef.current;
+    audio.pause();
+    audio.src = song.previewUrl;
+    audio.play().then(() => {
+      setPlayingTop100SongId(song.id);
+    }).catch(() => {
+      setPlayingTop100SongId(null);
+    });
+  };
 
   // Dynamic genres and countries
   const allGenres = useMemo(() => {
@@ -498,8 +559,12 @@ export default function App() {
     return list;
   }, [stations, showOnlyFavorites, favorites]);
 
+  if (activeLegalPage) {
+    return <LegalPages page={activeLegalPage} onBack={() => setActiveLegalPage(null)} />;
+  }
+
   return (
-    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden bg-black">
+    <div className="relative min-h-screen text-zinc-900 dark:text-[#F8FAFC] overflow-x-hidden bg-white dark:bg-black transition-colors">
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
@@ -556,10 +621,20 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              aria-label="Toggle light/dark theme"
+              className="p-2 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             {listenerProfile ? (
               <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:text-white whitespace-nowrap shrink-0">
                   <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
                   <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
                 </span>
@@ -569,26 +644,34 @@ export default function App() {
                     setListenerProfile(null);
                     try {
                       window.localStorage.removeItem('radionerve_listener_profile_v1');
-                    } catch {
-                      // Ignore storage error
-                    }
+                    } catch {}
                   }}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setShowSignInPrompt(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-              >
-                <LogIn className="h-3.5 w-3.5 shrink-0" />
-                <span>Sign In</span>
-              </button>
+              <div className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSignInPrompt(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                >
+                  <LogIn className="h-3.5 w-3.5 shrink-0" />
+                  <span>Sign In</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSignInPrompt(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <UserPlus className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
+                  <span>New Sign In</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -946,6 +1029,7 @@ export default function App() {
               favorites={favorites}
               onToggleFavorite={handleToggleFavorite}
               onSelectStation={handleSelectStation}
+              onOpenTop100={() => setShowTop100Modal(true)}
             />
           </div>
         </section>
@@ -1026,37 +1110,79 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-white/10 bg-black relative z-10">
-        <div className="mx-auto flex max-w-[1320px] flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs text-slate-400">
-          <div className="flex items-center gap-3">
-            <img
-              src="/assets/aistudio/Logo_transparent_64601c93.png"
-              alt="Radio Nerve Logo"
-              className="h-7 w-auto object-contain shrink-0"
-            />
-            <img
-              src="/assets/aistudio/Name_cutout_dfe81b4c.png"
-              alt="Radio Nerve"
-              className="h-5 w-auto object-contain shrink-0"
-            />
-            <span aria-hidden="true">·</span>
-            <a
-              href="https://radionerve.com"
-              className="text-slate-300 hover:text-[#FF5A1F] transition-colors font-mono"
-            >
-              radionerve.com
-            </a>
-          </div>
+      <footer className="border-t border-zinc-200 dark:border-white/10 bg-white dark:bg-black relative z-10 transition-colors">
+        <div className="mx-auto max-w-[1320px] px-6 py-8 space-y-6">
+          <AdSlot format="horizontal" slotId="footer-banner" />
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/aistudio/Logo_transparent_64601c93.png"
+                alt="Radio Nerve Logo"
+                className="h-7 w-auto object-contain shrink-0"
+              />
+              <img
+                src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+                alt="Radio Nerve"
+                className="h-5 w-auto object-contain shrink-0"
+              />
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://radionerve.com"
+                className="text-zinc-600 dark:text-zinc-300 hover:text-[#FF5A1F] transition-colors font-mono"
+              >
+                radionerve.com
+              </a>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-5">
-            <span>Space: Play / Pause</span>
-            <span aria-hidden="true">·</span>
-            <span>Left / Right Arrows: Change Frequency</span>
-            <span aria-hidden="true">·</span>
-            <span>© 2026 Radio Nerve</span>
+            {/* Compliance Links */}
+            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              <button
+                type="button"
+                onClick={() => setActiveLegalPage('privacy')}
+                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setActiveLegalPage('terms')}
+                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              >
+                Terms & Conditions
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setActiveLegalPage('about')}
+                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              >
+                About Us
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setActiveLegalPage('contact')}
+                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              >
+                Contact Us
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 text-xs text-zinc-500">
+              <span>© 2026 Radio Nerve</span>
+            </div>
           </div>
         </div>
       </footer>
+
+      {/* Top 100 Songs Explorer Modal */}
+      <TopSongs100Modal
+        isOpen={showTop100Modal}
+        onClose={() => setShowTop100Modal(false)}
+        playingSongId={playingTop100SongId}
+        onTogglePreview={handleToggleTop100Preview}
+      />
     </div>
   );
 }

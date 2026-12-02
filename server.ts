@@ -172,10 +172,10 @@ async function startServer() {
     }
   }
 
-  function parseItunesRss(payload: any): TopSongItem[] {
+  function parseItunesRss(payload: any, limit = 20): TopSongItem[] {
     const entries = payload?.feed?.entry;
     if (!Array.isArray(entries)) return [];
-    return entries.slice(0, 20).map((entry: any, idx: number) => {
+    return entries.slice(0, limit).map((entry: any, idx: number) => {
       const images = Array.isArray(entry['im:image']) ? entry['im:image'] : [];
       const bestImage = images[images.length - 1]?.label || images[0]?.label || '';
       const links = Array.isArray(entry.link) ? entry.link : entry.link ? [entry.link] : [];
@@ -200,9 +200,9 @@ async function startServer() {
     });
   }
 
-  function parseDeezerTracks(payload: any): TopSongItem[] {
+  function parseDeezerTracks(payload: any, limit = 20): TopSongItem[] {
     const tracks = Array.isArray(payload?.data) ? payload.data : [];
-    return tracks.slice(0, 20).map((track: any, idx: number) => {
+    return tracks.slice(0, limit).map((track: any, idx: number) => {
       const title = String(track.title_short || track.title || 'Unknown Track').trim();
       const artist = String(track.artist?.name || 'Unknown Artist').trim();
       return {
@@ -220,9 +220,9 @@ async function startServer() {
     });
   }
 
-  function parseItunesSearch(payload: any): TopSongItem[] {
+  function parseItunesSearch(payload: any, limit = 20): TopSongItem[] {
     const results = Array.isArray(payload?.results) ? payload.results : [];
-    return results.slice(0, 20).map((item: any, idx: number) => ({
+    return results.slice(0, limit).map((item: any, idx: number) => ({
       id: `its-${item.trackId ?? idx}`,
       rank: idx + 1,
       title: String(item.trackName || 'Unknown Track').trim(),
@@ -243,8 +243,10 @@ async function startServer() {
     const country = ALLOWED_COUNTRIES.has(rawCountry) ? rawCountry : 'us';
     const rawGenre = String(req.query.genre || 'pop').toLowerCase();
     const genreKey = Object.prototype.hasOwnProperty.call(GENRE_CHART_MAP, rawGenre) ? rawGenre : 'pop';
+    const rawLimit = parseInt(String(req.query.limit || '20'), 10);
+    const limit = !isNaN(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 20;
 
-    const cacheKey = `${chart}:${country}:${genreKey}`;
+    const cacheKey = `${chart}:${country}:${genreKey}:${limit}`;
     const cached = chartCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return res.json({ songs: cached.songs, cached: true });
@@ -253,60 +255,59 @@ async function startServer() {
     let songs: TopSongItem[] = [];
 
     if (chart === 'today') {
-      const dz = await fetchJsonWithTimeout('https://api.deezer.com/chart/0/tracks?limit=20');
-      songs = parseDeezerTracks(dz);
+      const dz = await fetchJsonWithTimeout(`https://api.deezer.com/chart/0/tracks?limit=${limit}`);
+      songs = parseDeezerTracks(dz, limit);
       if (songs.length === 0) {
-        const rss = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
-        songs = parseItunesRss(rss);
+        const rss = await fetchJsonWithTimeout(`https://itunes.apple.com/us/rss/topsongs/limit=${limit}/json`);
+        songs = parseItunesRss(rss, limit);
       }
     } else if (chart === 'week') {
-      const rss = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
-      songs = parseItunesRss(rss);
+      const rss = await fetchJsonWithTimeout(`https://itunes.apple.com/us/rss/topsongs/limit=${limit}/json`);
+      songs = parseItunesRss(rss, limit);
       if (songs.length === 0) {
-        const dz = await fetchJsonWithTimeout('https://api.deezer.com/chart/0/tracks?limit=20');
-        songs = parseDeezerTracks(dz);
+        const dz = await fetchJsonWithTimeout(`https://api.deezer.com/chart/0/tracks?limit=${limit}`);
+        songs = parseDeezerTracks(dz, limit);
       }
     } else if (chart === 'year') {
-      const dzPlaylist = await fetchJsonWithTimeout('https://api.deezer.com/playlist/3155776842/tracks?limit=20');
-      songs = parseDeezerTracks(dzPlaylist);
+      const dzPlaylist = await fetchJsonWithTimeout(`https://api.deezer.com/playlist/3155776842/tracks?limit=${limit}`);
+      songs = parseDeezerTracks(dzPlaylist, limit);
       if (songs.length < 5) {
-        const ukRss = await fetchJsonWithTimeout('https://itunes.apple.com/gb/rss/topsongs/limit=20/json');
-        songs = parseItunesRss(ukRss);
+        const ukRss = await fetchJsonWithTimeout(`https://itunes.apple.com/gb/rss/topsongs/limit=${limit}/json`);
+        songs = parseItunesRss(ukRss, limit);
       }
     } else if (chart === 'country') {
       const rss = await fetchJsonWithTimeout(
-        `https://itunes.apple.com/${country}/rss/topsongs/limit=20/json`
+        `https://itunes.apple.com/${country}/rss/topsongs/limit=${limit}/json`
       );
-      songs = parseItunesRss(rss);
+      songs = parseItunesRss(rss, limit);
       if (songs.length === 0) {
-        const fallback = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
-        songs = parseItunesRss(fallback);
+        const fallback = await fetchJsonWithTimeout(`https://itunes.apple.com/us/rss/topsongs/limit=${limit}/json`);
+        songs = parseItunesRss(fallback, limit);
       }
     } else if (chart === 'genre') {
       const meta = GENRE_CHART_MAP[genreKey];
       const storefront = meta.storefront || 'us';
-      // Prefer niche search for genres that share a broader iTunes bucket (e.g. lo-fi, synthwave, chillout)
       const useDirectSearch = ['lo-fi', 'synthwave', 'chillout', 'deep-house'].includes(genreKey);
       if (!useDirectSearch) {
         const rss = await fetchJsonWithTimeout(
-          `https://itunes.apple.com/${storefront}/rss/topsongs/limit=20/genre=${meta.itunesId}/json`
+          `https://itunes.apple.com/${storefront}/rss/topsongs/limit=${limit}/genre=${meta.itunesId}/json`
         );
-        songs = parseItunesRss(rss);
+        songs = parseItunesRss(rss, limit);
       }
-      if (songs.length < 6) {
+      if (songs.length < Math.min(limit, 10)) {
         const dzSearch = await fetchJsonWithTimeout(
-          `https://api.deezer.com/search?q=${encodeURIComponent(meta.searchTerm)}&order=RANKING&limit=20`
+          `https://api.deezer.com/search?q=${encodeURIComponent(meta.searchTerm)}&order=RANKING&limit=${limit}`
         );
-        const dzParsed = parseDeezerTracks(dzSearch);
+        const dzParsed = parseDeezerTracks(dzSearch, limit);
         if (dzParsed.length >= songs.length) {
           songs = dzParsed;
         }
       }
-      if (songs.length < 6) {
+      if (songs.length < Math.min(limit, 10)) {
         const itSearch = await fetchJsonWithTimeout(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(meta.searchTerm)}&media=music&entity=song&limit=20&country=${storefront}`
+          `https://itunes.apple.com/search?term=${encodeURIComponent(meta.searchTerm)}&media=music&entity=song&limit=${limit}&country=${storefront}`
         );
-        const itParsed = parseItunesSearch(itSearch);
+        const itParsed = parseItunesSearch(itSearch, limit);
         if (itParsed.length > songs.length) {
           songs = itParsed;
         }

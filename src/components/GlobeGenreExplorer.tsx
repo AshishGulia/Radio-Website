@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Globe2, Heart, Loader2, Play, Radio, X } from 'lucide-react';
+import { ChevronDown, Globe2, Heart, Loader2, Play, Radio, X, Layers } from 'lucide-react';
 import { WORLD_GENRE_CATEGORIES, type WorldGenreCategory } from '../data/genres';
 import { fetchRadioBrowserStations, type RadioStation } from '../data/stations';
 import { ResilientImage } from './ResilientImage';
@@ -11,6 +11,7 @@ interface GlobeGenreExplorerProps {
   favorites: string[];
   onToggleFavorite: (stationId: string, e?: React.MouseEvent) => void;
   onSelectStation: (station: RadioStation, autoPlay?: boolean) => void;
+  onOpenTop100?: () => void;
 }
 
 export function GlobeGenreExplorer({
@@ -19,6 +20,7 @@ export function GlobeGenreExplorer({
   favorites,
   onToggleFavorite,
   onSelectStation,
+  onOpenTop100,
 }: GlobeGenreExplorerProps) {
   const [selectedGenre, setSelectedGenre] = useState<WorldGenreCategory | null>(null);
   const [chartGenreId, setChartGenreId] = useState<string>('pop');
@@ -134,10 +136,20 @@ export function GlobeGenreExplorer({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
-          <span>{WORLD_GENRE_CATEGORIES.length} Genres</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[#FF5A1F]">Top 50 Worldwide Each</span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenTop100}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A1F] px-4 py-2 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors cursor-pointer shadow-lg shadow-[#FF5A1F]/20"
+          >
+            <Layers className="w-4 h-4" />
+            <span>Top 100 Songs Explorer</span>
+          </button>
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
+            <span>{WORLD_GENRE_CATEGORIES.length} Genres</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#FF5A1F]">Top 50 Worldwide Each</span>
+          </div>
         </div>
       </div>
 
