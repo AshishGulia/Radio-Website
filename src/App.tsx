@@ -564,7 +564,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen text-zinc-900 dark:text-[#F8FAFC] overflow-x-hidden bg-white dark:bg-black transition-colors">
+    <div className="relative min-h-screen text-[#18181B] dark:text-[#FAFAFA] overflow-x-hidden bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
@@ -575,7 +575,7 @@ export default function App() {
       />
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/90 backdrop-blur-md transition-colors">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2">
           <a
             href="#tuner"
@@ -771,9 +771,9 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 bg-white dark:bg-black transition-colors">
+      <main className="relative z-10 bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
-        <section id="tuner" className="relative overflow-hidden border-b border-zinc-200 dark:border-white/10 bg-white dark:bg-black transition-colors">
+        <section id="tuner" className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800 bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
           {/* Upper-Hero Background Video starting directly below the top ribbon, cropped strictly on left/right sides to hide watermark while preserving 100% vertical height and native HD quality */}
           {designIndex === 0 && (
             <div

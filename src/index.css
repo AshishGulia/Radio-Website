@@ -10,13 +10,13 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #F8F9FA;
+    color: #18181B;
   }
 
   html.dark {
-    background-color: #090a0f;
-    color: #f8fafc;
+    background-color: #09090B;
+    color: #FAFAFA;
   }
 
   h1, h2, h3, h4 {
