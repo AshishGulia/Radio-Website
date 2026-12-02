@@ -803,6 +803,38 @@ export default function App() {
             >
               {/* Side-only crop: shows 77.5% horizontal slice (8.5%..86.0%) at 100% vertical height (aspect 62:45 = 0.775 * 16:9), keeping full 1080p fidelity without upscaling */}
               <div className="relative min-w-[540px] sm:min-w-0 w-full max-w-[1120px] aspect-[62/45] shrink-0 overflow-hidden bg-transparent">
+                {/* Left Side Matching Starry Sky Wallpaper Extension */}
+                <div
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 bottom-0 w-[18%] z-0 pointer-events-none overflow-hidden"
+                >
+                  <img
+                    src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
+                    alt="Starry Sky Left Extension"
+                    className="w-full h-full object-cover scale-125 brightness-95"
+                    style={{
+                      WebkitMaskImage: 'linear-gradient(to right, black 30%, transparent 100%)',
+                      maskImage: 'linear-gradient(to right, black 30%, transparent 100%)',
+                    }}
+                  />
+                </div>
+
+                {/* Right Side Matching Starry Sky Wallpaper Extension */}
+                <div
+                  aria-hidden="true"
+                  className="absolute right-0 top-0 bottom-0 w-[18%] z-0 pointer-events-none overflow-hidden"
+                >
+                  <img
+                    src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
+                    alt="Starry Sky Right Extension"
+                    className="w-full h-full object-cover scale-125 brightness-95"
+                    style={{
+                      WebkitMaskImage: 'linear-gradient(to left, black 30%, transparent 100%)',
+                      maskImage: 'linear-gradient(to left, black 30%, transparent 100%)',
+                    }}
+                  />
+                </div>
+
                 <video
                   ref={bgVideoRef}
                   key={bgVideoSrc}
