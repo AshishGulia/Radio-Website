@@ -453,7 +453,7 @@ export function ChannelPlayerSegment({
               </button>
 
               {showCollectionDrawer && (
-                <div className="rounded-2xl border-0 bg-[#030408]/90 backdrop-blur-xl p-2 max-h-44 overflow-y-auto dark-thin-scroll space-y-1 shadow-2xl">
+                <div className="rounded-2xl border-0 bg-transparent backdrop-blur-xl p-2 max-h-44 overflow-y-auto dark-thin-scroll space-y-1 shadow-2xl">
                   {savedCollectionStations.length === 0 ? (
                     <p className="text-[11px] text-zinc-400 px-2 py-2 text-center">
                       No saved channels yet.
@@ -593,7 +593,7 @@ export function ChannelPlayerSegment({
 
           {/* Collapsible Saved Playlist Drawer */}
           {showPlaylistDrawer && (
-            <div className="mt-3 w-full max-w-md rounded-2xl border-0 bg-[#030408]/90 backdrop-blur-xl p-3 text-left shadow-2xl">
+            <div className="mt-3 w-full max-w-md rounded-2xl border-0 bg-transparent backdrop-blur-xl p-3 text-left shadow-2xl">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
                   Saved Songs ({savedPlaylist.length})
@@ -677,7 +677,7 @@ export function ChannelPlayerSegment({
             </div>
 
             {showMoreApps && (
-              <div className="rounded-2xl border-0 bg-[#030408]/90 backdrop-blur-xl p-3 mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left shadow-2xl">
+              <div className="rounded-2xl border-0 bg-transparent backdrop-blur-xl p-3 mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left shadow-2xl">
                 {moreMusicApps.map((app) => (
                   <a
                     key={app.name}
@@ -723,7 +723,7 @@ export function ChannelPlayerSegment({
           {showManualLyricsSearch && (
             <form
               onSubmit={handleManualLyricsSubmit}
-              className="mt-3 p-3 rounded-2xl border-0 bg-[#030408]/90 backdrop-blur-xl space-y-2 shadow-xl"
+              className="mt-3 p-3 rounded-2xl border-0 bg-transparent backdrop-blur-xl space-y-2 shadow-xl"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input

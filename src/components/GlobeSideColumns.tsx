@@ -101,7 +101,7 @@ export function GlobeLeftGenreColumn({
                 onMouseEnter={() => onHoverStation?.(st)}
                 className={`w-full text-center px-4 py-3 transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                   isCurrent
-                    ? 'bg-black/90 backdrop-blur-2xl border-x-0 border-t border-b border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.4),0_12px_40px_rgba(0,0,0,0.9)] text-white'
+                    ? 'bg-transparent backdrop-blur-2xl border-x-0 border-t border-b border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.4),0_12px_40px_rgba(0,0,0,0.9)] text-white'
                     : 'bg-transparent hover:bg-white/10'
                 }`}
               >
@@ -223,7 +223,7 @@ export function GlobeRightCountryColumn({
                 onMouseEnter={() => onHoverStation?.(st)}
                 className={`w-full text-center px-4 py-3 transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                   isCurrent
-                    ? 'bg-black/90 backdrop-blur-2xl border-x-0 border-t border-b border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.4),0_12px_40px_rgba(0,0,0,0.9)] text-white'
+                    ? 'bg-transparent backdrop-blur-2xl border-x-0 border-t border-b border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.4),0_12px_40px_rgba(0,0,0,0.9)] text-white'
                     : 'bg-transparent hover:bg-white/10'
                 }`}
               >

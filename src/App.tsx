@@ -566,17 +566,22 @@ export default function App() {
   return (
     <div className="relative min-h-screen text-[var(--text-main)] overflow-x-hidden bg-[var(--bg-main)] transition-colors">
       {/* 1. Base Deep Space Layer (-z-30) */}
-      <div className="fixed inset-0 -z-30 bg-[#030408] pointer-events-none" />
+      <div className="fixed inset-0 -z-30 bg-[#000000] pointer-events-none" />
 
-      {/* 2. Space Wallpaper JPG Layer (-z-20) with mask gradient on top and bottom edges */}
-      <div className="fixed inset-0 -z-20 pointer-events-none overflow-hidden opacity-85">
+      {/* 2. Ultra-Realistic Starry Sky & Nebula Wallpaper Layers (-z-20) */}
+      <div className="fixed inset-0 -z-20 pointer-events-none overflow-hidden opacity-95">
+        <img
+          src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
+          alt="Starry Sky Nebula Wallpaper"
+          className="absolute inset-0 w-full h-full object-cover opacity-90"
+        />
         <img
           src="/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg"
           alt="Deep Space Wallpaper"
-          className="w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover opacity-75 mix-blend-screen"
           style={{
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 80%, transparent 100%)',
-            maskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 80%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, black 20%, black 80%, rgba(0,0,0,0.4) 100%)',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, black 20%, black 80%, rgba(0,0,0,0.4) 100%)',
           }}
         />
       </div>
@@ -647,7 +652,7 @@ export default function App() {
                 console.log('Current theme toggle clicked:', next ? 'dark' : 'light');
               }}
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+              className="p-2 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all cursor-pointer"
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -655,7 +660,7 @@ export default function App() {
 
             {listenerProfile ? (
               <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-0 bg-white dark:bg-[#0B0E14] shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] backdrop-blur-md px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0">
                   <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
                   <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
                 </span>
@@ -668,7 +673,7 @@ export default function App() {
                     } catch {}
                   }}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -679,7 +684,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-slate-900 hover:bg-slate-800 text-white dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-[#FF5A1F]/40 hover:bg-[#FF5A1F]/60 backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="h-3.5 w-3.5 shrink-0" />
                   <span>Sign In</span>
@@ -687,7 +692,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <UserPlus className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
                   <span>New Sign In</span>
@@ -936,19 +941,19 @@ export default function App() {
             />
 
             {/* Quick Access Dashboard Options */}
-            <div className="rounded-3xl border-0 bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.45)] p-5 space-y-4 transition-colors">
+            <div className="rounded-3xl border-0 bg-transparent shadow-none p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <span className="text-xs font-semibold text-zinc-700 dark:text-slate-300 uppercase tracking-wide">
+                <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">
                   Quick Genre & Country Access (Pick in 1-Click)
                 </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={handleToggleCrackle}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs transition-all cursor-pointer ${
                       vinylCrackle
-                        ? 'bg-[#FF5A1F]/20 text-[#FF5A1F] border border-[#FF5A1F]/40 font-medium'
-                        : 'bg-white/5 text-slate-400 hover:text-slate-200 border border-white/10'
+                        ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
+                        : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
                     }`}
                   >
                     <span>Vinyl Crackle: {vinylCrackle ? 'On (Warm)' : 'Off'}</span>
@@ -970,13 +975,13 @@ export default function App() {
                       onClick={() => {
                         setGenreFilter(active ? 'All Genres' : g);
                       }}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs font-medium transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F] text-black font-semibold'
-                          : 'bg-white/5 border border-white/10 text-slate-300 hover:border-white/35 hover:text-white'
+                          ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
+                          : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
                       }`}
                     >
-                      <Zap className="h-2.5 w-2.5" />
+                      <Zap className="h-3 w-3" />
                       <span>{g}</span>
                     </button>
                   );
@@ -994,10 +999,10 @@ export default function App() {
                       onClick={() => {
                         setCountryFilter(active ? 'All Countries' : c);
                       }}
-                      className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs font-medium transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F] text-black font-semibold'
-                          : 'bg-white/5 border border-white/10 text-slate-300 hover:border-white/35 hover:text-white'
+                          ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
+                          : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
                       }`}
                     >
                       {c}
