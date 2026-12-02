@@ -28,14 +28,14 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #030408;
+    background-color: transparent;
   }
 
   body {
-    background-color: #030408;
+    background-color: transparent;
     color: var(--text-main);
     margin: 0;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: color 200ms ease;
   }
 
   h1, h2, h3, h4 {

@@ -564,26 +564,15 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen text-[var(--text-main)] overflow-x-hidden bg-[var(--bg-main)] transition-colors">
-      {/* 1. Base Deep Space Layer (-z-30) */}
-      <div className="fixed inset-0 -z-30 bg-[#000000] pointer-events-none" />
-
-      {/* 2. Ultra-Realistic Starry Sky & Nebula Wallpaper Layers (-z-20) */}
-      <div className="fixed inset-0 -z-20 pointer-events-none overflow-hidden opacity-95">
-        <img
-          src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
-          alt="Starry Sky Nebula Wallpaper"
-          className="absolute inset-0 w-full h-full object-cover opacity-90"
+    <div className="relative min-h-screen text-[var(--text-main)] overflow-x-hidden bg-transparent transition-colors">
+      {/* Global Fixed Galaxy Background (Excluding Video Region) */}
+      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.35] contrast-[1.15] saturate-[0.75]"
+          style={{ backgroundImage: 'url("/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg")' }}
         />
-        <img
-          src="/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg"
-          alt="Deep Space Wallpaper"
-          className="absolute inset-0 w-full h-full object-cover opacity-75 mix-blend-screen"
-          style={{
-            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, black 20%, black 80%, rgba(0,0,0,0.4) 100%)',
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, black 20%, black 80%, rgba(0,0,0,0.4) 100%)',
-          }}
-        />
+        <div className="absolute inset-0 bg-[#030408]/65" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#030408_90%)]" />
       </div>
 
       {/* Subtle background beat/wave animation */}
@@ -596,8 +585,8 @@ export default function App() {
       />
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)] backdrop-blur-md transition-colors">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2">
+      <header className="absolute top-0 left-0 right-0 z-30 border-0 outline-none ring-0 shadow-none bg-transparent backdrop-blur-none transition-colors">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-3 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
           <a
             href="#tuner"
             onClick={handleOpenLiveTuner}
@@ -618,25 +607,25 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-[var(--text-muted)]"
+            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-white/80"
           >
             <a
               href="#tuner"
               onClick={handleOpenLiveTuner}
-              className="hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Live Tuner
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[var(--text-main)] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>Browse Globe</span>
             </a>
             <a
               href="#broadcasts"
-              className="hidden md:inline-block hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-block hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Broadcasts
             </a>
@@ -684,18 +673,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-[#FF5A1F]/40 hover:bg-[#FF5A1F]/60 backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-[#FF5A1F] hover:bg-[#FF703D] backdrop-blur-md px-3.5 sm:px-4 py-1.5 text-xs font-semibold text-black shadow-[0_0_20px_rgba(255,90,31,0.4)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="h-3.5 w-3.5 shrink-0" />
                   <span>Sign In</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <UserPlus className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
-                  <span>New Sign In</span>
                 </button>
               </div>
             )}
@@ -806,40 +787,13 @@ export default function App() {
               aria-hidden="true"
               className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-transparent"
             >
-              {/* Side-only crop: shows 77.5% horizontal slice (8.5%..86.0%) at 100% vertical height (aspect 62:45 = 0.775 * 16:9), keeping full 1080p fidelity without upscaling */}
-              <div className="relative min-w-[540px] sm:min-w-0 w-full max-w-[1120px] aspect-[62/45] shrink-0 overflow-hidden bg-transparent">
-                {/* Left Side Matching Starry Sky Wallpaper Extension */}
-                <div
-                  aria-hidden="true"
-                  className="absolute left-0 top-0 bottom-0 w-[18%] z-0 pointer-events-none overflow-hidden"
-                >
-                  <img
-                    src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
-                    alt="Starry Sky Left Extension"
-                    className="w-full h-full object-cover scale-125 brightness-95"
-                    style={{
-                      WebkitMaskImage: 'linear-gradient(to right, black 30%, transparent 100%)',
-                      maskImage: 'linear-gradient(to right, black 30%, transparent 100%)',
-                    }}
-                  />
-                </div>
-
-                {/* Right Side Matching Starry Sky Wallpaper Extension */}
-                <div
-                  aria-hidden="true"
-                  className="absolute right-0 top-0 bottom-0 w-[18%] z-0 pointer-events-none overflow-hidden"
-                >
-                  <img
-                    src="/assets/aistudio/starry-sky-stars-nebula-galaxy-space-11569873920zkylpwts9i_96b080e7.jpg"
-                    alt="Starry Sky Right Extension"
-                    className="w-full h-full object-cover scale-125 brightness-95"
-                    style={{
-                      WebkitMaskImage: 'linear-gradient(to left, black 30%, transparent 100%)',
-                      maskImage: 'linear-gradient(to left, black 30%, transparent 100%)',
-                    }}
-                  />
-                </div>
-
+              <div
+                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden bg-transparent"
+                style={{
+                  WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%)',
+                  maskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%)',
+                }}
+              >
                 <video
                   ref={bgVideoRef}
                   key={bgVideoSrc}
@@ -854,31 +808,7 @@ export default function App() {
                       setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
                     }
                   }}
-                  style={{
-                    width: '129.0323%',
-                    left: '-10.9677%',
-                    WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                    maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                  }}
-                  className="absolute top-0 bottom-0 h-full max-w-none object-fill block"
-                />
-
-                {/* Smooth atmospheric dim + seamless fade to pure black below Earth */}
-                <div
-                  className="absolute inset-0 pointer-events-none z-10"
-                  style={{
-                    background:
-                      'linear-gradient(to bottom, rgba(3,4,8,0.20) 0%, rgba(3,4,8,0.14) 66%, rgba(3,4,8,0.60) 84%, rgba(3,4,8,0.94) 94%, transparent 100%)',
-                  }}
-                />
-
-                {/* Smooth left & right edge feather so cropped sides melt seamlessly into pure black */}
-                <div
-                  className="absolute inset-0 pointer-events-none z-10"
-                  style={{
-                    background:
-                      'linear-gradient(to right, rgba(3,4,8,0.9) 0%, rgba(3,4,8,0.5) 4%, transparent 11%, transparent 89%, rgba(3,4,8,0.5) 96%, rgba(3,4,8,0.9) 100%)',
-                  }}
+                  className="absolute inset-0 w-full h-full object-cover object-center block"
                 />
               </div>
             </div>
@@ -904,41 +834,43 @@ export default function App() {
               </h1>
             </div>
 
-            {/* Radio Switcher Container */}
-            <div className="relative py-2">
-              <RadioSwitcherContainer
+            <div className="w-full max-w-5xl mx-auto scale-[0.88] origin-center my-[-2.5rem] space-y-6">
+              {/* Radio Switcher Container */}
+              <div className="relative py-2">
+                <RadioSwitcherContainer
+                  activeStation={activeStation}
+                  isPlaying={isPlaying}
+                  volume={volume}
+                  onTogglePlay={handleTogglePlay}
+                  onPrevStation={handlePrevStation}
+                  onNextStation={handleNextStation}
+                  onVolumeChange={handleVolumeChange}
+                  designIndex={designIndex}
+                  onDesignChange={setDesignIndex}
+                />
+              </div>
+
+              {/* Pure-Black Channel Music Player Segment (Channel Box + Song Artwork + Music App Links + Live Lyrics) */}
+              <ChannelPlayerSegment
                 activeStation={activeStation}
                 isPlaying={isPlaying}
-                volume={volume}
                 onTogglePlay={handleTogglePlay}
-                onPrevStation={handlePrevStation}
-                onNextStation={handleNextStation}
-                onVolumeChange={handleVolumeChange}
-                designIndex={designIndex}
-                onDesignChange={setDesignIndex}
+                favorites={favorites}
+                allStations={allKnownStations}
+                onToggleFavorite={(stationId) => handleToggleFavorite(stationId)}
+                onSelectStation={handleSelectStation}
+                streamTitle={streamTitle}
+                isLiveSong={isLiveSong}
+                detectedArtist={detectedArtist}
+                detectedTrack={detectedTrack}
+                lyrics={lyrics}
+                isLoadingLyrics={isLoadingLyrics}
+                onSearchLyrics={fetchLiveLyrics}
+                savedPlaylist={savedPlaylist}
+                onToggleSaveSong={handleToggleSaveSong}
+                onRemoveSavedSong={handleRemoveSavedSong}
               />
             </div>
-
-            {/* Pure-Black Channel Music Player Segment (Channel Box + Song Artwork + Music App Links + Live Lyrics) */}
-            <ChannelPlayerSegment
-              activeStation={activeStation}
-              isPlaying={isPlaying}
-              onTogglePlay={handleTogglePlay}
-              favorites={favorites}
-              allStations={allKnownStations}
-              onToggleFavorite={(stationId) => handleToggleFavorite(stationId)}
-              onSelectStation={handleSelectStation}
-              streamTitle={streamTitle}
-              isLiveSong={isLiveSong}
-              detectedArtist={detectedArtist}
-              detectedTrack={detectedTrack}
-              lyrics={lyrics}
-              isLoadingLyrics={isLoadingLyrics}
-              onSearchLyrics={fetchLiveLyrics}
-              savedPlaylist={savedPlaylist}
-              onToggleSaveSong={handleToggleSaveSong}
-              onRemoveSavedSong={handleRemoveSavedSong}
-            />
 
             {/* Quick Access Dashboard Options */}
             <div className="rounded-3xl border-0 bg-transparent shadow-none p-5 space-y-4 transition-colors">
