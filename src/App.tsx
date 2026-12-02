@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Headphones,
+  Globe,
   Heart,
+  LogIn,
   Play,
   Zap,
 } from 'lucide-react';
 import { radioEngine } from './audio/radioEngine';
 import { WorldWaveSiphonBackdrop } from './components/WorldWaveSiphonBackdrop';
 import { RadioSwitcherContainer } from './components/RadioSwitcherContainer';
+import { ChannelPlayerSegment, type SavedPlaylistSong } from './components/ChannelPlayerSegment';
+import { GlobeGenreExplorer } from './components/GlobeGenreExplorer';
 import { ResilientImage } from './components/ResilientImage';
 import { StableGlobeMap } from './components/StableGlobeMap';
 import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
@@ -61,8 +64,38 @@ export default function App() {
   const [isMuted] = useState(false);
   const [regionFilter, setRegionFilter] = useState<RadioRegion>('Global');
   const [vinylCrackle, setVinylCrackle] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>(['tokyo-shibuya', 'london-hackney']);
-  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_saved_channels_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return ['tokyo-shibuya', 'london-hackney'];
+  });
+  const [savedStationsMap, setSavedStationsMap] = useState<Record<string, RadioStation>>(() => {
+    const initial: Record<string, RadioStation> = {};
+    RADIO_STATIONS.forEach((st) => {
+      initial[st.id] = st;
+    });
+    return initial;
+  });
+  const [savedPlaylist, setSavedPlaylist] = useState<SavedPlaylistSong[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_saved_playlist_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return [];
+  });
+  const [showOnlyFavorites] = useState(false);
   
   const [dedications, setDedications] = useState<Array<{ id: string; author: string; message: string; station: string; time: string }>>([
     { id: '1', author: 'Elena K.', message: 'Late night Tokyo synth waves and coffee. Pure peace.', station: 'Shibuya Midnight FM', time: '5m ago' },
@@ -87,6 +120,9 @@ export default function App() {
 
   // Live Stream & Lyrics State
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [bgVideoSrc, setBgVideoSrc] = useState('/assets/aistudio/hero_fast_43d5e82a.mp4');
+  const [showSignInPrompt, setShowSignInPrompt] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [streamTitle, setStreamTitle] = useState<string | null>(null);
   const [isLiveSong, setIsLiveSong] = useState(false);
@@ -184,6 +220,57 @@ export default function App() {
       audio.src = '';
     }
   }, [isPlaying, activeStation]);
+
+  // Ensure attached local MP4 background video loops and animates smoothly across browsers
+  useEffect(() => {
+    const video = bgVideoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const tryPlay = () => {
+      if (video.paused) {
+        video.play().catch(() => {
+          // Will retry on next user interaction if blocked
+        });
+      }
+    };
+
+    tryPlay();
+    video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('canplay', tryPlay);
+    window.addEventListener('pointerdown', tryPlay, { once: true });
+
+    const onVisibility = () => {
+      if (!document.hidden) tryPlay();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
+      window.removeEventListener('pointerdown', tryPlay);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [bgVideoSrc]);
+
+  const handleOpenLiveTuner = useCallback((e?: React.MouseEvent) => {
+    e?.preventDefault();
+    setDesignIndex(0);
+    const el = document.getElementById('tuner');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    const video = bgVideoRef.current;
+    if (video) {
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  }, []);
 
   // Volume & Mute handling
   useEffect(() => {
@@ -308,12 +395,56 @@ export default function App() {
     radioEngine.setVinylCrackle(next);
   };
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('radionerve_saved_channels_v1', JSON.stringify(favorites));
+    } catch {
+      // Ignore storage error
+    }
+  }, [favorites]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('radionerve_saved_playlist_v1', JSON.stringify(savedPlaylist));
+    } catch {
+      // Ignore storage error
+    }
+  }, [savedPlaylist]);
+
   const handleToggleFavorite = (stationId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    const matched =
+      stations.find((s) => s.id === stationId) ||
+      (activeStation.id === stationId ? activeStation : undefined);
+    if (matched) {
+      setSavedStationsMap((prev) => ({ ...prev, [matched.id]: matched }));
+    }
     setFavorites((prev) =>
       prev.includes(stationId) ? prev.filter((id) => id !== stationId) : [...prev, stationId]
     );
   };
+
+  const handleToggleSaveSong = (song: Omit<SavedPlaylistSong, 'savedAt'>) => {
+    setSavedPlaylist((prev) => {
+      const exists = prev.some((item) => item.id === song.id);
+      if (exists) {
+        return prev.filter((item) => item.id !== song.id);
+      }
+      return [{ ...song, savedAt: new Date().toISOString() }, ...prev];
+    });
+  };
+
+  const handleRemoveSavedSong = (songId: string) => {
+    setSavedPlaylist((prev) => prev.filter((item) => item.id !== songId));
+  };
+
+  const allKnownStations = useMemo(() => {
+    const map = new Map<string, RadioStation>();
+    Object.values(savedStationsMap).forEach((s) => map.set(s.id, s));
+    stations.forEach((s) => map.set(s.id, s));
+    map.set(activeStation.id, activeStation);
+    return Array.from(map.values());
+  }, [savedStationsMap, stations, activeStation]);
 
   const handleAddDedication = (e: React.FormEvent) => {
     e.preventDefault();
@@ -368,6 +499,7 @@ export default function App() {
 
   const handleSelectStation = useCallback(
     (station: RadioStation, autoPlay = true) => {
+      setSavedStationsMap((prev) => ({ ...prev, [station.id]: station }));
       setActiveStation(station);
       setAudioError(null);
       if (autoPlay) {
@@ -393,17 +525,24 @@ export default function App() {
   }, [stations, showOnlyFavorites, favorites]);
 
   return (
-    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden">
-      {/* Fixed full-screen muted looping background video behind all page content */}
+    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden bg-transparent">
+      {/* Fixed full-screen muted looping local MP4 background video behind all page content */}
       <video
-        src="/assets/aistudio/hero_fast_43d5e82a.mp4"
+        ref={bgVideoRef}
+        key={bgVideoSrc}
+        src={bgVideoSrc}
         autoPlay
         loop
         muted
         playsInline
         preload="auto"
+        onError={() => {
+          if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
+            setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
+          }
+        }}
         aria-hidden="true"
-        className="fixed inset-0 w-full h-full object-cover -z-10 pointer-events-none"
+        className="fixed inset-0 w-full h-full object-cover z-0 pointer-events-none"
         style={{
           WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
           maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
@@ -411,7 +550,7 @@ export default function App() {
       />
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-black/40 -z-10 pointer-events-none"
+        className="fixed inset-0 bg-black/35 z-[1] pointer-events-none"
       />
 
       {/* Subtle background beat/wave animation */}
@@ -425,41 +564,99 @@ export default function App() {
 
       {/* Top Bar */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-6 py-4">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2.5 sm:py-3">
           <a
             href="#tuner"
-            className="font-display text-xl font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded"
+            onClick={handleOpenLiveTuner}
+            aria-label="Radio Nerve — Home"
+            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded"
           >
-            Radio Nerve
+            <img
+              src="/assets/aistudio/Logo_transparent_64601c93.png"
+              alt="Radio Nerve Logo"
+              className="h-8 sm:h-10 w-auto object-contain shrink-0"
+            />
+            <img
+              src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+              alt="Radio Nerve"
+              className="h-6 sm:h-8 w-auto object-contain shrink-0"
+            />
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300"
+            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-slate-300"
           >
-            <a href="#tuner" className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0">
+            <a
+              href="#tuner"
+              onClick={handleOpenLiveTuner}
+              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+            >
               Live Tuner
             </a>
-            <a href="#broadcasts" className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0">
-              Broadcasts
+            <a
+              href="#globe"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Globe className="h-3.5 w-3.5 shrink-0" />
+              <span>Browse Globe</span>
             </a>
-            <a href="#globe" className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0">
-              World Globe
+            <a
+              href="#broadcasts"
+              className="hidden md:inline-block hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+            >
+              Broadcasts
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={handleTogglePlay}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#FF5A1F] px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+              onClick={() => setShowSignInPrompt(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             >
-              <Headphones className="h-3 w-3" />
-              <span>{isPlaying ? 'Pause Stream' : 'Listen Live'}</span>
+              <LogIn className="h-3.5 w-3.5 shrink-0" />
+              <span>Sign In</span>
             </button>
           </div>
         </div>
       </header>
+
+      {showSignInPrompt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in to Radio Nerve"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-black p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/aistudio/Logo_transparent_64601c93.png"
+                alt="Radio Nerve Logo"
+                className="h-8 w-auto object-contain"
+              />
+              <img
+                src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+                alt="Radio Nerve"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="text-sm text-zinc-300 leading-relaxed">
+              Sign in with Google to sync your saved radio collection and playlist across devices once Firebase Authentication setup is completed.
+            </p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowSignInPrompt(false)}
+                className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="relative z-10">
         {/* Tuner Section with Fixed Background Video / Dark World Map & Radio Switcher */}
@@ -498,6 +695,27 @@ export default function App() {
                 onDesignChange={setDesignIndex}
               />
             </div>
+
+            {/* Pure-Black Channel Music Player Segment (Channel Box + Song Artwork + Music App Links + Live Lyrics) */}
+            <ChannelPlayerSegment
+              activeStation={activeStation}
+              isPlaying={isPlaying}
+              onTogglePlay={handleTogglePlay}
+              favorites={favorites}
+              allStations={allKnownStations}
+              onToggleFavorite={(stationId) => handleToggleFavorite(stationId)}
+              onSelectStation={handleSelectStation}
+              streamTitle={streamTitle}
+              isLiveSong={isLiveSong}
+              detectedArtist={detectedArtist}
+              detectedTrack={detectedTrack}
+              lyrics={lyrics}
+              isLoadingLyrics={isLoadingLyrics}
+              onSearchLyrics={fetchLiveLyrics}
+              savedPlaylist={savedPlaylist}
+              onToggleSaveSong={handleToggleSaveSong}
+              onRemoveSavedSong={handleRemoveSavedSong}
+            />
 
             {/* Quick Access Dashboard Options */}
             <div className="rounded-2xl border border-white/10 bg-black/60 backdrop-blur-md p-5 space-y-4">
@@ -822,6 +1040,15 @@ export default function App() {
               />
             </div>
           </div>
+
+          {/* Alphabetical Worldwide Genres Grid (8 per row, 3 rows visible + scroll down, Top 50 channels each) */}
+          <GlobeGenreExplorer
+            activeStation={activeStation}
+            isPlaying={isPlaying}
+            favorites={favorites}
+            onToggleFavorite={handleToggleFavorite}
+            onSelectStation={handleSelectStation}
+          />
         </section>
 
         {/* Midnight Listener Logbook & Dedications Wall */}
@@ -903,9 +1130,16 @@ export default function App() {
       <footer className="border-t border-white/10 bg-black relative z-10">
         <div className="mx-auto flex max-w-[1320px] flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs text-slate-400">
           <div className="flex items-center gap-3">
-            <span className="font-display text-sm font-semibold text-slate-100">
-              Radio Nerve
-            </span>
+            <img
+              src="/assets/aistudio/Logo_transparent_64601c93.png"
+              alt="Radio Nerve Logo"
+              className="h-7 w-auto object-contain shrink-0"
+            />
+            <img
+              src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+              alt="Radio Nerve"
+              className="h-5 w-auto object-contain shrink-0"
+            />
             <span aria-hidden="true">·</span>
             <a
               href="https://radionerve.com"

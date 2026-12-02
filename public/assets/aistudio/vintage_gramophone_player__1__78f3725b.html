@@ -391,7 +391,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
 
+      var isEmbedded = window.parent && window.parent !== window;
+      if (isEmbedded) {
+        var rootWrap = document.querySelector('[data-stitch-vh]');
+        if (rootWrap) {
+          rootWrap.classList.remove('min-h-[1024px]', 'py-gutter-md', 'px-page-margin');
+          rootWrap.classList.add('min-h-0', 'p-0', 'h-screen');
+        }
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        document.body.style.margin = '0';
+      }
+
+      function syncExternalState(data) {
+        if (!data) return;
+        if (typeof data.freq === 'string' && data.freq.trim()) {
+          freqEl.textContent = data.freq;
+        }
+        if (typeof data.meta === 'string' && data.meta.trim()) {
+          metaEl.textContent = data.meta;
+        }
+        if (typeof data.isPlaying === 'boolean') {
+          isPlaying = data.isPlaying;
+          renderPlayback();
+        }
+        if (typeof data.volume === 'number' && !isNaN(data.volume)) {
+          volume = Math.max(0, Math.min(100, Math.round(data.volume)));
+          renderVolume();
+        }
+      }
+
+      window.addEventListener('message', function (event) {
+        var msg = event && event.data;
+        if (msg && msg.type === 'SYNC_STATE') {
+          syncExternalState(msg);
+        }
+      });
+
       document.getElementById('btn-prev').addEventListener('click', function () {
+        if (isEmbedded) {
+          window.parent.postMessage({ type: 'GRAMOPHONE_ACTION', action: 'prev' }, '*');
+          return;
+        }
         playClick();
         currentIndex = (currentIndex - 1 + stations.length) % stations.length;
         step = 0;
@@ -400,6 +441,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       document.getElementById('btn-next').addEventListener('click', function () {
+        if (isEmbedded) {
+          window.parent.postMessage({ type: 'GRAMOPHONE_ACTION', action: 'next' }, '*');
+          return;
+        }
         playClick();
         currentIndex = (currentIndex + 1) % stations.length;
         step = 0;
@@ -408,6 +453,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       playBtn.addEventListener('click', function () {
+        if (isEmbedded) {
+          window.parent.postMessage({ type: 'GRAMOPHONE_ACTION', action: 'togglePlay' }, '*');
+          return;
+        }
         isPlaying = !isPlaying;
         renderPlayback();
         if (isPlaying) {
@@ -418,7 +467,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       volumeKnob.addEventListener('click', function () {
-        volume = (volume + 10) > 100 ? 10 : volume + 10;
+        var nextVol = (volume + 10) > 100 ? 10 : volume + 10;
+        if (isEmbedded) {
+          volume = nextVol;
+          renderVolume();
+          window.parent.postMessage({ type: 'GRAMOPHONE_ACTION', action: 'volume', volume: nextVol }, '*');
+          return;
+        }
+        volume = nextVol;
         renderVolume();
         playClick();
       });
@@ -426,6 +482,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       renderStation();
       renderPlayback();
       renderVolume();
+
+      if (isEmbedded) {
+        window.parent.postMessage({ type: 'GRAMOPHONE_READY' }, '*');
+      }
     })();
   </script>
 
