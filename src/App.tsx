@@ -3,7 +3,9 @@ import {
   Globe,
   Heart,
   LogIn,
+  LogOut,
   Play,
+  User,
   Zap,
 } from 'lucide-react';
 import { radioEngine } from './audio/radioEngine';
@@ -123,6 +125,22 @@ export default function App() {
   const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   const [bgVideoSrc, setBgVideoSrc] = useState('/assets/aistudio/hero_fast_43d5e82a.mp4');
   const [showSignInPrompt, setShowSignInPrompt] = useState(false);
+  const [signInName, setSignInName] = useState('');
+  const [signInEmail, setSignInEmail] = useState('');
+  const [listenerProfile, setListenerProfile] = useState<{ name: string; email: string } | null>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_listener_profile_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.name === 'string' && parsed.name.trim()) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return null;
+  });
   const [audioError, setAudioError] = useState<string | null>(null);
   const [streamTitle, setStreamTitle] = useState<string | null>(null);
   const [isLiveSong, setIsLiveSong] = useState(false);
@@ -254,7 +272,7 @@ export default function App() {
       window.removeEventListener('pointerdown', tryPlay);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [bgVideoSrc]);
+  }, [bgVideoSrc, designIndex]);
 
   const handleOpenLiveTuner = useCallback((e?: React.MouseEvent) => {
     e?.preventDefault();
@@ -525,34 +543,7 @@ export default function App() {
   }, [stations, showOnlyFavorites, favorites]);
 
   return (
-    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden bg-transparent">
-      {/* Fixed full-screen muted looping local MP4 background video behind all page content */}
-      <video
-        ref={bgVideoRef}
-        key={bgVideoSrc}
-        src={bgVideoSrc}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onError={() => {
-          if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
-            setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
-          }
-        }}
-        aria-hidden="true"
-        className="fixed inset-0 w-full h-full object-cover z-0 pointer-events-none"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 bg-black/35 z-[1] pointer-events-none"
-      />
-
+    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden bg-black">
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
@@ -563,23 +554,23 @@ export default function App() {
       />
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2.5 sm:py-3">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2">
           <a
             href="#tuner"
             onClick={handleOpenLiveTuner}
             aria-label="Radio Nerve — Home"
-            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded"
+            className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded"
           >
             <img
               src="/assets/aistudio/Logo_transparent_64601c93.png"
               alt="Radio Nerve Logo"
-              className="h-8 sm:h-10 w-auto object-contain shrink-0"
+              className="h-[42px] sm:h-[52px] w-auto object-contain shrink-0"
             />
             <img
               src="/assets/aistudio/Name_cutout_dfe81b4c.png"
               alt="Radio Nerve"
-              className="h-6 sm:h-8 w-auto object-contain shrink-0"
+              className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
             />
           </a>
 
@@ -610,14 +601,39 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowSignInPrompt(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-            >
-              <LogIn className="h-3.5 w-3.5 shrink-0" />
-              <span>Sign In</span>
-            </button>
+            {listenerProfile ? (
+              <div className="inline-flex items-center gap-2">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0">
+                  <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
+                  <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setListenerProfile(null);
+                    try {
+                      window.localStorage.removeItem('radionerve_listener_profile_v1');
+                    } catch {
+                      // Ignore storage error
+                    }
+                  }}
+                  title="Sign Out"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowSignInPrompt(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+              >
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -629,7 +645,25 @@ export default function App() {
           aria-label="Sign in to Radio Nerve"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-black p-6 space-y-4 shadow-2xl">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const cleanName = signInName.trim();
+              const cleanEmail = signInEmail.trim();
+              if (!cleanName || !cleanEmail) return;
+              const profile = { name: cleanName, email: cleanEmail };
+              setListenerProfile(profile);
+              try {
+                window.localStorage.setItem('radionerve_listener_profile_v1', JSON.stringify(profile));
+              } catch {
+                // Ignore storage error
+              }
+              setShowSignInPrompt(false);
+              setSignInName('');
+              setSignInEmail('');
+            }}
+            className="w-full max-w-sm rounded-2xl border border-white/15 bg-black p-6 space-y-4 shadow-2xl"
+          >
             <div className="flex items-center gap-2.5">
               <img
                 src="/assets/aistudio/Logo_transparent_64601c93.png"
@@ -642,25 +676,128 @@ export default function App() {
                 className="h-6 w-auto object-contain"
               />
             </div>
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              Sign in with Google to sync your saved radio collection and playlist across devices once Firebase Authentication setup is completed.
+
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Sign in with your listener profile to keep your saved channels and playlists organized on this browser.
             </p>
-            <div className="flex justify-end">
+
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="signin-name" className="block text-xs text-zinc-300 mb-1">
+                  Display Name
+                </label>
+                <input
+                  id="signin-name"
+                  type="text"
+                  required
+                  value={signInName}
+                  onChange={(e) => setSignInName(e.target.value)}
+                  placeholder="Your name"
+                  className="w-full rounded-lg border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#FF5A1F] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="signin-email" className="block text-xs text-zinc-300 mb-1">
+                  Email Address
+                </label>
+                <input
+                  id="signin-email"
+                  type="email"
+                  required
+                  value={signInEmail}
+                  onChange={(e) => setSignInEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-lg border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#FF5A1F] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setShowSignInPrompt(false)}
-                className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                className="rounded-lg border border-white/15 bg-[#0A0A0A] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:border-white/35 hover:text-white transition-colors cursor-pointer"
               >
-                Close
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-[#FF5A1F] px-4 py-2 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors cursor-pointer"
+              >
+                Sign In
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 
-      <main className="relative z-10">
-        {/* Tuner Section with Fixed Background Video / Dark World Map & Radio Switcher */}
-        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-transparent">
+      <main className="relative z-10 bg-black">
+        {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
+        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
+          {/* Upper-Hero Background Video starting directly below the top ribbon, fading smoothly to black where Earth ends */}
+          {designIndex === 0 && (
+            <div
+              aria-hidden="true"
+              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-black"
+            >
+              <div className="relative min-w-[680px] sm:min-w-0 w-full max-w-[1380px] aspect-video shrink-0 overflow-hidden bg-black">
+                <video
+                  ref={bgVideoRef}
+                  key={bgVideoSrc}
+                  src={bgVideoSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  onError={() => {
+                    if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
+                      setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
+                    }
+                  }}
+                  className="w-full h-full object-fill block"
+                />
+
+                {/* Smooth atmospheric dim + seamless fade to pure black right where Earth ends at the bottom */}
+                <div
+                  className="absolute inset-0 pointer-events-none z-10"
+                  style={{
+                    background:
+                      'linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.18) 62%, rgba(0,0,0,0.58) 80%, rgba(0,0,0,0.92) 91%, #000000 100%)',
+                  }}
+                />
+
+                {/* Smooth left & right edge feather into pure black on ultra-wide displays */}
+                <div
+                  className="absolute inset-0 pointer-events-none z-10"
+                  style={{
+                    background:
+                      'linear-gradient(to right, #000000 0%, transparent 9%, transparent 91%, #000000 100%)',
+                  }}
+                />
+
+                {/* Radio Nerve Logo sized & locked directly over the bottom-right Gemini watermark */}
+                <div
+                  className="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full bg-black"
+                  style={{
+                    left: '90.3%',
+                    top: '83.5%',
+                    width: '9.8%',
+                    aspectRatio: '1 / 1',
+                    boxShadow: '0 0 22px 14px #000000',
+                  }}
+                >
+                  <img
+                    src="/assets/aistudio/Logo_transparent_64601c93.png"
+                    alt=""
+                    className="w-[84%] h-[84%] object-contain opacity-95 drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Steady dark world map with active country beacon for radios 2-5 */}
           <WorldWaveSiphonBackdrop
             activeStation={activeStation}
@@ -668,7 +805,7 @@ export default function App() {
             designIndex={designIndex}
           />
 
-          <div className="relative mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
+          <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
                 className="font-display font-bold tracking-tight text-slate-100 leading-[1.08]"
