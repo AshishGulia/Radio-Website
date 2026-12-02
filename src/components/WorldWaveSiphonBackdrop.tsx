@@ -177,43 +177,7 @@ export function WorldWaveSiphonBackdrop({
   }, [designIndex]);
 
   if (designIndex === 0) {
-    return (
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0 bg-black flex items-center justify-center"
-      >
-        {/* 4K Unsharp-Mask Clarity Convolution Filter for Local Earth Video */}
-        <svg className="absolute w-0 h-0 pointer-events-none" aria-hidden="true">
-          <defs>
-            <filter id="earth-4k-sharpen" colorInterpolationFilters="sRGB">
-              <feConvolveMatrix
-                order="3 3"
-                kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0"
-                preserveAlpha="true"
-              />
-            </filter>
-          </defs>
-        </svg>
-
-        {/* Upscaled 4K Earth Video playing on loop, sized so the Earth touches left & right screen boundaries */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[180vw] max-w-none h-auto object-cover"
-          style={{
-            filter: 'url(#earth-4k-sharpen) contrast(1.06) saturate(1.1)',
-          }}
-        >
-          <source src="/assets/aistudio/earth_4k.mp4" type="video/mp4" />
-          <source src="/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4" type="video/mp4" />
-        </video>
-
-        {/* Subtle top and bottom edge vignette */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/65" />
-      </div>
-    );
+    return null;
   }
 
   return (

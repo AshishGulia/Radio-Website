@@ -37,7 +37,7 @@ export const RADIO_DESIGNS: RadioDesignMeta[] = [
   },
   {
     id: 'gramophone-vintage',
-    name: '1902 Antique Brass Gramophone',
+    name: '1902 24k Gold Horn Gramophone',
     shortLabel: 'Gramophone',
   },
   {
@@ -191,28 +191,12 @@ export function RadioSwitcherContainer({
                 )}
 
                 {idx === 2 && (
-                  /* Exact Gramophone Image without white background */
-                  <div
-                    className="w-full h-full relative isolate flex items-center justify-center"
-                    style={{
-                      clipPath:
-                        'polygon(38% 7%, 58% 7%, 68% 12%, 75% 21%, 76% 32%, 73% 43%, 70% 53%, 80% 57%, 81% 66%, 87% 69%, 87% 76%, 81% 78%, 81% 89.5%, 19% 89.5%, 19% 57%, 27% 54%, 34% 47%, 29% 41%, 23% 33%, 22% 22%, 28% 12%)',
-                    }}
-                  >
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          'linear-gradient(180deg, #E2BE78 0%, #C89E51 45%, #5E4026 55%, #2D1D11 100%)',
-                      }}
-                    />
-                    <img
-                      src="https://lh3.googleusercontent.com/aida/ALJJyrD8hhzMttT6PRKwSZa_o5JZCW3s4GxPRZS2VnB2xCP8WQr2aSfAzuJPVxTXwG5lTcTkGFft3TAr9HhoIr0i9b9MuFksJhgr4O7WSGbdrb0To5VuZ2phhZBP3sKshnlJIU_O6n6lmgKvgHu1ni_jCLHKL99aVf4nDCIwirKDEBKRHOxl5F2q1MfFWiW9ZbLcewh8tJXCcJdT2gZM4zRu4yPrzzwrsfnk8spJJU4aq6jE5sLxmzlk3hH_5Z1LrZbia9HD"
-                      alt="Gramophone"
-                      referrerPolicy="no-referrer"
-                      className="relative w-full h-full object-contain mix-blend-multiply brightness-105 contrast-110"
-                    />
-                  </div>
+                  /* Exact 24k Gold Gramophone Image with transparent background */
+                  <img
+                    src="/assets/aistudio/vintage_gramophone_gold.png"
+                    alt="Gramophone"
+                    className="w-full h-full object-contain"
+                  />
                 )}
 
                 {idx === 3 && (

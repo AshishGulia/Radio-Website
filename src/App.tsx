@@ -393,7 +393,27 @@ export default function App() {
   }, [stations, showOnlyFavorites, favorites]);
 
   return (
-    <div className="relative min-h-screen bg-black text-[#F8FAFC] overflow-x-hidden">
+    <div className="relative min-h-screen text-[#F8FAFC] overflow-x-hidden">
+      {/* Fixed full-screen muted looping background video behind all page content */}
+      <video
+        src="/assets/aistudio/hero_fast_43d5e82a.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="fixed inset-0 w-full h-full object-cover -z-10 pointer-events-none"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/40 -z-10 pointer-events-none"
+      />
+
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
@@ -442,9 +462,9 @@ export default function App() {
       </header>
 
       <main className="relative z-10">
-        {/* Tuner Section with Real Rotating Space Earth, Magical Wave Dots & Radio Switcher */}
-        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
-          {/* 4K Earth video for 1st radio, steady dark world map with active country beacon for all other radios */}
+        {/* Tuner Section with Fixed Background Video / Dark World Map & Radio Switcher */}
+        <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-transparent">
+          {/* Steady dark world map with active country beacon for radios 2-5 */}
           <WorldWaveSiphonBackdrop
             activeStation={activeStation}
             isPlaying={isPlaying}

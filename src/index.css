@@ -187,22 +187,15 @@
 }
 
 .vinyl-rotor {
-  background:
-    repeating-radial-gradient(
-      circle at center,
-      rgba(14, 12, 10, 0.92) 0px,
-      rgba(14, 12, 10, 0.92) 2px,
-      rgba(232, 193, 119, 0.34) 3px,
-      rgba(14, 12, 10, 0.92) 4.5px
-    ),
-    conic-gradient(
-      from 0deg,
-      rgba(255, 244, 214, 0.42) 0deg,
-      transparent 40deg,
-      rgba(255, 244, 214, 0.32) 180deg,
-      transparent 220deg,
-      rgba(255, 244, 214, 0.42) 360deg
-    );
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 248, 224, 0.14) 0deg,
+    transparent 24deg,
+    transparent 162deg,
+    rgba(255, 248, 224, 0.1) 180deg,
+    transparent 204deg,
+    transparent 360deg
+  );
   animation: spin-vinyl 4.2s linear infinite;
   transform-origin: center center;
 }

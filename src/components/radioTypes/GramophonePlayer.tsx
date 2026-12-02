@@ -44,29 +44,12 @@ export function GramophonePlayer({
         aria-label="Interactive Vintage Brass Gramophone"
         className="relative w-full max-w-[440px] sm:max-w-[480px] aspect-[3/4]"
       >
-        {/* Antique Brass Horn Gramophone with white studio background removed, keeping only the main object */}
-        <div
-          className="w-full h-full relative isolate pointer-events-none select-none drop-shadow-[0_22px_45px_rgba(0,0,0,0.9)]"
-          style={{
-            clipPath:
-              'polygon(38% 7%, 58% 7%, 68% 12%, 75% 21%, 76% 32%, 73% 43%, 70% 53%, 80% 57%, 81% 66%, 87% 69%, 87% 76%, 81% 78%, 81% 89.5%, 19% 89.5%, 19% 57%, 27% 54%, 34% 47%, 29% 41%, 23% 33%, 22% 22%, 28% 12%)',
-          }}
-        >
-          {/* Warm antique-brass (top horn) & dark-walnut (bottom base) silhouette backing to absorb any residual white pixels */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, #E2BE78 0%, #C89E51 45%, #5E4026 55%, #2D1D11 100%)',
-            }}
-          />
-          <img
-            src="https://lh3.googleusercontent.com/aida/ALJJyrD8hhzMttT6PRKwSZa_o5JZCW3s4GxPRZS2VnB2xCP8WQr2aSfAzuJPVxTXwG5lTcTkGFft3TAr9HhoIr0i9b9MuFksJhgr4O7WSGbdrb0To5VuZ2phhZBP3sKshnlJIU_O6n6lmgKvgHu1ni_jCLHKL99aVf4nDCIwirKDEBKRHOxl5F2q1MfFWiW9ZbLcewh8tJXCcJdT2gZM4zRu4yPrzzwrsfnk8spJJU4aq6jE5sLxmzlk3hH_5Z1LrZbia9HD"
-            alt="Front view of an antique engraved brass horn gramophone on a dark walnut wooden box base"
-            referrerPolicy="no-referrer"
-            className="relative w-full h-full object-contain mix-blend-multiply brightness-105 contrast-110"
-          />
-        </div>
+        {/* Mirror-Polished 24k Gold Horn Gramophone on dark espresso base (transparent PNG) */}
+        <img
+          src="/assets/aistudio/vintage_gramophone_gold.png"
+          alt="Front view of a mirror-polished shiny 24k gold horn gramophone on a glossy dark espresso box base"
+          className="w-full h-full object-contain select-none pointer-events-none drop-shadow-[0_22px_45px_rgba(0,0,0,0.9)]"
+        />
 
         {/* Continuously Spinning Vinyl Record Disc Overlay aligned over the Platter */}
         <div
@@ -75,17 +58,17 @@ export function GramophonePlayer({
         >
           <div
             id="vinyl-disc"
-            className="vinyl-rotor w-full h-full rounded-full flex items-center justify-center relative border border-[#E8C177]/50 shadow-[0_0_18px_rgba(0,0,0,0.85)]"
+            className="vinyl-rotor w-full h-full rounded-full flex items-center justify-center relative border border-[#E8C177]/35"
           >
-            {/* Visible rotating groove highlights */}
+            {/* Subtle rotating groove highlights preserving the glossy black vinyl beneath */}
             <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
               <circle
                 cx="50"
                 cy="50"
                 r="44"
                 fill="none"
-                stroke="rgba(232,193,119,0.45)"
-                strokeWidth="1.2"
+                stroke="rgba(232,193,119,0.28)"
+                strokeWidth="1"
                 strokeDasharray="16 14"
               />
               <circle
@@ -93,8 +76,8 @@ export function GramophonePlayer({
                 cy="50"
                 r="34"
                 fill="none"
-                stroke="rgba(255,246,224,0.4)"
-                strokeWidth="1.2"
+                stroke="rgba(255,246,224,0.22)"
+                strokeWidth="0.9"
                 strokeDasharray="12 10"
               />
               <circle
@@ -102,17 +85,16 @@ export function GramophonePlayer({
                 cy="50"
                 r="24"
                 fill="none"
-                stroke="rgba(232,193,119,0.5)"
-                strokeWidth="1"
+                stroke="rgba(232,193,119,0.3)"
+                strokeWidth="0.8"
                 strokeDasharray="8 8"
               />
             </svg>
 
-            {/* Rotating Gold & Cream Center Label with Spindle Marker */}
-            <div className="w-[34%] h-[34%] rounded-full bg-[#C8A45D]/95 border border-[#E8C177] flex items-center justify-center relative shadow-inner">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#16130E]" />
-              <div className="absolute top-1.5 w-1 h-3.5 rounded-full bg-[#513A00]" />
-              <div className="absolute bottom-1.5 w-1 h-2.5 rounded-full bg-[#FFF6E0]/80" />
+            {/* Rotating Spindle Marker preserving the original disc center */}
+            <div className="w-[34%] h-[34%] rounded-full border border-[#E8C177]/60 flex items-center justify-center relative">
+              <div className="absolute top-1.5 w-0.5 h-3 rounded-full bg-[#E8C177]" />
+              <div className="absolute bottom-1.5 w-0.5 h-2 rounded-full bg-[#FFF6E0]/75" />
             </div>
           </div>
         </div>
