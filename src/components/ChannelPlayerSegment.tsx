@@ -373,7 +373,7 @@ export function ChannelPlayerSegment({
   return (
     <section
       aria-label="Channel Music Player Console"
-      className="w-full rounded-3xl border-0 bg-white/[0.04] dark:backdrop-blur-xl text-white shadow-[0_16px_48px_rgba(0,0,0,0.35)] overflow-hidden"
+      className="w-full rounded-3xl border-0 bg-transparent text-white shadow-none overflow-hidden"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10 bg-transparent">
         {/* LEFT COLUMN: Small Box-Shaped Channel Thumbnail (Top-Left) + Save Channel in Collection */}
@@ -381,7 +381,7 @@ export function ChannelPlayerSegment({
           <div className="space-y-4">
             <div className="flex items-start gap-3.5">
               {/* Small Box-Shaped Channel Thumbnail at Left Top */}
-              <div className="relative w-16 h-16 rounded-xl overflow-hidden border-0 bg-white/[0.07] backdrop-blur-md shrink-0 shadow-md">
+              <div className="relative w-16 h-16 rounded-xl overflow-hidden border-0 bg-transparent shrink-0 shadow-none">
                 <ResilientImage
                   src={activeStation.image}
                   alt={activeStation.imageAlt}

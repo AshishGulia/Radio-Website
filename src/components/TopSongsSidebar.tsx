@@ -194,7 +194,7 @@ export function TopSongsSidebar({
   return (
     <aside
       aria-label={variant === 'timeframe' ? 'Global Top Songs Charts' : 'Country and Genre Top Songs'}
-      className="flex flex-col rounded-3xl border-0 bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] overflow-hidden h-[438px] transition-colors"
+      className="flex flex-col rounded-3xl border-0 bg-transparent shadow-none overflow-hidden h-[438px] transition-colors"
     >
       {/* Column Header */}
       <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2.5 shrink-0">
@@ -236,10 +236,10 @@ export function TopSongsSidebar({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTimeframeTab(tab.id)}
-                  className={`px-1.5 py-1.5 rounded-md text-[10px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-2 py-1.5 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#FF5A1F] text-black'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                      : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
                   }`}
                 >
                   {tab.label}
@@ -252,7 +252,7 @@ export function TopSongsSidebar({
             <div
               role="tablist"
               aria-label="Country or Genre Top Songs"
-              className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/10"
+              className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-transparent border-0"
             >
               {(
                 [
@@ -268,10 +268,10 @@ export function TopSongsSidebar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setContextTab(tab.id)}
-                    className={`px-2 py-1.5 rounded-md text-[10px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#FF5A1F] text-black'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
                     }`}
                   >
                     {tab.label}

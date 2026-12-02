@@ -140,7 +140,7 @@ export function GlobeGenreExplorer({
           <button
             type="button"
             onClick={onOpenTop100}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A1F] px-4 py-2 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors cursor-pointer shadow-lg shadow-[#FF5A1F]/20"
+            className="inline-flex items-center gap-2 rounded-xl border-0 bg-slate-900 hover:bg-slate-800 text-white dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black px-4 py-2 text-xs font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
           >
             <Layers className="w-4 h-4" />
             <span>Top 100 Songs Explorer</span>
@@ -165,7 +165,7 @@ export function GlobeGenreExplorer({
         </div>
 
         {/* Center: 8 Genres Per Row, Exactly 3 Rows Visible (~364px), Remaining Genres Revealed on Scroll Down */}
-        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-3xl border-0 bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] p-3 xl:h-[438px] transition-colors">
+        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-3xl border-0 bg-transparent shadow-none p-3 xl:h-[438px] transition-colors">
           <div
             role="region"
             aria-label="Alphabetical Worldwide Music Genres"
@@ -245,7 +245,7 @@ export function GlobeGenreExplorer({
       {selectedGenre && (
         <div
           ref={channelsPanelRef}
-          className="rounded-3xl border-0 bg-[#030408]/90 backdrop-blur-xl p-5 sm:p-6 space-y-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
+          className="rounded-3xl border-0 bg-transparent p-5 sm:p-6 space-y-5 shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
             <div className="flex items-center gap-3.5">

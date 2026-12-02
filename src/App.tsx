@@ -647,7 +647,7 @@ export default function App() {
                 console.log('Current theme toggle clicked:', next ? 'dark' : 'light');
               }}
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              className="p-2 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -655,7 +655,7 @@ export default function App() {
 
             {listenerProfile ? (
               <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:text-white whitespace-nowrap shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-0 bg-white dark:bg-[#0B0E14] shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap shrink-0">
                   <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
                   <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
                 </span>
@@ -668,7 +668,7 @@ export default function App() {
                     } catch {}
                   }}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -679,7 +679,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-slate-900 hover:bg-slate-800 text-white dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="h-3.5 w-3.5 shrink-0" />
                   <span>Sign In</span>
@@ -687,7 +687,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <UserPlus className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
                   <span>New Sign In</span>
