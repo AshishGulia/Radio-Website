@@ -194,10 +194,10 @@ export function TopSongsSidebar({
   return (
     <aside
       aria-label={variant === 'timeframe' ? 'Global Top Songs Charts' : 'Country and Genre Top Songs'}
-      className="flex flex-col rounded-2xl border border-white/12 bg-black/95 overflow-hidden h-[438px]"
+      className="flex flex-col rounded-2xl border border-zinc-300 dark:border-white/12 bg-white dark:bg-black/95 overflow-hidden h-[438px] transition-colors"
     >
       {/* Column Header */}
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-white/10 space-y-2.5 shrink-0">
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             {variant === 'timeframe' ? (
@@ -205,7 +205,7 @@ export function TopSongsSidebar({
             ) : (
               <Globe className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" />
             )}
-            <h4 className="font-display text-xs font-bold tracking-tight text-white truncate">
+            <h4 className="font-display text-xs font-bold tracking-tight text-zinc-900 dark:text-white truncate">
               {variant === 'timeframe' ? 'Top Songs' : 'Local & Genre Top'}
             </h4>
           </div>
@@ -285,10 +285,10 @@ export function TopSongsSidebar({
                 aria-label="Select Country for Top Songs"
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-lg border border-zinc-300 dark:border-white/12 bg-zinc-50 dark:bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
               >
                 {TOP_SONG_COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-black text-white">
+                  <option key={c.code} value={c.code} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
                     {c.name}
                   </option>
                 ))}
@@ -301,10 +301,10 @@ export function TopSongsSidebar({
                   setLocalGenreId(e.target.value);
                   onChangeGenreId?.(e.target.value);
                 }}
-                className="w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-lg border border-zinc-300 dark:border-white/12 bg-zinc-50 dark:bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
               >
                 {WORLD_GENRE_CATEGORIES.map((g) => (
-                  <option key={g.id} value={g.id} className="bg-black text-white">
+                  <option key={g.id} value={g.id} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
                     {g.name}
                   </option>
                 ))}
@@ -313,11 +313,11 @@ export function TopSongsSidebar({
           </div>
         )}
 
-        <p className="text-[10px] text-zinc-400 truncate">{subtitle}</p>
+        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{subtitle}</p>
       </div>
 
       {/* Scrollable Vertical Song List */}
-      <div className="flex-1 overflow-y-auto dark-thin-scroll divide-y divide-white/[0.06]">
+      <div className="flex-1 overflow-y-auto dark-thin-scroll divide-y divide-zinc-200 dark:divide-white/[0.06]">
         {isLoading ? (
           <div className="p-2.5 space-y-2">
             {Array.from({ length: 7 }).map((_, i) => (

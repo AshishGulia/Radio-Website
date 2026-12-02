@@ -128,10 +128,10 @@ export function GlobeGenreExplorer({
     <div className="pt-8 border-t border-white/10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Worldwide Genres (A–Z)
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-400">
+          <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
             Click any genre thumbnail to open its Top 50 live channels worldwide, or explore live Top Songs charts on either side.
           </p>
         </div>
@@ -145,7 +145,7 @@ export function GlobeGenreExplorer({
             <Layers className="w-4 h-4" />
             <span>Top 100 Songs Explorer</span>
           </button>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
             <span>{WORLD_GENRE_CATEGORIES.length} Genres</span>
             <span aria-hidden="true">·</span>
             <span className="text-[#FF5A1F]">Top 50 Worldwide Each</span>
@@ -165,7 +165,7 @@ export function GlobeGenreExplorer({
         </div>
 
         {/* Center: 8 Genres Per Row, Exactly 3 Rows Visible (~364px), Remaining Genres Revealed on Scroll Down */}
-        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-2xl border border-white/12 bg-black/85 p-3 xl:h-[438px]">
+        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-2xl border border-zinc-300 dark:border-white/12 bg-white dark:bg-black/85 p-3 xl:h-[438px] transition-colors">
           <div
             role="region"
             aria-label="Alphabetical Worldwide Music Genres"

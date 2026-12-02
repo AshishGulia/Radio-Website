@@ -10,6 +10,11 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  html.dark {
     background-color: #090a0f;
     color: #f8fafc;
   }
