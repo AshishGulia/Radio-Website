@@ -691,69 +691,52 @@ export default function App() {
       <main className="relative z-10 bg-black">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
         <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
-          {/* Upper-Hero Background Video starting directly below the top ribbon, cropped by 20% at the bottom and fading smoothly into pure black */}
+          {/* Upper-Hero Background Video starting directly below the top ribbon, cropped strictly on left/right sides to hide watermark while preserving 100% vertical height and native HD quality */}
           {designIndex === 0 && (
             <div
               aria-hidden="true"
               className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-black"
             >
-              {/* aspect-[20/9] = exactly 80% height of 16:9 (20% bottom crop) */}
-              <div className="relative min-w-[680px] sm:min-w-0 w-full max-w-[1380px] aspect-[20/9] shrink-0 overflow-hidden bg-black">
-                {/* Full 16:9 source anchored at top so bottom 20% is cleanly cropped */}
-                <div className="relative w-full aspect-video">
-                  <video
-                    ref={bgVideoRef}
-                    key={bgVideoSrc}
-                    src={bgVideoSrc}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    onError={() => {
-                      if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
-                        setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
-                      }
-                    }}
-                    className="w-full h-full object-fill block"
-                  />
-                </div>
+              {/* Side-only crop: shows 77.5% horizontal slice (8.5%..86.0%) at 100% vertical height (aspect 62:45 = 0.775 * 16:9), keeping full 1080p fidelity without upscaling */}
+              <div className="relative min-w-[540px] sm:min-w-0 w-full max-w-[1120px] aspect-[62/45] shrink-0 overflow-hidden bg-black">
+                <video
+                  ref={bgVideoRef}
+                  key={bgVideoSrc}
+                  src={bgVideoSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  onError={() => {
+                    if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
+                      setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
+                    }
+                  }}
+                  style={{
+                    width: '129.0323%',
+                    left: '-10.9677%',
+                  }}
+                  className="absolute top-0 bottom-0 h-full max-w-none object-fill block"
+                />
 
-                {/* Smooth atmospheric dim + seamless fade to pure black along the cropped lower edge */}
+                {/* Smooth atmospheric dim + seamless fade to pure black below Earth */}
                 <div
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      'linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.18) 58%, rgba(0,0,0,0.62) 78%, rgba(0,0,0,0.94) 92%, #000000 100%)',
+                      'linear-gradient(to bottom, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.14) 66%, rgba(0,0,0,0.60) 84%, rgba(0,0,0,0.94) 94%, #000000 100%)',
                   }}
                 />
 
-                {/* Smooth left & right edge feather into pure black on ultra-wide displays */}
+                {/* Smooth left & right edge feather so cropped sides melt seamlessly into pure black */}
                 <div
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      'linear-gradient(to right, #000000 0%, transparent 9%, transparent 91%, #000000 100%)',
+                      'linear-gradient(to right, #000000 0%, rgba(0,0,0,0.5) 4%, transparent 11%, transparent 89%, rgba(0,0,0,0.5) 96%, #000000 100%)',
                   }}
                 />
-
-                {/* Radio Nerve Logo emblem cleanly positioned in bottom-right corner */}
-                <div
-                  className="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full bg-black"
-                  style={{
-                    left: '90.3%',
-                    top: '82%',
-                    width: '8.5%',
-                    aspectRatio: '1 / 1',
-                    boxShadow: '0 0 20px 12px #000000',
-                  }}
-                >
-                  <img
-                    src="/assets/aistudio/Logo_transparent_64601c93.png"
-                    alt=""
-                    className="w-[82%] h-[82%] object-contain opacity-95 drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]"
-                  />
-                </div>
               </div>
             </div>
           )}
@@ -903,7 +886,7 @@ export default function App() {
         </section>
 
         {/* Immersive World Globe Explorer Section with Left Genres & Right Countries Columns */}
-        <section id="globe" className="mx-auto max-w-[1320px] px-6 py-16 border-b border-white/10 space-y-8">
+        <section id="globe" className="mx-auto max-w-[1440px] px-6 py-16 border-b border-white/10 space-y-8">
           <div className="text-center max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">
               Immersive World Globe Explorer

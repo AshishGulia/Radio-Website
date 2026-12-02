@@ -3,6 +3,7 @@ import { ChevronDown, Globe2, Heart, Loader2, Play, Radio, X } from 'lucide-reac
 import { WORLD_GENRE_CATEGORIES, type WorldGenreCategory } from '../data/genres';
 import { fetchRadioBrowserStations, type RadioStation } from '../data/stations';
 import { ResilientImage } from './ResilientImage';
+import { TopSongsSidebar, type TopSongEntry } from './TopSongsSidebar';
 
 interface GlobeGenreExplorerProps {
   activeStation: RadioStation;
@@ -20,9 +21,48 @@ export function GlobeGenreExplorer({
   onSelectStation,
 }: GlobeGenreExplorerProps) {
   const [selectedGenre, setSelectedGenre] = useState<WorldGenreCategory | null>(null);
+  const [chartGenreId, setChartGenreId] = useState<string>('pop');
   const [topChannels, setTopChannels] = useState<RadioStation[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
+  const [playingSongId, setPlayingSongId] = useState<string | null>(null);
   const channelsPanelRef = useRef<HTMLDivElement | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+        previewAudioRef.current.src = '';
+        previewAudioRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleToggleSongPreview = (song: TopSongEntry) => {
+    if (!song.previewUrl) return;
+
+    if (playingSongId === song.id) {
+      previewAudioRef.current?.pause();
+      setPlayingSongId(null);
+      return;
+    }
+
+    if (!previewAudioRef.current) {
+      const audio = new Audio();
+      audio.volume = 0.75;
+      audio.addEventListener('ended', () => setPlayingSongId(null));
+      audio.addEventListener('error', () => setPlayingSongId(null));
+      previewAudioRef.current = audio;
+    }
+
+    const audio = previewAudioRef.current;
+    audio.pause();
+    audio.src = song.previewUrl;
+    setPlayingSongId(song.id);
+    audio.play().catch(() => {
+      setPlayingSongId(null);
+    });
+  };
 
   useEffect(() => {
     if (!selectedGenre) return;
@@ -71,6 +111,7 @@ export function GlobeGenreExplorer({
   }, [selectedGenre]);
 
   const handleSelectGenre = (genre: WorldGenreCategory) => {
+    setChartGenreId(genre.id);
     if (selectedGenre?.id === genre.id) {
       setSelectedGenre(null);
       return;
@@ -89,7 +130,7 @@ export function GlobeGenreExplorer({
             Worldwide Genres (A–Z)
           </h3>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            Click any genre thumbnail to open its Top 50 live channels worldwide. Scroll inside the grid for more genres.
+            Click any genre thumbnail to open its Top 50 live channels worldwide, or explore live Top Songs charts on either side.
           </p>
         </div>
 
@@ -100,68 +141,91 @@ export function GlobeGenreExplorer({
         </div>
       </div>
 
-      {/* 8 Genres Per Row, Exactly 3 Rows Visible (~372px), Remaining Genres Revealed on Scroll Down */}
-      <div className="relative rounded-2xl border border-white/12 bg-black/85 p-3">
-        <div
-          role="region"
-          aria-label="Alphabetical Worldwide Music Genres"
-          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 max-h-[364px] overflow-y-auto dark-thin-scroll pr-1.5"
-        >
-          {WORLD_GENRE_CATEGORIES.map((genre) => {
-            const isSelected = selectedGenre?.id === genre.id;
-            return (
-              <button
-                key={genre.id}
-                type="button"
-                onClick={() => handleSelectGenre(genre)}
-                aria-pressed={isSelected}
-                className={`glossy-genre-btn group relative h-[112px] w-full rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
-                  isSelected ? 'glossy-genre-btn-active' : ''
-                }`}
-              >
-                {/* Matching Real Genre Photograph */}
-                <ResilientImage
-                  src={genre.image}
-                  alt={genre.imageAlt}
-                  title={genre.name}
-                  fallbackGradient={genre.fallbackGradient}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-
-                {/* Tinted Gloss Scrim for Crisp Typography */}
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-gradient-to-b ${genre.tintOverlay} z-10`}
-                />
-
-                {/* Top Specular Edge Reflection Bar */}
-                <div
-                  aria-hidden="true"
-                  className="absolute top-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/75 to-transparent z-20 pointer-events-none"
-                />
-
-                {/* Bottom Label */}
-                <div className="relative z-20 h-full w-full p-2.5 flex flex-col justify-between">
-                  <div className="flex justify-end">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/80 bg-black/55 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/15">
-                      Top 50
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <span className="block font-display text-xs sm:text-[13px] font-bold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] truncate">
-                      {genre.name}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+      {/* Flanking Vertical Top Songs Columns (Left: Today / This Week / This Year, Right: Country / Particular Genre) + Center 8-Per-Row Genres Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-[248px_minmax(0,1fr)_248px] gap-4 items-stretch">
+        {/* Left Vertical Column: Top Songs Today / This Week / This Year */}
+        <div className="order-2 xl:order-1 min-w-0">
+          <TopSongsSidebar
+            variant="timeframe"
+            playingSongId={playingSongId}
+            onTogglePreview={handleToggleSongPreview}
+          />
         </div>
 
-        {/* Subtle Scroll-Down Cue Below the 3 Visible Rows */}
-        <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
-          <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
-          <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
+        {/* Center: 8 Genres Per Row, Exactly 3 Rows Visible (~364px), Remaining Genres Revealed on Scroll Down */}
+        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-2xl border border-white/12 bg-black/85 p-3 xl:h-[438px]">
+          <div
+            role="region"
+            aria-label="Alphabetical Worldwide Music Genres"
+            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 max-h-[364px] overflow-y-auto dark-thin-scroll pr-1.5"
+          >
+            {WORLD_GENRE_CATEGORIES.map((genre) => {
+              const isSelected = selectedGenre?.id === genre.id;
+              return (
+                <button
+                  key={genre.id}
+                  type="button"
+                  onClick={() => handleSelectGenre(genre)}
+                  aria-pressed={isSelected}
+                  className={`glossy-genre-btn group relative h-[112px] w-full rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
+                    isSelected ? 'glossy-genre-btn-active' : ''
+                  }`}
+                >
+                  {/* Matching Real Genre Photograph */}
+                  <ResilientImage
+                    src={genre.image}
+                    alt={genre.imageAlt}
+                    title={genre.name}
+                    fallbackGradient={genre.fallbackGradient}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+
+                  {/* Tinted Gloss Scrim for Crisp Typography */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 bg-gradient-to-b ${genre.tintOverlay} z-10`}
+                  />
+
+                  {/* Top Specular Edge Reflection Bar */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/75 to-transparent z-20 pointer-events-none"
+                  />
+
+                  {/* Bottom Label */}
+                  <div className="relative z-20 h-full w-full p-2 flex flex-col justify-between">
+                    <div className="flex justify-end">
+                      <span className="text-[9px] font-mono uppercase tracking-wider text-white/80 bg-black/55 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/15">
+                        Top 50
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block font-display text-xs font-bold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] truncate">
+                        {genre.name}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Subtle Scroll-Down Cue Below the 3 Visible Rows */}
+          <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+            <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
+            <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
+          </div>
+        </div>
+
+        {/* Right Vertical Column: Top Songs in Your Country / Particular Genre */}
+        <div className="order-3 min-w-0">
+          <TopSongsSidebar
+            variant="context"
+            selectedGenreId={chartGenreId}
+            onChangeGenreId={setChartGenreId}
+            playingSongId={playingSongId}
+            onTogglePreview={handleToggleSongPreview}
+          />
         </div>
       </div>
 

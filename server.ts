@@ -91,6 +91,235 @@ async function startServer() {
     }
   });
 
+  // Real-time Top Songs Charts proxy (Today, This Week, This Year, Country, Genre)
+  interface TopSongItem {
+    id: string;
+    rank: number;
+    title: string;
+    artist: string;
+    album: string;
+    artwork: string;
+    previewUrl: string | null;
+    externalUrl: string;
+  }
+
+  const ALLOWED_COUNTRIES = new Set([
+    'in', 'us', 'gb', 'jp', 'de', 'br', 'ca', 'au', 'fr', 'kr', 'mx', 'es',
+    'it', 'nl', 'se', 'ng', 'za', 'ar', 'id', 'ph', 'tr', 'pl', 'ie', 'nz',
+    'sg', 'ae', 'sa', 'pk',
+  ]);
+
+  const GENRE_CHART_MAP: Record<string, { itunesId: number; storefront?: string; searchTerm: string }> = {
+    acoustic: { itunesId: 10, searchTerm: 'acoustic' },
+    afrobeats: { itunesId: 1203, storefront: 'ng', searchTerm: 'afrobeats' },
+    alternative: { itunesId: 20, searchTerm: 'alternative rock' },
+    ambient: { itunesId: 1056, searchTerm: 'ambient music' },
+    blues: { itunesId: 2, searchTerm: 'blues' },
+    bollywood: { itunesId: 1262, storefront: 'in', searchTerm: 'bollywood hindi' },
+    'bossa-nova': { itunesId: 1221, storefront: 'br', searchTerm: 'bossa nova' },
+    chillout: { itunesId: 1056, searchTerm: 'chillout lounge' },
+    classical: { itunesId: 5, searchTerm: 'classical' },
+    country: { itunesId: 6, searchTerm: 'country' },
+    dance: { itunesId: 17, searchTerm: 'dance' },
+    'deep-house': { itunesId: 1048, searchTerm: 'deep house' },
+    disco: { itunesId: 1106, searchTerm: 'disco' },
+    'drum-and-bass': { itunesId: 1046, searchTerm: 'drum and bass' },
+    dub: { itunesId: 1193, searchTerm: 'dub reggae' },
+    electronic: { itunesId: 7, searchTerm: 'electronic' },
+    flamenco: { itunesId: 1295, storefront: 'es', searchTerm: 'flamenco' },
+    folk: { itunesId: 1289, searchTerm: 'folk' },
+    funk: { itunesId: 1107, searchTerm: 'funk' },
+    gospel: { itunesId: 22, searchTerm: 'gospel' },
+    'hip-hop': { itunesId: 18, searchTerm: 'hip hop' },
+    house: { itunesId: 1048, searchTerm: 'house music' },
+    indie: { itunesId: 1004, searchTerm: 'indie' },
+    jazz: { itunesId: 11, searchTerm: 'jazz' },
+    'k-pop': { itunesId: 51, storefront: 'kr', searchTerm: 'k-pop' },
+    latin: { itunesId: 12, searchTerm: 'latin' },
+    'lo-fi': { itunesId: 7, searchTerm: 'lofi beats' },
+    metal: { itunesId: 1153, searchTerm: 'heavy metal' },
+    'new-age': { itunesId: 13, searchTerm: 'new age' },
+    opera: { itunesId: 9, searchTerm: 'opera' },
+    pop: { itunesId: 14, searchTerm: 'pop' },
+    punk: { itunesId: 1006, searchTerm: 'punk rock' },
+    rnb: { itunesId: 15, searchTerm: 'r&b soul' },
+    reggae: { itunesId: 24, searchTerm: 'reggae' },
+    rock: { itunesId: 21, searchTerm: 'rock' },
+    salsa: { itunesId: 1124, searchTerm: 'salsa' },
+    soul: { itunesId: 15, searchTerm: 'soul' },
+    synthwave: { itunesId: 7, searchTerm: 'synthwave' },
+    techno: { itunesId: 1050, searchTerm: 'techno' },
+    trance: { itunesId: 1051, searchTerm: 'trance' },
+  };
+
+  const chartCache = new Map<string, { expiresAt: number; songs: TopSongItem[] }>();
+  const CACHE_TTL_MS = 10 * 60 * 1000;
+
+  async function fetchJsonWithTimeout(url: string, timeoutMs = 5500): Promise<any | null> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'RadioNerve/1.0' },
+      });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function parseItunesRss(payload: any): TopSongItem[] {
+    const entries = payload?.feed?.entry;
+    if (!Array.isArray(entries)) return [];
+    return entries.slice(0, 20).map((entry: any, idx: number) => {
+      const images = Array.isArray(entry['im:image']) ? entry['im:image'] : [];
+      const bestImage = images[images.length - 1]?.label || images[0]?.label || '';
+      const links = Array.isArray(entry.link) ? entry.link : entry.link ? [entry.link] : [];
+      const audioLink = links.find((l: any) => l?.attributes?.type?.includes('audio'));
+      const htmlLink = links.find((l: any) => l?.attributes?.type?.includes('html'));
+      const title = String(entry['im:name']?.label || 'Unknown Track').trim();
+      const artist = String(entry['im:artist']?.label || 'Unknown Artist').trim();
+      const album = String(entry['im:collection']?.['im:name']?.label || '').trim();
+      const id = String(entry.id?.attributes?.['im:id'] || `itunes-${idx}-${title}`);
+      return {
+        id,
+        rank: idx + 1,
+        title,
+        artist,
+        album,
+        artwork: bestImage,
+        previewUrl: audioLink?.attributes?.href || null,
+        externalUrl:
+          htmlLink?.attributes?.href ||
+          `https://music.youtube.com/search?q=${encodeURIComponent(`${title} ${artist}`)}`,
+      };
+    });
+  }
+
+  function parseDeezerTracks(payload: any): TopSongItem[] {
+    const tracks = Array.isArray(payload?.data) ? payload.data : [];
+    return tracks.slice(0, 20).map((track: any, idx: number) => {
+      const title = String(track.title_short || track.title || 'Unknown Track').trim();
+      const artist = String(track.artist?.name || 'Unknown Artist').trim();
+      return {
+        id: `dz-${track.id ?? idx}`,
+        rank: idx + 1,
+        title,
+        artist,
+        album: String(track.album?.title || '').trim(),
+        artwork: track.album?.cover_medium || track.album?.cover || '',
+        previewUrl: track.preview || null,
+        externalUrl:
+          track.link ||
+          `https://music.youtube.com/search?q=${encodeURIComponent(`${title} ${artist}`)}`,
+      };
+    });
+  }
+
+  function parseItunesSearch(payload: any): TopSongItem[] {
+    const results = Array.isArray(payload?.results) ? payload.results : [];
+    return results.slice(0, 20).map((item: any, idx: number) => ({
+      id: `its-${item.trackId ?? idx}`,
+      rank: idx + 1,
+      title: String(item.trackName || 'Unknown Track').trim(),
+      artist: String(item.artistName || 'Unknown Artist').trim(),
+      album: String(item.collectionName || '').trim(),
+      artwork: String(item.artworkUrl100 || '').replace('100x100bb', '170x170bb'),
+      previewUrl: item.previewUrl || null,
+      externalUrl:
+        item.trackViewUrl ||
+        `https://music.youtube.com/search?q=${encodeURIComponent(`${item.trackName || ''} ${item.artistName || ''}`)}`,
+    }));
+  }
+
+  app.get('/api/top-songs', async (req, res) => {
+    const rawChart = String(req.query.chart || 'today').toLowerCase();
+    const chart = ['today', 'week', 'year', 'country', 'genre'].includes(rawChart) ? rawChart : 'today';
+    const rawCountry = String(req.query.country || 'us').toLowerCase();
+    const country = ALLOWED_COUNTRIES.has(rawCountry) ? rawCountry : 'us';
+    const rawGenre = String(req.query.genre || 'pop').toLowerCase();
+    const genreKey = Object.prototype.hasOwnProperty.call(GENRE_CHART_MAP, rawGenre) ? rawGenre : 'pop';
+
+    const cacheKey = `${chart}:${country}:${genreKey}`;
+    const cached = chartCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json({ songs: cached.songs, cached: true });
+    }
+
+    let songs: TopSongItem[] = [];
+
+    if (chart === 'today') {
+      const dz = await fetchJsonWithTimeout('https://api.deezer.com/chart/0/tracks?limit=20');
+      songs = parseDeezerTracks(dz);
+      if (songs.length === 0) {
+        const rss = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
+        songs = parseItunesRss(rss);
+      }
+    } else if (chart === 'week') {
+      const rss = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
+      songs = parseItunesRss(rss);
+      if (songs.length === 0) {
+        const dz = await fetchJsonWithTimeout('https://api.deezer.com/chart/0/tracks?limit=20');
+        songs = parseDeezerTracks(dz);
+      }
+    } else if (chart === 'year') {
+      const dzPlaylist = await fetchJsonWithTimeout('https://api.deezer.com/playlist/3155776842/tracks?limit=20');
+      songs = parseDeezerTracks(dzPlaylist);
+      if (songs.length < 5) {
+        const ukRss = await fetchJsonWithTimeout('https://itunes.apple.com/gb/rss/topsongs/limit=20/json');
+        songs = parseItunesRss(ukRss);
+      }
+    } else if (chart === 'country') {
+      const rss = await fetchJsonWithTimeout(
+        `https://itunes.apple.com/${country}/rss/topsongs/limit=20/json`
+      );
+      songs = parseItunesRss(rss);
+      if (songs.length === 0) {
+        const fallback = await fetchJsonWithTimeout('https://itunes.apple.com/us/rss/topsongs/limit=20/json');
+        songs = parseItunesRss(fallback);
+      }
+    } else if (chart === 'genre') {
+      const meta = GENRE_CHART_MAP[genreKey];
+      const storefront = meta.storefront || 'us';
+      // Prefer niche search for genres that share a broader iTunes bucket (e.g. lo-fi, synthwave, chillout)
+      const useDirectSearch = ['lo-fi', 'synthwave', 'chillout', 'deep-house'].includes(genreKey);
+      if (!useDirectSearch) {
+        const rss = await fetchJsonWithTimeout(
+          `https://itunes.apple.com/${storefront}/rss/topsongs/limit=20/genre=${meta.itunesId}/json`
+        );
+        songs = parseItunesRss(rss);
+      }
+      if (songs.length < 6) {
+        const dzSearch = await fetchJsonWithTimeout(
+          `https://api.deezer.com/search?q=${encodeURIComponent(meta.searchTerm)}&order=RANKING&limit=20`
+        );
+        const dzParsed = parseDeezerTracks(dzSearch);
+        if (dzParsed.length >= songs.length) {
+          songs = dzParsed;
+        }
+      }
+      if (songs.length < 6) {
+        const itSearch = await fetchJsonWithTimeout(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(meta.searchTerm)}&media=music&entity=song&limit=20&country=${storefront}`
+        );
+        const itParsed = parseItunesSearch(itSearch);
+        if (itParsed.length > songs.length) {
+          songs = itParsed;
+        }
+      }
+    }
+
+    if (songs.length > 0) {
+      chartCache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, songs });
+    }
+
+    return res.json({ songs, cached: false });
+  });
+
   const server = http.createServer(app);
 
   // Vite dev server integration
