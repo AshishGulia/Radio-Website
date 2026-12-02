@@ -24,7 +24,7 @@ export function AdSlot({
         Advertisement
       </span>
       <div
-        className={`w-full ${minHeightClass} rounded-xl border border-dashed border-zinc-300 dark:border-white/15 bg-zinc-100/80 dark:bg-zinc-900/40 p-4 flex flex-col items-center justify-center text-center transition-colors hover:border-[#FF5A1F]/50`}
+        className={`w-full ${minHeightClass} rounded-2xl border-0 bg-white/[0.04] dark:backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.25)] p-4 flex flex-col items-center justify-center text-center transition-all duration-300 hover:bg-white/[0.07]`}
       >
         {/* AdSense Ready Placeholder Container */}
         {/* Swap this inner block with <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="..."></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script> */}

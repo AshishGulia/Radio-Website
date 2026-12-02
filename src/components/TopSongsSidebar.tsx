@@ -194,7 +194,7 @@ export function TopSongsSidebar({
   return (
     <aside
       aria-label={variant === 'timeframe' ? 'Global Top Songs Charts' : 'Country and Genre Top Songs'}
-      className="flex flex-col rounded-2xl border border-zinc-300 dark:border-white/12 bg-white dark:bg-black/95 overflow-hidden h-[438px] transition-colors"
+      className="flex flex-col rounded-3xl border-0 bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] overflow-hidden h-[438px] transition-colors"
     >
       {/* Column Header */}
       <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2.5 shrink-0">
@@ -285,7 +285,7 @@ export function TopSongsSidebar({
                 aria-label="Select Country for Top Songs"
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 dark:border-white/12 bg-zinc-50 dark:bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
               >
                 {TOP_SONG_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
@@ -301,7 +301,7 @@ export function TopSongsSidebar({
                   setLocalGenreId(e.target.value);
                   onChangeGenreId?.(e.target.value);
                 }}
-                className="w-full rounded-lg border border-zinc-300 dark:border-white/12 bg-zinc-50 dark:bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
               >
                 {WORLD_GENRE_CATEGORIES.map((g) => (
                   <option key={g.id} value={g.id} className="bg-white dark:bg-black text-zinc-900 dark:text-white">

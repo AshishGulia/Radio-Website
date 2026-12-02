@@ -564,7 +564,23 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen text-[#18181B] dark:text-[#FAFAFA] overflow-x-hidden bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
+    <div className="relative min-h-screen text-[var(--text-main)] overflow-x-hidden bg-[var(--bg-main)] transition-colors">
+      {/* 1. Base Deep Space Layer (-z-30) */}
+      <div className="fixed inset-0 -z-30 bg-[#030408] pointer-events-none" />
+
+      {/* 2. Space Wallpaper JPG Layer (-z-20) with mask gradient on top and bottom edges */}
+      <div className="fixed inset-0 -z-20 pointer-events-none overflow-hidden opacity-85">
+        <img
+          src="/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg"
+          alt="Deep Space Wallpaper"
+          className="w-full h-full object-cover"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 80%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 80%, transparent 100%)',
+          }}
+        />
+      </div>
+
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
@@ -575,7 +591,7 @@ export default function App() {
       />
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/90 backdrop-blur-md transition-colors">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)] backdrop-blur-md transition-colors">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2">
           <a
             href="#tuner"
@@ -597,25 +613,25 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-slate-300"
+            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-[var(--text-muted)]"
           >
             <a
               href="#tuner"
               onClick={handleOpenLiveTuner}
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
             >
               Live Tuner
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[var(--text-main)] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>Browse Globe</span>
             </a>
             <a
               href="#broadcasts"
-              className="hidden md:inline-block hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-block hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
             >
               Broadcasts
             </a>
@@ -624,9 +640,14 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setIsDarkMode(!isDarkMode)}
+              onClick={() => {
+                const next = !isDarkMode;
+                setIsDarkMode(next);
+                document.documentElement.classList.toggle('dark', next);
+                console.log('Current theme toggle clicked:', next ? 'dark' : 'light');
+              }}
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-lg border border-zinc-300 dark:border-white/20 bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -701,7 +722,7 @@ export default function App() {
               setSignInName('');
               setSignInEmail('');
             }}
-            className="w-full max-w-sm rounded-2xl border border-white/15 bg-black p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border-0 bg-[#030408]/85 backdrop-blur-xl p-6 space-y-4 shadow-[0_24px_80px_rgba(0,0,0,0.6)] text-white"
           >
             <div className="flex items-center gap-2.5">
               <img
@@ -732,7 +753,7 @@ export default function App() {
                   value={signInName}
                   onChange={(e) => setSignInName(e.target.value)}
                   placeholder="Your name"
-                  className="w-full rounded-lg border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#FF5A1F] focus:outline-none"
+                  className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs text-white placeholder:text-zinc-400 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
                 />
               </div>
 
@@ -747,7 +768,7 @@ export default function App() {
                   value={signInEmail}
                   onChange={(e) => setSignInEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#FF5A1F] focus:outline-none"
+                  className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs text-white placeholder:text-zinc-400 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
                 />
               </div>
             </div>
@@ -756,7 +777,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowSignInPrompt(false)}
-                className="rounded-lg border border-white/15 bg-[#0A0A0A] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:border-white/35 hover:text-white transition-colors cursor-pointer"
+                className="rounded-xl border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white transition-all duration-300 cursor-pointer"
               >
                 Cancel
               </button>
@@ -771,17 +792,17 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
+      <main className="relative z-10 bg-[#F8F9FA] dark:bg-transparent transition-colors">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
-        <section id="tuner" className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800 bg-[#F8F9FA] dark:bg-[#09090B] transition-colors">
+        <section id="tuner" className="relative overflow-hidden border-0 bg-[#F8F9FA] dark:bg-transparent transition-colors">
           {/* Upper-Hero Background Video starting directly below the top ribbon, cropped strictly on left/right sides to hide watermark while preserving 100% vertical height and native HD quality */}
           {designIndex === 0 && (
             <div
               aria-hidden="true"
-              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-black"
+              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-transparent"
             >
               {/* Side-only crop: shows 77.5% horizontal slice (8.5%..86.0%) at 100% vertical height (aspect 62:45 = 0.775 * 16:9), keeping full 1080p fidelity without upscaling */}
-              <div className="relative min-w-[540px] sm:min-w-0 w-full max-w-[1120px] aspect-[62/45] shrink-0 overflow-hidden bg-black">
+              <div className="relative min-w-[540px] sm:min-w-0 w-full max-w-[1120px] aspect-[62/45] shrink-0 overflow-hidden bg-transparent">
                 <video
                   ref={bgVideoRef}
                   key={bgVideoSrc}
@@ -799,6 +820,8 @@ export default function App() {
                   style={{
                     width: '129.0323%',
                     left: '-10.9677%',
+                    WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+                    maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
                   }}
                   className="absolute top-0 bottom-0 h-full max-w-none object-fill block"
                 />
@@ -808,7 +831,7 @@ export default function App() {
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      'linear-gradient(to bottom, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.14) 66%, rgba(0,0,0,0.60) 84%, rgba(0,0,0,0.94) 94%, #000000 100%)',
+                      'linear-gradient(to bottom, rgba(3,4,8,0.20) 0%, rgba(3,4,8,0.14) 66%, rgba(3,4,8,0.60) 84%, rgba(3,4,8,0.94) 94%, transparent 100%)',
                   }}
                 />
 
@@ -817,7 +840,7 @@ export default function App() {
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      'linear-gradient(to right, #000000 0%, rgba(0,0,0,0.5) 4%, transparent 11%, transparent 89%, rgba(0,0,0,0.5) 96%, #000000 100%)',
+                      'linear-gradient(to right, rgba(3,4,8,0.9) 0%, rgba(3,4,8,0.5) 4%, transparent 11%, transparent 89%, rgba(3,4,8,0.5) 96%, rgba(3,4,8,0.9) 100%)',
                   }}
                 />
               </div>
@@ -881,7 +904,7 @@ export default function App() {
             />
 
             {/* Quick Access Dashboard Options */}
-            <div className="rounded-2xl border border-zinc-300 dark:border-white/10 bg-zinc-50/80 dark:bg-black/60 backdrop-blur-md p-5 space-y-4 transition-colors">
+            <div className="rounded-3xl border-0 bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.45)] p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <span className="text-xs font-semibold text-zinc-700 dark:text-slate-300 uppercase tracking-wide">
                   Quick Genre & Country Access (Pick in 1-Click)
@@ -1056,7 +1079,7 @@ export default function App() {
                     value={authorInput}
                     onChange={(e) => setAuthorInput(e.target.value)}
                     placeholder="e.g. Maya (Kyoto)"
-                    className="w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#FF5A1F] focus:outline-none"
+                    className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-slate-100 placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
                   />
                 </div>
 
@@ -1070,13 +1093,13 @@ export default function App() {
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     placeholder="Say something nice for the late-night stream..."
-                    className="w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#FF5A1F] focus:outline-none resize-none"
+                    className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-slate-100 placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none resize-none transition-all"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#FF5A1F] px-4 py-2 text-xs font-semibold text-black hover:bg-[#FF703D] transition-colors cursor-pointer"
+                  className="rounded-xl border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-4 py-2 text-xs font-semibold text-white hover:text-[#FF5A1F] transition-all duration-300 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
                 >
                   Send to Studio Board
                 </button>
@@ -1091,7 +1114,7 @@ export default function App() {
                 {dedications.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-white/10 bg-black p-4 space-y-2 transition-colors hover:border-white/25"
+                    className="rounded-2xl border-0 bg-white/[0.04] dark:backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 transition-all hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-100">{item.author}</span>
@@ -1110,7 +1133,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-zinc-200 dark:border-white/10 bg-white dark:bg-black relative z-10 transition-colors">
+      <footer className="border-0 bg-white dark:bg-transparent relative z-10 transition-colors">
         <div className="mx-auto max-w-[1320px] px-6 py-8 space-y-6">
           <AdSlot format="horizontal" slotId="footer-banner" />
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

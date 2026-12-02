@@ -165,7 +165,7 @@ export function GlobeGenreExplorer({
         </div>
 
         {/* Center: 8 Genres Per Row, Exactly 3 Rows Visible (~364px), Remaining Genres Revealed on Scroll Down */}
-        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-2xl border border-zinc-300 dark:border-white/12 bg-white dark:bg-black/85 p-3 xl:h-[438px] transition-colors">
+        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-3xl border-0 bg-white dark:bg-white/[0.04] dark:backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] p-3 xl:h-[438px] transition-colors">
           <div
             role="region"
             aria-label="Alphabetical Worldwide Music Genres"
@@ -245,9 +245,9 @@ export function GlobeGenreExplorer({
       {selectedGenre && (
         <div
           ref={channelsPanelRef}
-          className="rounded-2xl border border-white/15 bg-black p-5 sm:p-6 space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.95)]"
+          className="rounded-3xl border-0 bg-[#030408]/90 backdrop-blur-xl p-5 sm:p-6 space-y-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/12">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
             <div className="flex items-center gap-3.5">
               <div className="glossy-genre-btn w-12 h-12 rounded-xl shrink-0">
                 <ResilientImage
@@ -279,7 +279,7 @@ export function GlobeGenreExplorer({
                 type="button"
                 onClick={() => setSelectedGenre(null)}
                 aria-label="Close genre channels"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-white/35 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white transition-all duration-300 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Close</span>
@@ -296,7 +296,7 @@ export function GlobeGenreExplorer({
             </div>
           ) : topChannels.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <Radio className="w-6 h-6 text-zinc-600 mx-auto" />
+              <Radio className="w-6 h-6 text-zinc-500 mx-auto" />
               <p className="text-sm text-zinc-300">
                 No live HTTPS channels found for {selectedGenre.name} right now.
               </p>
@@ -318,10 +318,10 @@ export function GlobeGenreExplorer({
                         onSelectStation(station, true);
                       }
                     }}
-                    className={`group flex flex-col justify-between gap-3 rounded-xl border p-3 transition-colors cursor-pointer ${
+                    className={`group flex flex-col justify-between gap-3 rounded-2xl border-0 p-3 transition-all duration-300 cursor-pointer ${
                       isCurrent
-                        ? 'border-[#FF5A1F] bg-[#100906]'
-                        : 'border-white/10 bg-[#070707] hover:border-white/30 hover:bg-[#0D0D0D]'
+                        ? 'bg-white/15 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]'
+                        : 'bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-zinc-200'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">

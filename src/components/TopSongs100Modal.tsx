@@ -136,13 +136,13 @@ export function TopSongs100Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl p-4 sm:p-6 overflow-y-auto"
     >
-      <div className="relative w-full max-w-5xl rounded-3xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-5xl rounded-3xl border-0 bg-white dark:bg-[#030408]/90 dark:backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#FF5A1F]/10 text-[#FF5A1F]">
+            <div className="p-2.5 rounded-2xl bg-[#FF5A1F]/10 text-[#FF5A1F]">
               <Layers className="w-5 h-5" />
             </div>
             <div>
@@ -158,14 +158,14 @@ export function TopSongs100Modal({
             type="button"
             onClick={onClose}
             aria-label="Close Top 100 modal"
-            className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Filters Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-zinc-50 dark:bg-black/50 border-b border-zinc-200 dark:border-white/15 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-zinc-50 dark:bg-white/[0.03] border-b border-zinc-200 dark:border-white/10 shrink-0">
           <div>
             <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
               Continent
@@ -173,7 +173,7 @@ export function TopSongs100Modal({
             <select
               value={selectedContinent}
               onChange={(e) => setSelectedContinent(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#121212] px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {CONTINENTS.map((c) => (
                 <option key={c} value={c}>
@@ -190,7 +190,7 @@ export function TopSongs100Modal({
             <select
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#121212] px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {TOP_SONG_COUNTRIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -207,7 +207,7 @@ export function TopSongs100Modal({
             <select
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#121212] px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {LANGUAGES.map((l) => (
                 <option key={l} value={l}>
@@ -224,7 +224,7 @@ export function TopSongs100Modal({
             <select
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-white/15 bg-white dark:bg-[#121212] px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {WORLD_GENRE_CATEGORIES.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -236,13 +236,13 @@ export function TopSongs100Modal({
         </div>
 
         {/* Search inside Top 100 */}
-        <div className="px-6 py-3 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between gap-4 bg-white dark:bg-black shrink-0">
+        <div className="px-6 py-3 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between gap-4 bg-white dark:bg-transparent shrink-0">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search in Top 100 (track title, artist)..."
-            className="w-full max-w-md rounded-xl border border-zinc-300 dark:border-white/15 bg-zinc-50 dark:bg-[#0F0F0F] px-3.5 py-2 text-xs text-zinc-900 dark:text-white focus:border-[#FF5A1F] focus:outline-none"
+            className="w-full max-w-md rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-zinc-900 dark:text-white focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none"
           />
           <span className="text-xs font-mono text-zinc-500 whitespace-nowrap">
             Showing {filteredSongs.length} of 100 tracks

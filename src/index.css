@@ -1,22 +1,41 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "Outfit", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+:root {
+  --bg-main: #030408;
+  --bg-card: rgba(18, 20, 28, 0.78);
+  --text-main: #F4F4F5;
+  --text-muted: #A1A1AA;
+  --border-color: #27272A;
+}
+
+.dark {
+  --bg-main: #030408;
+  --bg-card: rgba(18, 20, 28, 0.78);
+  --text-main: #F4F4F5;
+  --text-muted: #A1A1AA;
+  --border-color: #27272A;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F8F9FA;
-    color: #18181B;
+    background-color: #030408;
   }
 
-  html.dark {
-    background-color: #09090B;
-    color: #FAFAFA;
+  body {
+    background-color: #030408;
+    color: var(--text-main);
+    margin: 0;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, h4 {
@@ -391,4 +410,3 @@
 .dark-thin-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 90, 31, 0.7);
 }
-
