@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Globe,
-  Heart,
   LogIn,
   LogOut,
-  Play,
   User,
   Zap,
 } from 'lucide-react';
@@ -13,29 +11,17 @@ import { WorldWaveSiphonBackdrop } from './components/WorldWaveSiphonBackdrop';
 import { RadioSwitcherContainer } from './components/RadioSwitcherContainer';
 import { ChannelPlayerSegment, type SavedPlaylistSong } from './components/ChannelPlayerSegment';
 import { GlobeGenreExplorer } from './components/GlobeGenreExplorer';
-import { ResilientImage } from './components/ResilientImage';
 import { StableGlobeMap } from './components/StableGlobeMap';
 import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
 import { GlobeLeftGenreColumn, GlobeRightCountryColumn } from './components/GlobeSideColumns';
 import {
   COUNTRY_COORDINATES,
-  HERO_STUDIO_IMAGE,
   RADIO_STATIONS,
   WORLD_COUNTRIES,
   cleanCountryName,
   fetchRadioBrowserStations,
-  type RadioRegion,
   type RadioStation,
 } from './data/stations';
-
-const REGIONS: RadioRegion[] = [
-  'All',
-  'Asia',
-  'Europe',
-  'Americas',
-  'Africa & ME',
-  'Global',
-];
 
 const QUICK_GENRES = ['Ambient', 'Jazz', 'Synthwave', 'Electronic', 'Classical', 'Pop', 'Rock', 'Dub'];
 const QUICK_COUNTRIES = ['Japan', 'United Kingdom', 'United States', 'Germany', 'Brazil', 'France', 'India', 'Canada'];
@@ -64,7 +50,6 @@ export default function App() {
   const [volume, setVolume] = useState(0.72);
   const [designIndex, setDesignIndex] = useState(0);
   const [isMuted] = useState(false);
-  const [regionFilter, setRegionFilter] = useState<RadioRegion>('Global');
   const [vinylCrackle, setVinylCrackle] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -107,13 +92,9 @@ export default function App() {
   const [authorInput, setAuthorInput] = useState('');
   const [messageInput, setMessageInput] = useState('');
 
-  // Radio-Browser API pagination & filters
-  const [offset, setOffset] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  // Quick filter state for live tuner & globe
   const [genreFilter, setGenreFilter] = useState('All Genres');
   const [countryFilter, setCountryFilter] = useState('All Countries');
-  const [isLoadingStations, setIsLoadingStations] = useState(false);
-  const [hasMoreStations, setHasMoreStations] = useState(true);
 
   // Globe Side Columns State
   const [selectedGlobeGenre, setSelectedGlobeGenre] = useState<string | null>(null);
@@ -176,49 +157,24 @@ export default function App() {
   // Initial load & filter changes from Radio-Browser API
   useEffect(() => {
     let isMounted = true;
-    setIsLoadingStations(true);
     fetchRadioBrowserStations({
       limit: 50,
       offset: 0,
-      name: searchQuery,
       country: countryFilter,
       tag: genreFilter,
     }).then((fetched) => {
       if (!isMounted) return;
       if (fetched.length > 0) {
         setStations(fetched);
-        setHasMoreStations(fetched.length === 50);
       } else {
         setStations(RADIO_STATIONS);
-        setHasMoreStations(false);
       }
-      setIsLoadingStations(false);
     });
 
     return () => {
       isMounted = false;
     };
-  }, [searchQuery, countryFilter, genreFilter]);
-
-  const handleLoadMore = async () => {
-    const nextOffset = offset + 50;
-    setIsLoadingStations(true);
-    const more = await fetchRadioBrowserStations({
-      limit: 50,
-      offset: nextOffset,
-      name: searchQuery,
-      country: countryFilter,
-      tag: genreFilter,
-    });
-    setIsLoadingStations(false);
-    if (more.length > 0) {
-      setStations((prev) => [...prev, ...more]);
-      setOffset(nextOffset);
-      setHasMoreStations(more.length === 50);
-    } else {
-      setHasMoreStations(false);
-    }
-  };
+  }, [countryFilter, genreFilter]);
 
   // HTML5 Audio playback handling
   useEffect(() => {
@@ -735,36 +691,40 @@ export default function App() {
       <main className="relative z-10 bg-black">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
         <section id="tuner" className="relative overflow-hidden border-b border-white/10 bg-black">
-          {/* Upper-Hero Background Video starting directly below the top ribbon, fading smoothly to black where Earth ends */}
+          {/* Upper-Hero Background Video starting directly below the top ribbon, cropped by 20% at the bottom and fading smoothly into pure black */}
           {designIndex === 0 && (
             <div
               aria-hidden="true"
               className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-black"
             >
-              <div className="relative min-w-[680px] sm:min-w-0 w-full max-w-[1380px] aspect-video shrink-0 overflow-hidden bg-black">
-                <video
-                  ref={bgVideoRef}
-                  key={bgVideoSrc}
-                  src={bgVideoSrc}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  onError={() => {
-                    if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
-                      setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
-                    }
-                  }}
-                  className="w-full h-full object-fill block"
-                />
+              {/* aspect-[20/9] = exactly 80% height of 16:9 (20% bottom crop) */}
+              <div className="relative min-w-[680px] sm:min-w-0 w-full max-w-[1380px] aspect-[20/9] shrink-0 overflow-hidden bg-black">
+                {/* Full 16:9 source anchored at top so bottom 20% is cleanly cropped */}
+                <div className="relative w-full aspect-video">
+                  <video
+                    ref={bgVideoRef}
+                    key={bgVideoSrc}
+                    src={bgVideoSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    onError={() => {
+                      if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
+                        setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
+                      }
+                    }}
+                    className="w-full h-full object-fill block"
+                  />
+                </div>
 
-                {/* Smooth atmospheric dim + seamless fade to pure black right where Earth ends at the bottom */}
+                {/* Smooth atmospheric dim + seamless fade to pure black along the cropped lower edge */}
                 <div
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      'linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.18) 62%, rgba(0,0,0,0.58) 80%, rgba(0,0,0,0.92) 91%, #000000 100%)',
+                      'linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.18) 58%, rgba(0,0,0,0.62) 78%, rgba(0,0,0,0.94) 92%, #000000 100%)',
                   }}
                 />
 
@@ -777,21 +737,21 @@ export default function App() {
                   }}
                 />
 
-                {/* Radio Nerve Logo sized & locked directly over the bottom-right Gemini watermark */}
+                {/* Radio Nerve Logo emblem cleanly positioned in bottom-right corner */}
                 <div
                   className="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full bg-black"
                   style={{
                     left: '90.3%',
-                    top: '83.5%',
-                    width: '9.8%',
+                    top: '82%',
+                    width: '8.5%',
                     aspectRatio: '1 / 1',
-                    boxShadow: '0 0 22px 14px #000000',
+                    boxShadow: '0 0 20px 12px #000000',
                   }}
                 >
                   <img
                     src="/assets/aistudio/Logo_transparent_64601c93.png"
                     alt=""
-                    className="w-[84%] h-[84%] object-contain opacity-95 drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]"
+                    className="w-[82%] h-[82%] object-contain opacity-95 drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]"
                   />
                 </div>
               </div>
@@ -888,7 +848,6 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setGenreFilter(active ? 'All Genres' : g);
-                        setOffset(0);
                       }}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                         active
@@ -913,7 +872,6 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setCountryFilter(active ? 'All Countries' : c);
-                        setOffset(0);
                       }}
                       className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                         active
@@ -942,187 +900,6 @@ export default function App() {
               </div>
             )}
           </div>
-        </section>
-
-        {/* Section 2: Radio-Browser API Stations Catalog & Filters */}
-        <section id="broadcasts" className="mx-auto max-w-[1320px] px-6 py-16 border-b border-white/10 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">
-                Radio-Browser Global Stations
-              </h2>
-              <p className="mt-2 text-sm text-slate-400 max-w-xl">
-                Dynamically fetched secure HTTPS streams from around the world. Filter by genre or country below.
-              </p>
-            </div>
-
-            {/* Region / Category Tabs */}
-            <div className="flex flex-wrap items-center gap-6" role="group" aria-label="Region filter">
-              {REGIONS.map((region) => {
-                const active = regionFilter === region;
-                return (
-                  <button
-                    key={region}
-                    type="button"
-                    onClick={() => setRegionFilter(region)}
-                    className={`pb-1 text-xs uppercase tracking-wider font-medium transition-colors cursor-pointer border-b-2 focus-visible:outline-none ${
-                      active
-                        ? 'border-[#FF5A1F] text-slate-100 font-semibold'
-                        : 'border-transparent text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {region}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Filter Controls Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-white/10 bg-black p-6">
-            <div>
-              <label htmlFor="search-input" className="block text-xs text-slate-400 mb-1">
-                Search Station Name
-              </label>
-              <input
-                id="search-input"
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="e.g. BBC, Jazz, Tokyo..."
-                className="w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#FF5A1F] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="genre-select" className="block text-xs text-slate-400 mb-1">
-                Filter by Genre (A-Z)
-              </label>
-              <select
-                id="genre-select"
-                value={genreFilter}
-                onChange={(e) => setGenreFilter(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3.5 py-2 text-xs text-slate-100 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
-              >
-                {allGenres.map((g) => (
-                  <option key={g} value={g} className="bg-black text-slate-100">
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="country-select" className="block text-xs text-slate-400 mb-1">
-                Filter by Country (A-Z)
-              </label>
-              <select
-                id="country-select"
-                value={countryFilter}
-                onChange={(e) => setCountryFilter(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3.5 py-2 text-xs text-slate-100 focus:border-[#FF5A1F] focus:outline-none cursor-pointer"
-              >
-                {allCountries.map((c) => (
-                  <option key={c} value={c} className="bg-black text-slate-100">
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Stations Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredStations.map((station) => {
-              const isCurrent = station.id === activeStation.id;
-              const isFav = favorites.includes(station.id);
-              return (
-                <article
-                  key={station.id}
-                  className={`group flex flex-col rounded-2xl border overflow-hidden transition-colors bg-black ${
-                    isCurrent
-                      ? 'border-[#FF5A1F]/70'
-                      : 'border-white/10 hover:border-white/25'
-                  }`}
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#111111]">
-                    <ResilientImage
-                      src={station.image}
-                      alt={station.imageAlt}
-                      title={station.name}
-                      fallbackGradient={station.fallbackGradient}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                    
-                    <button
-                      type="button"
-                      onClick={(e) => handleToggleFavorite(station.id, e)}
-                      aria-label="Toggle favorite"
-                      className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 border border-white/15 text-slate-200 hover:text-white backdrop-blur-sm cursor-pointer"
-                    >
-                      <Heart className={`h-3 w-3 ${isFav ? 'fill-[#FF5A1F] text-[#FF5A1F]' : ''}`} />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div>
-                      <p className="text-[11px] text-slate-400">
-                        <span className="font-mono text-[#FF5A1F] tabular-nums">
-                          {station.frequency}
-                        </span>
-                        <span className="mx-1">·</span>
-                        <span className="truncate">{station.city}</span>
-                      </p>
-
-                      <h3 className="mt-1.5 text-base font-semibold text-slate-100 tracking-tight truncate">
-                        {station.name}
-                      </h3>
-
-                      <p className="mt-0.5 text-[11px] text-slate-400 truncate">
-                        {station.genre}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                      <span className="font-mono text-[10px] text-slate-400 tabular-nums">
-                        {station.country}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => handleSelectStation(station, true)}
-                        className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5A1F] ${
-                          isCurrent && isPlaying
-                            ? 'bg-[#FF5A1F] text-black'
-                            : 'bg-[#111111] text-slate-100 hover:bg-[#FF5A1F] hover:text-black'
-                        }`}
-                      >
-                        <Play className="h-2 w-2 fill-current" />
-                        <span>
-                          {isCurrent && isPlaying ? 'Playing' : 'Tune In'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Load More Button */}
-          {hasMoreStations && (
-            <div className="flex justify-center pt-8">
-              <button
-                type="button"
-                onClick={handleLoadMore}
-                disabled={isLoadingStations}
-                className="rounded-xl border border-white/10 bg-[#111111] px-4 py-2 text-[11px] font-semibold text-slate-200 hover:border-[#FF5A1F] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {isLoadingStations ? 'Loading More Stations...' : 'Load More Stations (+50)'}
-              </button>
-            </div>
-          )}
         </section>
 
         {/* Immersive World Globe Explorer Section with Left Genres & Right Countries Columns */}
@@ -1179,13 +956,15 @@ export default function App() {
           </div>
 
           {/* Alphabetical Worldwide Genres Grid (8 per row, 3 rows visible + scroll down, Top 50 channels each) */}
-          <GlobeGenreExplorer
-            activeStation={activeStation}
-            isPlaying={isPlaying}
-            favorites={favorites}
-            onToggleFavorite={handleToggleFavorite}
-            onSelectStation={handleSelectStation}
-          />
+          <div id="broadcasts">
+            <GlobeGenreExplorer
+              activeStation={activeStation}
+              isPlaying={isPlaying}
+              favorites={favorites}
+              onToggleFavorite={handleToggleFavorite}
+              onSelectStation={handleSelectStation}
+            />
+          </div>
         </section>
 
         {/* Midnight Listener Logbook & Dedications Wall */}
