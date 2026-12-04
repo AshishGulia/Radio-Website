@@ -14,6 +14,7 @@ interface RadioSwitcherContainerProps {
   onVolumeChange: (vol: number) => void;
   designIndex?: number;
   onDesignChange?: (index: number) => void;
+  audioError?: string | null;
 }
 
 export interface RadioDesignMeta {
@@ -50,6 +51,7 @@ export function RadioSwitcherContainer({
   onVolumeChange,
   designIndex: controlledIndex,
   onDesignChange,
+  audioError,
 }: RadioSwitcherContainerProps) {
   const [internalIndex, setInternalIndex] = useState(0);
   const rawIndex = controlledIndex !== undefined ? controlledIndex : internalIndex;
@@ -73,6 +75,7 @@ export function RadioSwitcherContainer({
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
+            audioError={audioError}
           />
         )}
 
@@ -85,6 +88,7 @@ export function RadioSwitcherContainer({
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
+            audioError={audioError}
           />
         )}
 
@@ -97,6 +101,7 @@ export function RadioSwitcherContainer({
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
+            audioError={audioError}
           />
         )}
       </div>
@@ -126,7 +131,6 @@ export function RadioSwitcherContainer({
               {/* Crisp Miniature Radio Thumbnail */}
               <div className="w-10 h-7 rounded flex items-center justify-center relative overflow-hidden bg-black/20 p-0.5">
                 {idx === 0 && (
-                  /* 1974 Brass Console Thumbnail */
                   <div className="w-full h-full p-0.5 flex flex-col justify-between border border-[#E8C177]/55 rounded-xs bg-[#16120D]">
                     <div className="flex items-center justify-between px-0.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-[#E8C177]" />
@@ -143,7 +147,6 @@ export function RadioSwitcherContainer({
                 )}
 
                 {idx === 1 && (
-                  /* Champagne-Gold Cassette Thumbnail */
                   <div className="w-full h-full p-0.5 flex flex-col justify-between border border-[#E8C177]/75 rounded-xs bg-gradient-to-br from-[#3A2B14] to-[#120D07]">
                     <div className="w-full h-1.5 rounded-[1px] bg-[#E8C177]/45" />
                     <div className="flex items-center justify-around px-1">
@@ -155,7 +158,6 @@ export function RadioSwitcherContainer({
                 )}
 
                 {idx === 2 && (
-                  /* Vintage Military Handset Thumbnail */
                   <img
                     src="/assets/aistudio/vintage_handset_radio.png"
                     alt="Handset"

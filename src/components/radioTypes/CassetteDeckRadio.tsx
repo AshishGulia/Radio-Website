@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, AlertCircle } from 'lucide-react';
 import { getStationLocalTime, type RadioStation } from '../../data/stations';
 
 interface CassetteDeckRadioProps {
@@ -10,6 +10,7 @@ interface CassetteDeckRadioProps {
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
+  audioError?: string | null;
 }
 
 function BrassScrew() {
@@ -26,7 +27,6 @@ function BrassScrew() {
 function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tapeFillPercent: number }) {
   return (
     <div className="relative w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
-      {/* Dark Magnetic Tape Roll Pancake */}
       <div
         aria-hidden="true"
         className="absolute rounded-full border border-[#4D381B]/60 shadow-[inset_0_0_12px_rgba(0,0,0,0.9)]"
@@ -38,7 +38,6 @@ function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tape
         }}
       />
 
-      {/* Spinning Ivory & Champagne-Gold Sprocket Hub */}
       <svg
         viewBox="0 0 100 100"
         className="reel-rotor relative z-10 w-[56%] h-[56%] drop-shadow-[0_0_8px_rgba(232,193,119,0.45)]"
@@ -46,7 +45,6 @@ function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tape
           animationPlayState: isPlaying ? 'running' : 'paused',
         }}
       >
-        {/* Outer Hub Flange */}
         <circle
           cx="50"
           cy="50"
@@ -55,7 +53,6 @@ function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tape
           stroke="#E8C177"
           strokeWidth="3.5"
         />
-        {/* Inner Translucent Spokes Ring */}
         <circle
           cx="50"
           cy="50"
@@ -66,7 +63,6 @@ function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tape
           strokeDasharray="9 8.8"
           opacity="0.92"
         />
-        {/* Spindle Bore */}
         <circle
           cx="50"
           cy="50"
@@ -75,7 +71,6 @@ function CassetteReel({ isPlaying, tapeFillPercent }: { isPlaying: boolean; tape
           stroke="#C8A45D"
           strokeWidth="2.5"
         />
-        {/* 6 Inner Drive Teeth */}
         <line x1="50" y1="27" x2="50" y2="35" stroke="#FFF6E0" strokeWidth="4" strokeLinecap="round" />
         <line x1="50" y1="65" x2="50" y2="73" stroke="#FFF6E0" strokeWidth="4" strokeLinecap="round" />
         <line x1="30" y1="38.5" x2="37" y2="42.5" stroke="#FFF6E0" strokeWidth="4" strokeLinecap="round" />
@@ -95,6 +90,7 @@ export function CassetteDeckRadio({
   onPrevStation,
   onNextStation,
   onVolumeChange,
+  audioError,
 }: CassetteDeckRadioProps) {
   const [isMuted, setIsMuted] = useState(false);
   const effectiveVol = isMuted ? 0 : volume;
@@ -114,7 +110,6 @@ export function CassetteDeckRadio({
 
   return (
     <div className="relative w-full max-w-[360px] sm:max-w-[500px] md:max-w-[540px] mx-auto flex flex-col items-center justify-center py-2 select-none">
-      {/* Authentic 1982 Champagne-Gold Translucent Acrylic Audio Cassette */}
       <section
         aria-label="Interactive Vintage Champagne Gold Cassette Player"
         className="relative w-full rounded-2xl p-2.5 sm:p-4 overflow-hidden border border-[#E8C177]/75 shadow-[0_24px_60px_rgba(0,0,0,0.92),inset_0_1px_2px_rgba(255,248,224,0.65)]"
@@ -123,7 +118,6 @@ export function CassetteDeckRadio({
             'linear-gradient(150deg, rgba(232,193,119,0.28) 0%, rgba(122,92,42,0.34) 24%, rgba(34,25,14,0.92) 55%, rgba(18,13,8,0.98) 100%)',
         }}
       >
-        {/* Diagonal Polished Acrylic Glass Sheen */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
@@ -133,15 +127,12 @@ export function CassetteDeckRadio({
           }}
         />
 
-        {/* 4 Precision Corner Brass Screws */}
         <div className="absolute top-2 left-2 z-20"><BrassScrew /></div>
         <div className="absolute top-2 right-2 z-20"><BrassScrew /></div>
         <div className="absolute bottom-2 left-2 z-20"><BrassScrew /></div>
         <div className="absolute bottom-2 right-2 z-20"><BrassScrew /></div>
 
-        {/* Inner Molded Cassette Frame */}
         <div className="relative z-10 rounded-xl border border-[#E8C177]/45 bg-black/45 p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]">
-          {/* Silkscreen Cassette Metadata Header */}
           <div className="flex items-center justify-between px-1 text-[9px] sm:text-[10px] font-mono tracking-widest text-[#E8C177]/80 uppercase">
             <div className="flex items-center gap-1.5">
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-xs bg-[#E8C177] text-black font-black text-[9px]">
@@ -152,9 +143,14 @@ export function CassetteDeckRadio({
             <span className="tabular-nums">90 MIN · STEREO</span>
           </div>
 
-          {/* Top Central Frosted Glass FM Station Label Strip */}
-          <div className="cassette-glass rounded-lg px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 overflow-hidden border border-[#E8C177]/45">
-            {/* Left: Station Name & Location */}
+          <div className="cassette-glass rounded-lg px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 overflow-hidden border border-[#E8C177]/45 relative">
+            {audioError && (
+              <div className="absolute top-1 right-1 inline-flex items-center gap-1 bg-red-600/90 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded animate-pulse shadow-md z-30">
+                <AlertCircle className="w-3 h-3" />
+                <span>NOT LIVE</span>
+              </div>
+            )}
+
             <div className="flex flex-col min-w-0 max-w-[38%] text-left">
               <span className="font-display font-bold text-xs sm:text-sm text-[#FDF4DC] truncate">
                 {activeStation.name}
@@ -164,14 +160,12 @@ export function CassetteDeckRadio({
               </span>
             </div>
 
-            {/* Center: Tabular Frequency */}
             <div className="shrink-0 text-center px-1">
               <h1 className="font-display text-base sm:text-xl font-black text-[#E8C177] tabular-nums tracking-tight drop-shadow-[0_1px_6px_rgba(232,193,119,0.4)]">
                 {activeStation.frequency}
               </h1>
             </div>
 
-            {/* Right: Local Time & Genre */}
             <div className="flex flex-col min-w-0 max-w-[38%] text-right">
               <span className="font-mono text-[10px] sm:text-xs text-[#E8C177] font-semibold tabular-nums">
                 {getStationLocalTime(activeStation)}
@@ -182,19 +176,15 @@ export function CassetteDeckRadio({
             </div>
           </div>
 
-          {/* Center Magnetic Tape Window with Dual Spinning Reels */}
           <div className="relative rounded-xl border border-[#E8C177]/40 bg-[#090705] px-3 sm:px-6 py-2.5 sm:py-3.5 overflow-hidden shadow-[inset_0_4px_16px_rgba(0,0,0,0.96)]">
-            {/* Subtle Metallic Backplate Grid inside Tape Cavity */}
             <div
               aria-hidden="true"
               className="absolute inset-x-0 bottom-2 h-[2px] bg-gradient-to-r from-transparent via-[#5E4520]/70 to-transparent"
             />
 
             <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-4">
-              {/* Left Supply Reel */}
               <CassetteReel isPlaying={isPlaying} tapeFillPercent={94} />
 
-              {/* Center Viewing Bridge & Vintage Tape Scale */}
               <div className="flex-1 flex flex-col items-center justify-center gap-1.5 min-w-0">
                 <div className="w-full h-9 sm:h-11 rounded-md border border-[#E8C177]/35 bg-black/85 flex flex-col items-center justify-center px-2 shadow-inner">
                   <div className="w-full flex items-center justify-between text-[8px] sm:text-[9px] font-mono text-[#E8C177]/70 tabular-nums">
@@ -216,15 +206,12 @@ export function CassetteDeckRadio({
                 </span>
               </div>
 
-              {/* Right Take-up Reel */}
               <CassetteReel isPlaying={isPlaying} tapeFillPercent={78} />
             </div>
           </div>
 
-          {/* Bottom Raised Trapezoid Capstan Housing with Brass Controls & Volume Knob */}
           <div className="mx-auto w-[92%] sm:w-[86%] rounded-t-xl rounded-b-md border border-[#E8C177]/50 bg-gradient-to-b from-[#1D160E] to-[#0E0A06] px-3 sm:px-5 py-2 sm:py-2.5 shadow-[inset_0_1px_1px_rgba(255,244,214,0.28),0_6px_16px_rgba(0,0,0,0.85)]">
             <div className="flex items-center justify-between gap-2 sm:gap-4">
-              {/* Left: Rotary Brushed-Brass Volume Knob + Readout */}
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -255,7 +242,6 @@ export function CassetteDeckRadio({
                 </div>
               </div>
 
-              {/* Center/Right: 3 Tactile Brushed-Brass Transport Keys */}
               <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                 <button
                   type="button"

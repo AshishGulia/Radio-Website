@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, AlertCircle } from 'lucide-react';
 import { getStationLocalTime, type RadioStation } from '../../data/stations';
 
 interface MilitaryFieldRadioProps {
@@ -10,6 +10,7 @@ interface MilitaryFieldRadioProps {
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
+  audioError?: string | null;
 }
 
 export function MilitaryFieldRadio({
@@ -20,6 +21,7 @@ export function MilitaryFieldRadio({
   onPrevStation,
   onNextStation,
   onVolumeChange,
+  audioError,
 }: MilitaryFieldRadioProps) {
   const [isMuted, setIsMuted] = useState(false);
   const effectiveVol = isMuted ? 0 : volume;
@@ -39,7 +41,6 @@ export function MilitaryFieldRadio({
 
   return (
     <div className="relative w-full max-w-xl mx-auto flex flex-col items-center justify-center py-2 select-none">
-      {/* Fixed 3:4 aspect-ratio stage matching the front-facing military olive handset radio */}
       <section
         aria-label="Interactive Vintage Military Handset Radio"
         className="relative w-full max-w-[440px] sm:max-w-[480px] aspect-[3/4]"
@@ -50,9 +51,14 @@ export function MilitaryFieldRadio({
           className="w-full h-full object-contain select-none pointer-events-none drop-shadow-[0_22px_45px_rgba(0,0,0,0.9)]"
         />
 
-        {/* Upper Speaker Grille Overlay: Live FM Readout & Now Playing Metadata (5 Required Station Items) */}
-        <div className="handset-glass rounded-xs px-2 sm:px-3 py-1 flex flex-col items-center justify-center text-center absolute left-[32%] right-[31%] top-[35.5%] bottom-[53.5%] overflow-hidden z-20">
-          {/* Top Row: FM Name & Local Time */}
+        <div className="handset-glass rounded-xs px-2 sm:px-3 py-1 flex flex-col items-center justify-center text-center absolute left-[32%] right-[31%] top-[35.5%] bottom-[53.5%] overflow-hidden z-25">
+          {audioError && (
+            <div className="absolute top-0.5 right-0.5 inline-flex items-center gap-0.5 bg-red-600/90 text-white text-[8px] font-mono font-bold px-1 py-0.25 rounded animate-pulse shadow-md z-30">
+              <AlertCircle className="w-2.5 h-2.5" />
+              <span>OFFLINE</span>
+            </div>
+          )}
+
           <div className="w-full flex items-center justify-between gap-1">
             <span className="font-display font-bold text-[10px] sm:text-xs text-[#FDF4DC] truncate">
               {activeStation.name}
@@ -62,12 +68,10 @@ export function MilitaryFieldRadio({
             </span>
           </div>
 
-          {/* Center: Live FM Frequency */}
           <h1 className="font-display text-sm sm:text-lg font-black text-[#E8C177] tabular-nums leading-tight my-0.5">
             {activeStation.frequency}
           </h1>
 
-          {/* Bottom Row: City, Country & Genre Category */}
           <div className="w-full flex items-center justify-between gap-1 text-[9px] sm:text-[10px]">
             <span className="font-body text-[#D9C4A0] truncate">
               {activeStation.city}, {activeStation.country}
@@ -78,7 +82,6 @@ export function MilitaryFieldRadio({
           </div>
         </div>
 
-        {/* Center Round Brass Dial: Rotary Volume Control aligned directly over the round center button on the handset body */}
         <button
           type="button"
           onClick={handleKnobClick}
@@ -90,7 +93,6 @@ export function MilitaryFieldRadio({
           <span className="w-0.5 h-2.5 sm:h-3 rounded-full bg-[#E8C177] -translate-y-1.5 sm:-translate-y-2" />
         </button>
 
-        {/* Lower Center 3 Olive-Green Media Keys (Previous, Play/Pause, Next) positioned cleanly below the center dial */}
         <div className="absolute left-[50%] top-[70.8%] -translate-x-1/2 grid grid-cols-3 gap-1.5 sm:gap-2 z-20">
           <button
             type="button"

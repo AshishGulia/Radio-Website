@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, AlertCircle } from 'lucide-react';
 import { getStationLocalTime, type RadioStation } from '../data/stations';
 
 interface VintageRadioPlayerProps {
@@ -10,6 +10,7 @@ interface VintageRadioPlayerProps {
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
+  audioError?: string | null;
 }
 
 export function VintageRadioPlayer({
@@ -20,13 +21,13 @@ export function VintageRadioPlayer({
   onPrevStation,
   onNextStation,
   onVolumeChange,
+  audioError,
 }: VintageRadioPlayerProps) {
   const [isMuted, setIsMuted] = useState(false);
   const effectiveVol = isMuted ? 0 : volume;
   const volumePercent = Math.round(effectiveVol * 100);
   const knobAngle = -135 + effectiveVol * 270;
 
-  // Handle clicking / turning the volume knob
   const handleKnobClick = () => {
     if (isMuted) {
       setIsMuted(false);
@@ -40,7 +41,6 @@ export function VintageRadioPlayer({
 
   return (
     <div className="relative w-full max-w-[360px] sm:max-w-[490px] md:max-w-[540px] mx-auto flex flex-col items-center justify-center py-1 sm:py-2 select-none">
-      {/* Subtle core convergence halo */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden"
@@ -52,12 +52,10 @@ export function VintageRadioPlayer({
         aria-label="Interactive Vintage Radio Nerve Player"
         className="relative pt-9 sm:pt-14 pb-2 w-full z-10"
       >
-        {/* Sleek Telescopic Antenna mounted on Top-Left with Radiating Signal Waves */}
         <div
           aria-hidden="true"
           className="absolute left-8 sm:left-14 -top-2 sm:-top-4 w-1 h-28 sm:h-40 origin-bottom rotate-[32deg] rounded-full telescopic-antenna z-0"
         >
-          {/* Antenna Tip with Radiating Signal Pulses */}
           <div className="absolute -top-1.5 -left-1 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full brushed-brass shadow-[0_0_14px_#E8C177]">
             <span
               className="absolute -inset-2.5 sm:-inset-3 rounded-full border border-[#E8C177] animate-ping opacity-75 pointer-events-none"
@@ -70,15 +68,12 @@ export function VintageRadioPlayer({
           </div>
         </div>
 
-        {/* Top Knurled 3D Brass Knobs on Chassis Edge */}
         <div className="flex items-end justify-between px-8 sm:px-12 relative z-10">
           <div className="w-7 h-2.5 sm:w-9 sm:h-3.5 rounded-t-sm brushed-brass border-x border-t border-[#E8C177]" />
           <div className="w-7 h-2.5 sm:w-9 sm:h-3.5 rounded-t-sm brushed-brass border-x border-t border-[#E8C177]" />
         </div>
 
-        {/* Radio Chassis Outer Frame */}
         <div className="relative z-10">
-          {/* Left & Right Side 3D Strap Lugs */}
           <div
             aria-hidden="true"
             className="absolute -left-1.5 sm:-left-2 top-6 sm:top-8 w-1.5 sm:w-2 h-3.5 sm:h-4 rounded-l-sm brushed-brass"
@@ -89,11 +84,8 @@ export function VintageRadioPlayer({
           />
 
           <div className="rounded-xl chassis-leather border border-[#E8C177]/70 p-2 sm:p-3.5 shadow-2xl">
-            {/* Inner Golden Trim Border */}
             <div className="rounded-lg border border-[#E8C177]/50 p-2 sm:p-3.5 grid grid-cols-12 gap-2 sm:gap-3.5 bg-black/40">
-              {/* LEFT COLUMN: Compact Speaker Mesh + Volume Knob */}
               <div className="col-span-5 flex flex-col gap-2 sm:gap-2.5">
-                {/* Speaker Mesh Grille with live audio reactive pulse */}
                 <div
                   aria-label="Radio speaker grille"
                   className="speaker-mesh rounded-md min-h-[104px] sm:min-h-[164px] w-full flex items-center justify-center relative overflow-hidden border border-[#E8C177]/30"
@@ -107,7 +99,6 @@ export function VintageRadioPlayer({
                   />
                 </div>
 
-                {/* Bottom-Left Volume Knob Compartment */}
                 <div className="rounded-md bg-dark-surface border border-[#E8C177]/40 py-1.5 px-1.5 sm:py-2 sm:px-2 flex flex-col items-center justify-center gap-1">
                   <div className="flex items-center justify-between w-full px-0.5 text-[8px] sm:text-[9px] font-mono text-[#E8C177]/75">
                     <span>MIN</span>
@@ -115,7 +106,6 @@ export function VintageRadioPlayer({
                     <span>MAX</span>
                   </div>
 
-                  {/* Volume Knob with Golden Indicator Notch */}
                   <div className="relative flex items-center justify-center my-0.5">
                     <div
                       className="absolute -inset-1.5 rounded-full border border-dashed border-[#E8C177]/30 pointer-events-none animate-spin"
@@ -161,10 +151,15 @@ export function VintageRadioPlayer({
                 </div>
               </div>
 
-              {/* RIGHT COLUMN: Compact Station Display + Lower 3 Media Keys */}
               <div className="col-span-7 flex flex-col justify-between gap-2 sm:gap-2.5">
-                {/* Recessed Matte-Black Station Display */}
                 <div className="display-bezel rounded-md px-2.5 py-2 sm:px-3.5 sm:py-3 flex flex-col items-center justify-center text-center min-h-[112px] sm:min-h-[146px] gap-0.5 sm:gap-1 relative overflow-hidden border border-[#E8C177]/40 bg-black/80">
+                  {audioError && (
+                    <div className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 bg-red-600/90 text-white text-[9px] font-mono font-bold px-2 py-0.5 rounded animate-pulse shadow-md z-30">
+                      <AlertCircle className="w-3 h-3" />
+                      <span>NOT LIVE</span>
+                    </div>
+                  )}
+
                   <h2 className="font-title text-xs sm:text-base font-bold text-[#E8C177] truncate max-w-full">
                     {activeStation.name}
                   </h2>
@@ -187,10 +182,8 @@ export function VintageRadioPlayer({
                   </div>
                 </div>
 
-                {/* Horizontal Golden Trim Divider */}
                 <div className="h-px w-full bg-[#E8C177]/50" />
 
-                {/* Lower-Right 3 Radial Brushed-Gold Media Buttons */}
                 <div className="py-0.5 sm:py-1 flex items-center justify-center">
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-[172px] sm:max-w-[210px]">
                     <button
@@ -230,7 +223,6 @@ export function VintageRadioPlayer({
             </div>
           </div>
 
-          {/* 3D Hardware Rubber Feet */}
           <div className="flex items-start justify-between px-8 sm:px-10">
             <div className="w-8 h-2 sm:w-10 sm:h-2.5 rounded-b-md bg-dark-surface border-x border-b border-[#E8C177]/40 shadow-md" />
             <div className="w-8 h-2 sm:w-10 sm:h-2.5 rounded-b-md bg-dark-surface border-x border-b border-[#E8C177]/40 shadow-md" />
