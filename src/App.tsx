@@ -609,8 +609,8 @@ export default function App() {
                 alt="Radio Nerve Wordmark"
                 className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
               />
-              {/* Ring 1 (bottom left terminal ring) */}
-              <span className="absolute bottom-[6.5%] left-[11%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" />
+              {/* Ring 1 (bottom left terminal ring under N) */}
+              <span className="absolute bottom-[6.5%] left-[13.5%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" />
               {/* Ring 2 (bottom middle terminal ring) */}
               <span className="absolute bottom-[2.5%] left-[28%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.15s' }} />
               {/* Ring 3 (bottom right terminal ring near bottom of R) */}
