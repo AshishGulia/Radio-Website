@@ -28,6 +28,7 @@ import {
   fetchRadioBrowserStations,
   type RadioStation,
 } from './data/stations';
+import { CENTRALIZED_CHANNELS, channelToRadioStation } from './data/channels';
 
 const QUICK_GENRES = ['Ambient', 'Jazz', 'Synthwave', 'Electronic', 'Classical', 'Pop', 'Rock', 'Dub'];
 const QUICK_COUNTRIES = ['Japan', 'United Kingdom', 'United States', 'Germany', 'Brazil', 'France', 'India', 'Canada'];
@@ -49,8 +50,13 @@ const AD_TALK_KEYWORDS = [
   'host',
 ];
 
+const INITIAL_STATIONS: RadioStation[] = [
+  ...RADIO_STATIONS,
+  ...CENTRALIZED_CHANNELS.map((ch, idx) => channelToRadioStation(ch, idx + 2)),
+];
+
 export default function App() {
-  const [stations, setStations] = useState<RadioStation[]>(RADIO_STATIONS);
+  const [stations, setStations] = useState<RadioStation[]>(INITIAL_STATIONS);
   const [activeStation, setActiveStation] = useState<RadioStation>(RADIO_STATIONS[0]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.72);
@@ -71,7 +77,7 @@ export default function App() {
   });
   const [savedStationsMap, setSavedStationsMap] = useState<Record<string, RadioStation>>(() => {
     const initial: Record<string, RadioStation> = {};
-    RADIO_STATIONS.forEach((st) => {
+    INITIAL_STATIONS.forEach((st) => {
       initial[st.id] = st;
     });
     return initial;
@@ -242,9 +248,33 @@ export default function App() {
     }).then((fetched) => {
       if (!isMounted) return;
       if (fetched.length > 0) {
-        setStations(fetched);
+        // Merge with matching initial stations to preserve local favorites and verified streams
+        const seen = new Set<string>();
+        const combined: RadioStation[] = [];
+        fetched.forEach((st) => {
+          if (!seen.has(st.id) && !seen.has(st.url_resolved)) {
+            seen.add(st.id);
+            seen.add(st.url_resolved);
+            combined.push(st);
+          }
+        });
+        INITIAL_STATIONS.forEach((st) => {
+          const matchC = countryFilter === 'All Countries' || st.country.toLowerCase() === countryFilter.toLowerCase();
+          const matchG = genreFilter === 'All Genres' || st.genre.toLowerCase().includes(genreFilter.toLowerCase());
+          if (matchC && matchG && !seen.has(st.id) && !seen.has(st.url_resolved)) {
+            seen.add(st.id);
+            seen.add(st.url_resolved);
+            combined.push(st);
+          }
+        });
+        setStations(combined);
       } else {
-        setStations(RADIO_STATIONS);
+        const filtered = INITIAL_STATIONS.filter((st) => {
+          const matchC = countryFilter === 'All Countries' || st.country.toLowerCase() === countryFilter.toLowerCase();
+          const matchG = genreFilter === 'All Genres' || st.genre.toLowerCase().includes(genreFilter.toLowerCase());
+          return matchC && matchG;
+        });
+        setStations(filtered.length > 0 ? filtered : INITIAL_STATIONS);
       }
     });
 
@@ -840,6 +870,16 @@ export default function App() {
                 WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)',
               }}
             >
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGlobeGenre('All Channels');
+                  setShowCenterGenreModal(false);
+                }}
+                className="w-full text-center px-4 py-2.5 text-xs font-bold text-[#FF5A1F] bg-[#FF5A1F]/10 hover:bg-[#FF5A1F]/20 rounded-xl transition-colors cursor-pointer mb-1"
+              >
+                All Channels in {selectedGlobeCountry}
+              </button>
               {allGenres.filter(g => g !== 'All Genres').map((g) => (
                 <button
                   key={g}
@@ -1049,6 +1089,11 @@ export default function App() {
                 activeStationId={activeStation.id}
                 onHoverStation={(st) => setHoveredCoord([st.lat, st.lng])}
                 selectedCountry={selectedGlobeCountry}
+                onClearCountry={() => {
+                  setSelectedGlobeCountry(null);
+                  setSelectedGlobeGenre(null);
+                }}
+                onOpenGenreModal={() => setShowCenterGenreModal(true)}
               />
             </div>
 
@@ -1070,7 +1115,7 @@ export default function App() {
               <GlobeRightCountryColumn
                 countries={allCountries.filter(c => c !== 'All Countries')}
                 selectedCountry={selectedGlobeCountry}
-                onSelectCountry={setSelectedGlobeCountry}
+                onSelectCountry={handleSelectGlobeCountry}
                 onSelectStation={(st) => handleSelectStation(st, true)}
                 activeStationId={activeStation.id}
                 onHoverCountry={(c) => {
