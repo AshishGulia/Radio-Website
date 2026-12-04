@@ -591,18 +591,31 @@ export default function App() {
             href="#tuner"
             onClick={handleOpenLiveTuner}
             aria-label="Radio Nerve — Home"
-            className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded"
+            className="inline-flex items-center gap-2.5 sm:gap-3.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded p-1"
           >
-            <img
-              src="/assets/aistudio/Logo_transparent_64601c93.png"
-              alt="Radio Nerve Logo"
-              className="h-[42px] sm:h-[52px] w-auto object-contain shrink-0"
-            />
-            <img
-              src="/assets/aistudio/Name_cutout_dfe81b4c.png"
-              alt="Radio Nerve"
-              className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
-            />
+            {/* Main Emblem: Microphone (constant) + Blue Globe/Nerve (breathing) */}
+            <div className="relative inline-flex items-center justify-center animate-blue-globe-breathe">
+              <img
+                src="/assets/aistudio/Logo_transparent_64601c93.png"
+                alt="Radio Nerve Emblem"
+                className="h-[42px] sm:h-[52px] w-auto object-contain shrink-0"
+              />
+            </div>
+
+            {/* Wordmark (Name cutout) strictly static + 3 precise 50% smaller strobe blinking yellow rings */}
+            <div className="relative inline-flex items-center justify-center">
+              <img
+                src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+                alt="Radio Nerve Wordmark"
+                className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
+              />
+              {/* Ring 1 (bottom left terminal ring) */}
+              <span className="absolute bottom-[6.5%] left-[11%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" />
+              {/* Ring 2 (bottom middle terminal ring) */}
+              <span className="absolute bottom-[2.5%] left-[28%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.15s' }} />
+              {/* Ring 3 (bottom right terminal ring near bottom of R) */}
+              <span className="absolute bottom-[6.5%] left-[73%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.3s' }} />
+            </div>
           </a>
 
           <nav
@@ -618,7 +631,7 @@ export default function App() {
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-transparent hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>Browse Globe</span>

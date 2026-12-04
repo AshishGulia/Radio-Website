@@ -391,6 +391,40 @@
     0 12px 28px rgba(255, 90, 31, 0.28);
 }
 
+@keyframes ne-ve-one-time-glitch {
+  0% { transform: translate(0); filter: drop-shadow(0 0 0 transparent); }
+  15% { transform: translate(-1.5px, 0.5px); filter: drop-shadow(1px 0 rgba(0,255,255,0.7)); }
+  30% { transform: translate(1.5px, -0.5px); filter: drop-shadow(-1px 0 rgba(255,0,0,0.7)); }
+  45% { transform: translate(-0.5px, -1px); filter: brightness(1.15); }
+  60% { transform: translate(1px, 0.5px); filter: contrast(120%); }
+  75% { transform: translate(-1px, 0); filter: none; }
+  90% { transform: translate(0); filter: none; }
+  100% { transform: translate(0); filter: none; }
+}
+
+@keyframes yellow-rings-strobe {
+  0%, 12%, 28%, 100% { filter: drop-shadow(0 0 1px rgba(255,215,0,0.2)); opacity: 0.35; }
+  4%, 8% { filter: drop-shadow(0 0 12px rgba(255,215,0,0.95)) drop-shadow(0 0 20px rgba(255,255,140,0.9)); opacity: 1; }
+  16%, 20% { filter: drop-shadow(0 0 12px rgba(255,215,0,0.95)) drop-shadow(0 0 20px rgba(255,255,140,0.9)); opacity: 1; }
+}
+
+@keyframes blue-globe-breathe {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(0,162,255,0.4)) brightness(0.92); opacity: 0.85; }
+  50% { filter: drop-shadow(0 0 14px rgba(0,210,255,0.9)) brightness(1.18); opacity: 1; }
+}
+
+.animate-ne-ve-glitch {
+  animation: ne-ve-one-time-glitch 3.2s cubic-bezier(0.25, 1, 0.5, 1) 1 forwards;
+}
+
+.animate-yellow-rings-strobe {
+  animation: yellow-rings-strobe 1.6s ease-in-out infinite;
+}
+
+.animate-blue-globe-breathe {
+  animation: blue-globe-breathe 4.0s ease-in-out infinite;
+}
+
 /* Sleek dark scrollbar for genre scroll grid and lyrics panel */
 .dark-thin-scroll::-webkit-scrollbar {
   width: 6px;
