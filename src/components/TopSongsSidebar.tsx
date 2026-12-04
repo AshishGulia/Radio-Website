@@ -130,7 +130,6 @@ export function TopSongsSidebar({
   const [hasError, setHasError] = useState<boolean>(false);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
 
-  // Sync external genre selection when user clicks a genre tile in the center grid
   useEffect(() => {
     if (selectedGenreId) {
       setLocalGenreId(selectedGenreId);
@@ -194,11 +193,11 @@ export function TopSongsSidebar({
   return (
     <aside
       aria-label={variant === 'timeframe' ? 'Global Top Songs Charts' : 'Country and Genre Top Songs'}
-      className="flex flex-col rounded-3xl border-0 bg-transparent shadow-none overflow-hidden h-[438px] transition-colors"
+      className="flex flex-col rounded-3xl border-0 bg-transparent shadow-none overflow-hidden transition-colors"
     >
-      {/* Column Header */}
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2.5 shrink-0">
-        <div className="flex items-center justify-between gap-2">
+      {/* Column Header with Uniform Aligned Levels */}
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2 shrink-0">
+        <div className="flex items-center justify-between gap-2 h-5">
           <div className="flex items-center gap-1.5 min-w-0">
             {variant === 'timeframe' ? (
               <TrendingUp className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" />
@@ -214,45 +213,48 @@ export function TopSongsSidebar({
           </span>
         </div>
 
-        {/* Interactive Segmented Control */}
         {variant === 'timeframe' ? (
-          <div
-            role="tablist"
-            aria-label="Top Songs Timeframe"
-            className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/10"
-          >
-            {(
-              [
-                { id: 'today', label: 'Today' },
-                { id: 'week', label: 'This Week' },
-                { id: 'year', label: 'This Year' },
-              ] as const
-            ).map((tab) => {
-              const active = timeframeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTimeframeTab(tab.id)}
-                  className={`px-2 py-1.5 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    active
-                      ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                      : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="space-y-1.5">
+            <div
+              role="tablist"
+              aria-label="Top Songs Timeframe"
+              className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/10 h-[29px] items-center"
+            >
+              {(
+                [
+                  { id: 'today', label: 'Today' },
+                  { id: 'week', label: 'This Week' },
+                  { id: 'year', label: 'This Year' },
+                ] as const
+              ).map((tab) => {
+                const active = timeframeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTimeframeTab(tab.id)}
+                    className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Equal height spacer matching select dropdown height */}
+            <div className="h-[29px]" aria-hidden="true" />
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div
               role="tablist"
               aria-label="Country or Genre Top Songs"
-              className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-transparent border-0"
+              className="grid grid-cols-2 gap-1.5 p-0.5 rounded-2xl bg-transparent border-0 h-[29px] items-center"
             >
               {(
                 [
@@ -268,7 +270,7 @@ export function TopSongsSidebar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setContextTab(tab.id)}
-                    className={`px-2.5 py-1.5 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
                         ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
                         : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
@@ -285,7 +287,7 @@ export function TopSongsSidebar({
                 aria-label="Select Country for Top Songs"
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {TOP_SONG_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
@@ -301,7 +303,7 @@ export function TopSongsSidebar({
                   setLocalGenreId(e.target.value);
                   onChangeGenreId?.(e.target.value);
                 }}
-                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {WORLD_GENRE_CATEGORIES.map((g) => (
                   <option key={g.id} value={g.id} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
@@ -313,11 +315,11 @@ export function TopSongsSidebar({
           </div>
         )}
 
-        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{subtitle}</p>
+        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate pt-1">{subtitle}</p>
       </div>
 
-      {/* Scrollable Vertical Song List */}
-      <div className="flex-1 overflow-y-auto dark-thin-scroll divide-y divide-zinc-200 dark:divide-white/[0.06]">
+      {/* Scrollable Vertical Song List: exactly 10 songs shown at once in view, rest in scroll down */}
+      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-zinc-200 dark:divide-white/[0.06]">
         {isLoading ? (
           <div className="p-2.5 space-y-2">
             {Array.from({ length: 7 }).map((_, i) => (

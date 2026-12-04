@@ -105,7 +105,17 @@ export default function App() {
   // Globe Side Columns State
   const [selectedGlobeGenre, setSelectedGlobeGenre] = useState<string | null>(null);
   const [selectedGlobeCountry, setSelectedGlobeCountry] = useState<string | null>(null);
+  const [showCenterGenreModal, setShowCenterGenreModal] = useState(false);
   const [hoveredCoord, setHoveredCoord] = useState<[number, number] | null>(null);
+
+  const handleSelectGlobeCountry = (country: string | null) => {
+    setSelectedGlobeCountry(country);
+    if (country) {
+      setShowCenterGenreModal(true);
+    } else {
+      setShowCenterGenreModal(false);
+    }
+  };
 
   // Live Stream & Lyrics State
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -193,16 +203,22 @@ export default function App() {
 
   // Dynamic genres and countries
   const allGenres = useMemo(() => {
-    const set = new Set<string>();
+    const counts: Record<string, number> = {};
     stations.forEach((s) => {
       if (s.tags) {
         s.tags.split(',').forEach((t) => {
           const trimmed = t.trim();
-          if (trimmed) set.add(trimmed.charAt(0).toUpperCase() + trimmed.slice(1));
+          if (trimmed) {
+            const formatted = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+            counts[formatted] = (counts[formatted] || 0) + 1;
+          }
         });
       }
     });
-    const sorted = Array.from(set).sort((a, b) => a.localeCompare(b));
+    const sorted = Object.entries(counts)
+      .filter(([g, count]) => count >= 2 && g.toLowerCase() !== '90-e' && g.toLowerCase() !== '90s')
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([g]) => g);
     return ['All Genres', ...sorted];
   }, [stations]);
 
@@ -610,11 +626,11 @@ export default function App() {
                 className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
               />
               {/* Ring 1 (bottom left terminal ring under N) */}
-              <span className="absolute bottom-[6.5%] left-[13.5%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" />
+              <span className="absolute bottom-[6.5%] left-[13.5%] w-0.5 h-0.5 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" />
               {/* Ring 2 (bottom middle terminal ring) */}
-              <span className="absolute bottom-[2.5%] left-[28%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.15s' }} />
+              <span className="absolute bottom-[2.5%] left-[28%] w-0.5 h-0.5 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.15s' }} />
               {/* Ring 3 (bottom right terminal ring near bottom of R) */}
-              <span className="absolute bottom-[6.5%] left-[73%] w-1 h-1 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.3s' }} />
+              <span className="absolute bottom-[6.5%] left-[73%] w-0.5 h-0.5 rounded-full bg-yellow-300 animate-yellow-rings-strobe pointer-events-none" style={{ animationDelay: '0.3s' }} />
             </div>
           </a>
 
@@ -791,42 +807,86 @@ export default function App() {
         </div>
       )}
 
+      {showCenterGenreModal && selectedGlobeCountry && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Select genre for ${selectedGlobeCountry}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#030408]/90 backdrop-blur-2xl p-6 space-y-4 shadow-[0_24px_80px_rgba(0,0,0,0.8)] text-white">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-100 uppercase tracking-wide">
+                Select Genre: {selectedGlobeCountry}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGlobeCountry(null);
+                  setShowCenterGenreModal(false);
+                }}
+                className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <p className="text-xs text-zinc-400">
+              Pick a genre to explore live stations for {selectedGlobeCountry} on the left column.
+            </p>
+            <div
+              className="max-h-[260px] overflow-y-auto space-y-1 pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              style={{
+                maskImage: 'linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)',
+              }}
+            >
+              {allGenres.filter(g => g !== 'All Genres').map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => {
+                    setSelectedGlobeGenre(g);
+                    setShowCenterGenreModal(false);
+                  }}
+                  className="w-full text-center px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white rounded-xl transition-colors cursor-pointer"
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="relative z-10 bg-[#F8F9FA] dark:bg-transparent transition-colors">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
         <section id="tuner" className="relative overflow-hidden border-0 bg-[#F8F9FA] dark:bg-transparent transition-colors">
-          {/* Upper-Hero Background Video starting directly below the top ribbon, cropped strictly on left/right sides to hide watermark while preserving 100% vertical height and native HD quality */}
-          {designIndex === 0 && (
+          {/* Upper-Hero Background Video starting directly below the top ribbon, running behind Cassette and Handset views as well with smooth vertical gradient mask */}
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-[#030408]"
+          >
             <div
-              aria-hidden="true"
-              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-[#030408]"
+              className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-[#030408]"
+              style={{
+                WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%), linear-gradient(to bottom, black 70%, transparent 100%)',
+                maskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%), linear-gradient(to bottom, black 70%, transparent 100%)',
+              }}
             >
-              <div
-                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-[#030408]"
-                style={{
-                  WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 50%, transparent 90%)',
-                  maskImage: 'radial-gradient(ellipse at center 45%, black 50%, transparent 90%)',
-                }}
-              >
-                <video
-                  ref={bgVideoRef}
-                  src="/assets/aistudio/gemini_generated_video_a075340e_011d065d.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  className="max-w-full max-h-full w-auto h-auto object-contain object-center block"
-                />
-              </div>
+              <video
+                ref={bgVideoRef}
+                src="/assets/aistudio/gemini_generated_video_a075340e_011d065d.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="max-w-full max-h-full w-auto h-auto object-contain object-center block"
+              />
             </div>
-          )}
+          </div>
 
-          {/* Steady dark world map with active country beacon for radios 2-5 */}
-          <WorldWaveSiphonBackdrop
-            activeStation={activeStation}
-            isPlaying={isPlaying}
-            designIndex={designIndex}
-          />
+
 
           <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
@@ -988,6 +1048,7 @@ export default function App() {
                 onSelectStation={(st) => handleSelectStation(st, true)}
                 activeStationId={activeStation.id}
                 onHoverStation={(st) => setHoveredCoord([st.lat, st.lng])}
+                selectedCountry={selectedGlobeCountry}
               />
             </div>
 
@@ -1000,6 +1061,7 @@ export default function App() {
                 onSelectStation={(st) => handleSelectStation(st, true)}
                 hoveredCoord={hoveredCoord}
                 selectedCountry={selectedGlobeCountry}
+                onSelectCountry={handleSelectGlobeCountry}
               />
             </div>
 

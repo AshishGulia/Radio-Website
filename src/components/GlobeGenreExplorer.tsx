@@ -73,7 +73,6 @@ export function GlobeGenreExplorer({
     setTopChannels([]);
 
     const loadTop50 = async () => {
-      // Fetch top 50 worldwide channels by exact tag ordered by votes descending
       const primary = await fetchRadioBrowserStations({
         limit: 50,
         offset: 0,
@@ -82,7 +81,6 @@ export function GlobeGenreExplorer({
 
       let merged = [...primary];
 
-      // If strict tag yields fewer than 50 HTTPS channels, broaden via name search and deduplicate
       if (merged.length < 50) {
         const extra = await fetchRadioBrowserStations({
           limit: 50,
@@ -125,14 +123,14 @@ export function GlobeGenreExplorer({
   };
 
   return (
-    <div className="pt-8 border-t border-white/10 space-y-6">
+    <div className="pt-8 border-t border-white/10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
-            Worldwide Genres (A–Z)
+            Worldwide Genres & Top Charts (A–Z)
           </h3>
           <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
-            Click any genre thumbnail to open its Top 50 live channels worldwide, or explore live Top Songs charts on either side.
+            Explore Top Songs side by side and click any genre thumbnail to open its Top 50 live channels worldwide.
           </p>
         </div>
 
@@ -153,91 +151,82 @@ export function GlobeGenreExplorer({
         </div>
       </div>
 
-      {/* Flanking Vertical Top Songs Columns (Left: Today / This Week / This Year, Right: Country / Particular Genre) + Center 8-Per-Row Genres Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-[248px_minmax(0,1fr)_248px] gap-4 items-stretch">
-        {/* Left Vertical Column: Top Songs Today / This Week / This Year */}
-        <div className="order-2 xl:order-1 min-w-0">
-          <TopSongsSidebar
-            variant="timeframe"
-            playingSongId={playingSongId}
-            onTogglePreview={handleToggleSongPreview}
-          />
-        </div>
+      {/* Side-by-Side Top Songs (Timeframe) & Local / Genre Top Sidebars */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <TopSongsSidebar
+          variant="timeframe"
+          playingSongId={playingSongId}
+          onTogglePreview={handleToggleSongPreview}
+        />
+        <TopSongsSidebar
+          variant="context"
+          selectedGenreId={chartGenreId}
+          onChangeGenreId={setChartGenreId}
+          playingSongId={playingSongId}
+          onTogglePreview={handleToggleSongPreview}
+        />
+      </div>
 
-        {/* Center: 8 Genres Per Row, Exactly 3 Rows Visible (~364px), Remaining Genres Revealed on Scroll Down */}
-        <div className="order-1 xl:order-2 min-w-0 flex flex-col justify-between relative rounded-3xl border-0 bg-transparent shadow-none p-3 xl:h-[438px] transition-colors">
-          <div
-            role="region"
-            aria-label="Alphabetical Worldwide Music Genres"
-            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 max-h-[364px] overflow-y-auto dark-thin-scroll pr-1.5"
-          >
-            {WORLD_GENRE_CATEGORIES.map((genre) => {
-              const isSelected = selectedGenre?.id === genre.id;
-              return (
-                <button
-                  key={genre.id}
-                  type="button"
-                  onClick={() => handleSelectGenre(genre)}
-                  aria-pressed={isSelected}
-                  className={`glossy-genre-btn group relative h-[112px] w-full rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
-                    isSelected ? 'glossy-genre-btn-active' : ''
-                  }`}
-                >
-                  {/* Matching Real Genre Photograph */}
-                  <ResilientImage
-                    src={genre.image}
-                    alt={genre.imageAlt}
-                    title={genre.name}
-                    fallbackGradient={genre.fallbackGradient}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+      {/* Worldwide Genres Grid */}
+      <div className="rounded-3xl border-0 bg-transparent shadow-none p-4 space-y-3 transition-colors">
+        <h4 className="font-display text-sm font-bold tracking-tight text-zinc-900 dark:text-white">
+          Worldwide Music Genres (Select to Load Top 50 Channels)
+        </h4>
+        <div
+          role="region"
+          aria-label="Alphabetical Worldwide Music Genres"
+          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 max-h-[364px] overflow-y-auto dark-thin-scroll pr-1.5"
+        >
+          {WORLD_GENRE_CATEGORIES.map((genre) => {
+            const isSelected = selectedGenre?.id === genre.id;
+            return (
+              <button
+                key={genre.id}
+                type="button"
+                onClick={() => handleSelectGenre(genre)}
+                aria-pressed={isSelected}
+                className={`glossy-genre-btn group relative h-[112px] w-full rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
+                  isSelected ? 'glossy-genre-btn-active' : ''
+                }`}
+              >
+                <ResilientImage
+                  src={genre.image}
+                  alt={genre.imageAlt}
+                  title={genre.name}
+                  fallbackGradient={genre.fallbackGradient}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
 
-                  {/* Tinted Gloss Scrim for Crisp Typography */}
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 bg-gradient-to-b ${genre.tintOverlay} z-10`}
-                  />
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-0 bg-gradient-to-b ${genre.tintOverlay} z-10`}
+                />
 
-                  {/* Top Specular Edge Reflection Bar */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute top-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/75 to-transparent z-20 pointer-events-none"
-                  />
+                <div
+                  aria-hidden="true"
+                  className="absolute top-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/75 to-transparent z-20 pointer-events-none"
+                />
 
-                  {/* Bottom Label */}
-                  <div className="relative z-20 h-full w-full p-2 flex flex-col justify-between">
-                    <div className="flex justify-end">
-                      <span className="text-[9px] font-mono uppercase tracking-wider text-white/80 bg-black/55 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/15">
-                        Top 50
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <span className="block font-display text-xs font-bold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] truncate">
-                        {genre.name}
-                      </span>
-                    </div>
+                <div className="relative z-20 h-full w-full p-2 flex flex-col justify-between">
+                  <div className="flex justify-end">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/80 bg-black/55 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/15">
+                      Top 50
+                    </span>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Subtle Scroll-Down Cue Below the 3 Visible Rows */}
-          <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
-            <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
-            <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
-          </div>
+                  <div className="min-w-0">
+                    <span className="block font-display text-xs font-bold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] truncate">
+                      {genre.name}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Right Vertical Column: Top Songs in Your Country / Particular Genre */}
-        <div className="order-3 min-w-0">
-          <TopSongsSidebar
-            variant="context"
-            selectedGenreId={chartGenreId}
-            onChangeGenreId={setChartGenreId}
-            playingSongId={playingSongId}
-            onTogglePreview={handleToggleSongPreview}
-          />
+        <div className="pt-2 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+          <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
+          <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
         </div>
       </div>
 
@@ -303,89 +292,100 @@ export function GlobeGenreExplorer({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 max-h-[540px] overflow-y-auto dark-thin-scroll pr-1.5">
-              {topChannels.map((station, index) => {
-                const isCurrent = station.id === activeStation.id;
-                const isFav = favorites.includes(station.id);
-                return (
-                  <div
-                    key={station.id}
-                    onClick={() => onSelectStation(station, true)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectStation(station, true);
-                      }
-                    }}
-                    className={`group flex flex-col justify-between gap-3 rounded-2xl border-0 p-3 transition-all duration-300 cursor-pointer ${
-                      isCurrent
-                        ? 'bg-white/15 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]'
-                        : 'bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-zinc-200'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
-                        <ResilientImage
-                          src={station.image}
-                          alt={station.imageAlt}
-                          title={station.name}
-                          fallbackGradient={station.fallbackGradient}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute top-0 left-0 bg-black/80 text-[9px] font-mono font-bold text-[#FF5A1F] px-1 py-0.25 rounded-br tabular-nums">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <h5 className="text-xs font-semibold text-white leading-snug line-clamp-2">
-                          {station.name}
-                        </h5>
-                        <p className="mt-0.5 text-[10px] text-zinc-400 truncate">
-                          {station.country}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-white/10 gap-2">
-                      <span className="font-mono text-[10px] text-zinc-500 tabular-nums truncate">
-                        {station.frequency}
-                      </span>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => onToggleFavorite(station.id, e)}
-                          aria-label={`Save ${station.name}`}
-                          className="w-6 h-6 rounded-md border border-white/15 bg-black flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
-                        >
-                          <Heart
-                            className={`w-3 h-3 ${
-                              isFav ? 'fill-[#FF5A1F] text-[#FF5A1F]' : ''
-                            }`}
-                          />
-                        </button>
-
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold whitespace-nowrap ${
-                            isCurrent && isPlaying
-                              ? 'bg-[#FF5A1F] text-black'
-                              : 'bg-white/10 text-white group-hover:bg-[#FF5A1F] group-hover:text-black'
-                          }`}
-                        >
-                          <Play className="w-2.5 h-2.5 fill-current" />
-                          <span>{isCurrent && isPlaying ? 'Live' : 'Tune'}</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {topSongsMapOrChannels(topChannels, activeStation, isPlaying, favorites, onToggleFavorite, onSelectStation)}
             </div>
           )}
         </div>
       )}
     </div>
   );
+}
+
+function topSongsMapOrChannels(
+  topChannels: RadioStation[],
+  activeStation: RadioStation,
+  isPlaying: boolean,
+  favorites: string[],
+  onToggleFavorite: (stationId: string, e?: React.MouseEvent) => void,
+  onSelectStation: (station: RadioStation, autoPlay?: boolean) => void
+) {
+  return topChannels.map((station, index) => {
+    const isCurrent = station.id === activeStation.id;
+    const isFav = favorites.includes(station.id);
+    return (
+      <div
+        key={station.id}
+        onClick={() => onSelectStation(station, true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelectStation(station, true);
+          }
+        }}
+        className={`group flex flex-col justify-between gap-3 rounded-2xl border-0 p-3 transition-all duration-300 cursor-pointer ${
+          isCurrent
+            ? 'bg-white/15 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]'
+            : 'bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-zinc-200'
+        }`}
+      >
+        <div className="flex items-start gap-2.5">
+          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
+            <ResilientImage
+              src={station.image}
+              alt={station.imageAlt}
+              title={station.name}
+              fallbackGradient={station.fallbackGradient}
+              className="w-full h-full object-cover"
+            />
+            <span className="absolute top-0 left-0 bg-black/80 text-[9px] font-mono font-bold text-[#FF5A1F] px-1 py-0.25 rounded-br tabular-nums">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h5 className="text-xs font-semibold text-white leading-snug line-clamp-2">
+              {station.name}
+            </h5>
+            <p className="mt-0.5 text-[10px] text-zinc-400 truncate">
+              {station.country}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-white/10 gap-2">
+          <span className="font-mono text-[10px] text-zinc-500 tabular-nums truncate">
+            {station.frequency}
+          </span>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={(e) => onToggleFavorite(station.id, e)}
+              aria-label={`Save ${station.name}`}
+              className="w-6 h-6 rounded-md border border-white/15 bg-black flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <Heart
+                className={`w-3 h-3 ${
+                  isFav ? 'fill-[#FF5A1F] text-[#FF5A1F]' : ''
+                }`}
+              />
+            </button>
+
+            <span
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold whitespace-nowrap ${
+                isCurrent && isPlaying
+                  ? 'bg-[#FF5A1F] text-black'
+                  : 'bg-white/10 text-white group-hover:bg-[#FF5A1F] group-hover:text-black'
+              }`}
+            >
+              <Play className="w-2.5 h-2.5 fill-current" />
+              <span>{isCurrent && isPlaying ? 'Live' : 'Tune'}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  });
 }

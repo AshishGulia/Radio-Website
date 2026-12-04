@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Play, Radio } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { fetchRadioBrowserStations, type RadioStation } from '../data/stations';
 
 interface GlobeLeftGenreColumnProps {
@@ -9,6 +9,7 @@ interface GlobeLeftGenreColumnProps {
   onSelectStation: (station: RadioStation) => void;
   activeStationId: string;
   onHoverStation?: (st: RadioStation) => void;
+  selectedCountry?: string | null;
 }
 
 export function GlobeLeftGenreColumn({
@@ -18,6 +19,7 @@ export function GlobeLeftGenreColumn({
   onSelectStation,
   activeStationId,
   onHoverStation,
+  selectedCountry,
 }: GlobeLeftGenreColumnProps) {
   const [stations, setStations] = useState<RadioStation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -29,7 +31,11 @@ export function GlobeLeftGenreColumn({
     }
     let mounted = true;
     setLoading(true);
-    fetchRadioBrowserStations({ tag: selectedGenre, limit: 25 }).then((data) => {
+    fetchRadioBrowserStations({
+      tag: selectedGenre,
+      country: selectedCountry || undefined,
+      limit: 25,
+    }).then((data) => {
       if (mounted) {
         setStations(data);
         setLoading(false);
@@ -38,7 +44,7 @@ export function GlobeLeftGenreColumn({
     return () => {
       mounted = false;
     };
-  }, [selectedGenre]);
+  }, [selectedGenre, selectedCountry]);
 
   return (
     <div className="flex flex-col h-[460px] w-full max-w-[260px] mx-auto bg-transparent overflow-hidden">
@@ -59,7 +65,7 @@ export function GlobeLeftGenreColumn({
           </span>
         )}
         <span className="font-mono text-[10px] text-slate-400 text-center w-full">
-          {selectedGenre ? selectedGenre : `${genres.length} Genres`}
+          {selectedGenre ? (selectedCountry ? `${selectedGenre} in ${selectedCountry}` : selectedGenre) : `${genres.length} Genres`}
         </span>
       </div>
 
@@ -88,7 +94,7 @@ export function GlobeLeftGenreColumn({
           </div>
         ) : stations.length === 0 ? (
           <div className="flex items-center justify-center h-full text-xs text-slate-500 italic text-center">
-            No stations found for {selectedGenre}
+            No stations found for {selectedGenre} {selectedCountry ? `in ${selectedCountry}` : ''}
           </div>
         ) : (
           stations.map((st) => {
