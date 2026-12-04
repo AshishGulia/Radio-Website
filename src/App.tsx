@@ -888,7 +888,7 @@ export default function App() {
 
 
 
-          <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 space-y-6">
+          <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-16 sm:pt-20 lg:pt-24 pb-14 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
                 className="font-display font-bold tracking-tight text-zinc-900 dark:text-slate-100 leading-[1.08]"

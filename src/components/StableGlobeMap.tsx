@@ -287,7 +287,7 @@ export function StableGlobeMap({
 
       const [rotLng, rotLat] = currentRotRef.current;
       const baseRadius = globeSize * 0.44;
-      const radius = selectedCountry ? baseRadius * 1.6 : baseRadius;
+      const radius = baseRadius;
       const cx = globeSize / 2;
       const cy = globeSize / 2;
 
@@ -460,7 +460,7 @@ export function StableGlobeMap({
     const cx = globeSize / 2;
     const cy = globeSize / 2;
     const baseRadius = globeSize * 0.44;
-    const radius = selectedCountry ? baseRadius * 1.6 : baseRadius;
+    const radius = baseRadius;
     const [rotLng, rotLat] = currentRotRef.current;
     const projection = geoOrthographic()
       .scale(radius)
@@ -506,7 +506,7 @@ export function StableGlobeMap({
     const cx = globeSize / 2;
     const cy = globeSize / 2;
     const baseRadius = globeSize * 0.44;
-    const radius = selectedCountry ? baseRadius * 1.6 : baseRadius;
+    const radius = baseRadius;
     const [rotLng, rotLat] = currentRotRef.current;
     const projection = geoOrthographic()
       .scale(radius)
