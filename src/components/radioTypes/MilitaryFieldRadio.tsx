@@ -87,7 +87,7 @@ export function MilitaryFieldRadio({
           onClick={handleKnobClick}
           aria-label={`Adjust volume (${volumePercent}%)`}
           title={`Volume: ${volumePercent}%`}
-          className="center-brass-dial absolute left-[50%] top-[63.5%] w-[9.6%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center cursor-pointer transition-transform duration-100 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8C177] z-20"
+          className="center-brass-dial absolute left-[50%] top-[65%] w-[9.6%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center cursor-pointer transition-transform duration-100 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8C177] z-20"
           style={{ transform: `rotate(${knobAngle}deg)` }}
         >
           <span className="w-0.5 h-2.5 sm:h-3 rounded-full bg-[#E8C177] -translate-y-1.5 sm:-translate-y-2" />

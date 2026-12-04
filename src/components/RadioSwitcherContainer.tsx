@@ -65,7 +65,7 @@ export function RadioSwitcherContainer({
   return (
     <div className="relative w-full max-w-2xl mx-auto flex flex-col items-center">
       {/* Active Radio Component */}
-      <div className="w-full flex justify-center transition-all duration-300 z-10">
+      <div className={`w-full h-[360px] sm:h-[400px] flex items-center justify-center transition-all duration-300 z-10 ${designIndex === 0 || designIndex === 1 ? '-translate-y-4 sm:-translate-y-6' : ''}`}>
         {designIndex === 0 && (
           <VintageRadioPlayer
             activeStation={activeStation}

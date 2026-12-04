@@ -647,7 +647,7 @@ export default function App() {
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-transparent hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-transparent hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>Browse Globe</span>
