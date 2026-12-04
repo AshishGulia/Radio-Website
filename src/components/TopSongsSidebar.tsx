@@ -110,7 +110,7 @@ interface TopSongsSidebarProps {
   selectedGenreId?: string;
   onChangeGenreId?: (genreId: string) => void;
   playingSongId: string | null;
-  onTogglePreview: (song: TopSongEntry) => void;
+  onTogglePreview: (song: TopSongEntry, songList?: TopSongEntry[]) => void;
   fallbackBlockedIds?: Record<string, boolean>;
 }
 
@@ -200,19 +200,19 @@ export function TopSongsSidebar({
       className="flex flex-col rounded-3xl border-0 bg-transparent shadow-none overflow-hidden transition-colors"
     >
       {/* Column Header with Uniform Aligned Levels */}
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-stone-900/15 dark:border-white/10 space-y-2 shrink-0">
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-black/30 dark:border-white/10 space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2 h-5">
           <div className="flex items-center gap-1.5 min-w-0">
             {variant === 'timeframe' ? (
-              <TrendingUp className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" />
+              <TrendingUp className="w-3.5 h-3.5 text-black dark:text-[#FF5A1F] shrink-0" />
             ) : (
-              <Globe className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" />
+              <Globe className="w-3.5 h-3.5 text-black dark:text-[#FF5A1F] shrink-0" />
             )}
-            <h4 className="font-display text-xs font-bold tracking-tight text-[#1f2428] dark:text-white truncate">
+            <h4 className="font-display text-xs font-bold tracking-tight text-black dark:text-white truncate">
               {variant === 'timeframe' ? 'Top Songs' : 'Local & Genre Top'}
             </h4>
           </div>
-          <span className="font-mono text-[10px] text-[#4b5563] dark:text-zinc-500 tabular-nums shrink-0">
+          <span className="font-mono text-[10px] font-bold text-black dark:text-zinc-500 tabular-nums shrink-0">
             Top 20 · Audio Only
           </span>
         </div>
@@ -222,7 +222,7 @@ export function TopSongsSidebar({
             <div
               role="tablist"
               aria-label="Top Songs Timeframe"
-              className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-stone-900/5 dark:bg-white/[0.04] border border-stone-900/10 dark:border-white/10 h-[29px] items-center"
+              className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-black/5 dark:bg-white/[0.04] border border-black/25 dark:border-white/10 h-[29px] items-center"
             >
               {(
                 [
@@ -239,10 +239,10 @@ export function TopSongsSidebar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTimeframeTab(tab.id)}
-                    className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2 py-1 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                        : 'bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F] dark:text-black shadow-xs'
+                        : 'border border-black/35 dark:border-0 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-black dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-xs'
                     }`}
                   >
                     {tab.label}
@@ -274,10 +274,10 @@ export function TopSongsSidebar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setContextTab(tab.id)}
-                    className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2 py-1 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                        : 'bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F] dark:text-black shadow-xs'
+                        : 'border border-black/35 dark:border-0 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-black dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-xs'
                     }`}
                   >
                     {tab.label}
@@ -291,10 +291,10 @@ export function TopSongsSidebar({
                 aria-label="Select Country for Top Songs"
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
+                className="w-full rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {TOP_SONG_COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-[#f5efe6] dark:bg-black text-[#1f2428] dark:text-white">
+                  <option key={c.code} value={c.code} className="bg-[#f5efe6] dark:bg-black text-black dark:text-white">
                     {c.name}
                   </option>
                 ))}
@@ -307,10 +307,10 @@ export function TopSongsSidebar({
                   setLocalGenreId(e.target.value);
                   onChangeGenreId?.(e.target.value);
                 }}
-                className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
+                className="w-full rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {WORLD_GENRE_CATEGORIES.map((g) => (
-                  <option key={g.id} value={g.id} className="bg-[#f5efe6] dark:bg-black text-[#1f2428] dark:text-white">
+                  <option key={g.id} value={g.id} className="bg-[#f5efe6] dark:bg-black text-black dark:text-white">
                     {g.name}
                   </option>
                 ))}
@@ -319,34 +319,34 @@ export function TopSongsSidebar({
           </div>
         )}
 
-        <p className="text-[10px] text-[#374151] dark:text-zinc-400 truncate pt-1">{subtitle}</p>
+        <p className="text-[10px] font-semibold text-[#111111] dark:text-zinc-400 truncate pt-1">{subtitle}</p>
       </div>
 
       {/* Scrollable Vertical Song List: Square Original Thumbnail + Play Triangle Overlay + 2x Row Spacing */}
-      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-stone-900/10 dark:divide-white/[0.06]">
+      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-black/20 dark:divide-white/[0.06]">
         {isLoading ? (
           <div className="p-3 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex items-center gap-3.5 min-h-[88px] py-3">
-                <div className="w-5 h-3.5 rounded bg-stone-900/10 dark:bg-white/10 animate-pulse shrink-0" />
-                <div className="w-16 h-16 rounded-lg bg-stone-900/10 dark:bg-white/10 animate-pulse shrink-0" />
+                <div className="w-5 h-3.5 rounded bg-black/15 dark:bg-white/10 animate-pulse shrink-0" />
+                <div className="w-16 h-16 rounded-lg bg-black/15 dark:bg-white/10 animate-pulse shrink-0" />
                 <div className="flex-1 space-y-2 min-w-0">
-                  <div className="h-3 w-3/4 rounded bg-stone-900/10 dark:bg-white/10 animate-pulse" />
-                  <div className="h-2.5 w-1/2 rounded bg-stone-900/5 dark:bg-white/5 animate-pulse" />
+                  <div className="h-3 w-3/4 rounded bg-black/15 dark:bg-white/10 animate-pulse" />
+                  <div className="h-2.5 w-1/2 rounded bg-black/10 dark:bg-white/5 animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         ) : hasError || songs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center p-5 text-center gap-2.5">
-            <Music2 className="w-5 h-5 text-[#4b5563] dark:text-zinc-600" />
-            <p className="text-xs text-[#374151] dark:text-zinc-400">
+            <Music2 className="w-5 h-5 text-black dark:text-zinc-600" />
+            <p className="text-xs font-bold text-black dark:text-zinc-400">
               {hasError ? 'Unable to load chart right now.' : 'No chart entries available.'}
             </p>
             <button
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900/20 dark:border-white/15 bg-[#f5efe6]/85 dark:bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 hover:border-stone-900/35 dark:hover:border-white/35 dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-black/45 dark:border-white/15 bg-[#f5efe6]/85 dark:bg-white/5 px-3 py-1.5 text-[11px] font-bold text-black dark:text-zinc-200 hover:bg-white dark:hover:border-white/35 dark:hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Retry</span>
@@ -369,13 +369,13 @@ export function TopSongsSidebar({
               <div
                 key={song.id}
                 className={`group flex items-center gap-3.5 px-3.5 py-3.5 min-h-[92px] transition-colors ${
-                  isPreviewing ? 'bg-[#FF5A1F]/15 dark:bg-[#FF5A1F]/10' : 'hover:bg-stone-900/5 dark:hover:bg-white/[0.04]'
+                  isPreviewing ? 'bg-black/10 dark:bg-[#FF5A1F]/10' : 'hover:bg-black/5 dark:hover:bg-white/[0.04]'
                 }`}
               >
                 {/* Rank */}
                 <span
-                  className={`w-5 text-right font-mono text-xs font-semibold tabular-nums shrink-0 ${
-                    song.rank <= 3 || isPreviewing ? 'text-[#c2410c] dark:text-[#FF5A1F]' : 'text-[#4b5563] dark:text-zinc-500'
+                  className={`w-5 text-right font-mono text-xs font-bold tabular-nums shrink-0 ${
+                    song.rank <= 3 || isPreviewing ? 'text-black dark:text-[#FF5A1F]' : 'text-[#111111] dark:text-zinc-500'
                   }`}
                 >
                   {String(song.rank).padStart(2, '0')}
@@ -384,7 +384,7 @@ export function TopSongsSidebar({
                 {/* Square Original Song Thumbnail with Little Play Triangle Logo on Top */}
                 <button
                   type="button"
-                  onClick={() => onTogglePreview(song)}
+                  onClick={() => onTogglePreview(song, songs)}
                   disabled={!hasPlayableSource}
                   aria-label={
                     isPreviewing
@@ -393,8 +393,8 @@ export function TopSongsSidebar({
                   }
                   className={`relative w-16 h-16 aspect-square rounded-lg overflow-hidden border shrink-0 transition-all shadow-sm ${
                     isPreviewing
-                      ? 'border-[#FF5A1F] ring-2 ring-[#FF5A1F]/50 shadow-[0_0_14px_rgba(255,90,31,0.45)]'
-                      : 'border-stone-900/20 dark:border-white/15 group-hover:border-[#FF5A1F]'
+                      ? 'border-black dark:border-[#FF5A1F] ring-2 ring-black/40 dark:ring-[#FF5A1F]/50 shadow-sm'
+                      : 'border-black/45 dark:border-white/15 group-hover:border-black dark:group-hover:border-[#FF5A1F]'
                   } ${hasPlayableSource ? 'cursor-pointer' : 'cursor-default opacity-60'}`}
                 >
                   <SongOriginalThumbnail
@@ -412,7 +412,7 @@ export function TopSongsSidebar({
                   {/* Little Play Triangle Logo on Top of Thumbnail */}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-0 flex items-center justify-center`}
+                    className="absolute inset-0 flex items-center justify-center"
                   >
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110 shadow-md ${
@@ -434,25 +434,25 @@ export function TopSongsSidebar({
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p
-                      className={`text-xs sm:text-[13px] font-semibold leading-snug truncate ${
-                        isPreviewing ? 'text-[#c2410c] dark:text-[#FF5A1F]' : 'text-[#1f2428] dark:text-zinc-100'
+                      className={`text-xs sm:text-[13px] font-bold leading-snug truncate ${
+                        isPreviewing ? 'text-black underline dark:no-underline dark:text-[#FF5A1F]' : 'text-black dark:text-zinc-100'
                       }`}
                       title={song.title}
                     >
                       {song.title}
                     </p>
                     {isPreviewing && (
-                      <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold text-[#c2410c] dark:text-[#FF5A1F] shrink-0 animate-pulse">
+                      <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold text-black dark:text-[#FF5A1F] shrink-0 animate-pulse">
                         <Volume2 className="w-2.5 h-2.5" />
                         <span>LIVE AUDIO</span>
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#374151] dark:text-zinc-400 truncate" title={song.artist}>
+                  <p className="text-[11px] font-semibold text-[#111111] dark:text-zinc-400 truncate" title={song.artist}>
                     {song.artist}
                   </p>
                   {song.album && (
-                    <p className="text-[10px] text-[#4b5563] dark:text-zinc-500 truncate" title={song.album}>
+                    <p className="text-[10px] font-medium text-[#111111] dark:text-zinc-500 truncate" title={song.album}>
                       {song.album}
                     </p>
                   )}
@@ -465,7 +465,7 @@ export function TopSongsSidebar({
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Audio stream restricted — Open directly on YouTube Music"
-                    className="inline-flex items-center gap-1 rounded-md border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold text-[#c2410c] dark:text-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-black transition-colors shrink-0"
+                    className="inline-flex items-center gap-1 rounded-md border border-black/50 dark:border-[#FF5A1F]/40 bg-[#f5efe6] dark:bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-bold text-black dark:text-[#FF5A1F] hover:bg-white dark:hover:bg-[#FF5A1F] dark:hover:text-black transition-colors shrink-0"
                   >
                     <span>YT Music</span>
                     <ExternalLink className="w-2.5 h-2.5" />
@@ -477,7 +477,7 @@ export function TopSongsSidebar({
                     rel="noopener noreferrer"
                     aria-label={`Listen to ${song.title} by ${song.artist} on YouTube Music`}
                     title="Open on YouTube Music"
-                    className="p-1.5 rounded text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-500 dark:hover:text-white transition-colors shrink-0"
+                    className="p-1.5 rounded text-black hover:opacity-70 dark:text-zinc-500 dark:hover:text-white transition-colors shrink-0"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>

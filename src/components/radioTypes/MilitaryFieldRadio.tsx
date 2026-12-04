@@ -6,36 +6,51 @@ interface MilitaryFieldRadioProps {
   activeStation: RadioStation;
   isPlaying: boolean;
   volume: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onTogglePlay: () => void;
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
   audioError?: string | null;
+  nowPlayingTrack?: string | null;
 }
 
 export function MilitaryFieldRadio({
   activeStation,
   isPlaying,
   volume,
+  isMuted: controlledMuted,
+  onToggleMute,
   onTogglePlay,
   onPrevStation,
   onNextStation,
   onVolumeChange,
   audioError,
+  nowPlayingTrack,
 }: MilitaryFieldRadioProps) {
-  const [isMuted, setIsMuted] = useState(false);
+  const [localMuted, setLocalMuted] = useState(false);
+  const isMuted = controlledMuted !== undefined ? controlledMuted : localMuted;
   const effectiveVol = isMuted ? 0 : volume;
   const volumePercent = Math.round(effectiveVol * 100);
   const knobAngle = -135 + effectiveVol * 270;
 
+  const toggleMute = () => {
+    if (onToggleMute) {
+      onToggleMute();
+    } else {
+      setLocalMuted((m) => !m);
+    }
+  };
+
   const handleKnobClick = () => {
     if (isMuted) {
-      setIsMuted(false);
+      toggleMute();
       if (volume === 0) onVolumeChange(0.5);
     } else {
       const next = effectiveVol >= 1 ? 0 : Math.min(1, effectiveVol + 0.25);
       onVolumeChange(next);
-      if (next === 0) setIsMuted(true);
+      if (next === 0 && !isMuted) toggleMute();
     }
   };
 
@@ -74,9 +89,9 @@ export function MilitaryFieldRadio({
 
           <div className="w-full flex items-center justify-between gap-1 text-[9px] sm:text-[10px]">
             <span className="font-body text-[#D9C4A0] truncate">
-              {activeStation.city}, {activeStation.country}
+              {nowPlayingTrack ? `♪ ${nowPlayingTrack}` : `${activeStation.city}, ${activeStation.country}`}
             </span>
-            <span className="font-body text-[#D1C5B4] truncate max-w-[48%] text-right">
+            <span className="font-body text-[#D1C5B4] truncate max-w-[38%] text-right shrink-0">
               {activeStation.genre}
             </span>
           </div>

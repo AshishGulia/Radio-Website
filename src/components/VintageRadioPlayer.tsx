@@ -6,36 +6,51 @@ interface VintageRadioPlayerProps {
   activeStation: RadioStation;
   isPlaying: boolean;
   volume: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onTogglePlay: () => void;
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
   audioError?: string | null;
+  nowPlayingTrack?: string | null;
 }
 
 export function VintageRadioPlayer({
   activeStation,
   isPlaying,
   volume,
+  isMuted: controlledMuted,
+  onToggleMute,
   onTogglePlay,
   onPrevStation,
   onNextStation,
   onVolumeChange,
   audioError,
+  nowPlayingTrack,
 }: VintageRadioPlayerProps) {
-  const [isMuted, setIsMuted] = useState(false);
+  const [localMuted, setLocalMuted] = useState(false);
+  const isMuted = controlledMuted !== undefined ? controlledMuted : localMuted;
   const effectiveVol = isMuted ? 0 : volume;
   const volumePercent = Math.round(effectiveVol * 100);
   const knobAngle = -135 + effectiveVol * 270;
 
+  const toggleMute = () => {
+    if (onToggleMute) {
+      onToggleMute();
+    } else {
+      setLocalMuted((m) => !m);
+    }
+  };
+
   const handleKnobClick = () => {
     if (isMuted) {
-      setIsMuted(false);
+      toggleMute();
       if (volume === 0) onVolumeChange(0.5);
     } else {
       const next = effectiveVol >= 1 ? 0 : Math.min(1, effectiveVol + 0.25);
       onVolumeChange(next);
-      if (next === 0) setIsMuted(true);
+      if (next === 0 && !isMuted) toggleMute();
     }
   };
 
@@ -134,7 +149,7 @@ export function VintageRadioPlayer({
                   <div className="flex items-center gap-1.5 w-full justify-center">
                     <button
                       type="button"
-                      onClick={() => setIsMuted((m) => !m)}
+                      onClick={toggleMute}
                       className="text-[#E8C177] hover:text-white transition-colors cursor-pointer"
                       title={isMuted ? 'Unmute' : 'Mute'}
                     >
@@ -171,6 +186,12 @@ export function VintageRadioPlayer({
                   <p className="font-body text-[10px] sm:text-xs text-[#E8C177]/90 truncate max-w-full font-medium">
                     {activeStation.city}, {activeStation.country}
                   </p>
+
+                  {nowPlayingTrack && (
+                    <p className="font-mono text-[9px] sm:text-[10px] text-[#FDF4DC] truncate max-w-full font-semibold px-1">
+                      ♪ {nowPlayingTrack}
+                    </p>
+                  )}
 
                   <div className="w-full h-px bg-[#E8C177]/25 my-0.5 sm:my-1" />
 

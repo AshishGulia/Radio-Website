@@ -10,16 +10,13 @@ interface GlobeGenreExplorerProps {
   isPlaying: boolean;
   favorites: string[];
   onToggleFavorite: (stationId: string, e?: React.MouseEvent) => void;
-  onSelectStation: (station: RadioStation, autoPlay?: boolean) => void;
+  onSelectStation: (station: RadioStation, autoPlay?: boolean, stationList?: RadioStation[]) => void;
   onOpenTop100?: () => void;
-}
-
-function extractYoutubeId(input?: string | null): string | null {
-  if (!input) return null;
-  const trimmed = input.trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-  const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
-  return match ? match[1] : null;
+  activeSong?: TopSongEntry | null;
+  playingSongId?: string | null;
+  fallbackBlockedIds?: Record<string, boolean>;
+  onToggleSongPreview?: (song: TopSongEntry, songList?: TopSongEntry[]) => void;
+  onCloseSongBar?: () => void;
 }
 
 export function GlobeGenreExplorer({
@@ -29,100 +26,21 @@ export function GlobeGenreExplorer({
   onToggleFavorite,
   onSelectStation,
   onOpenTop100,
+  activeSong = null,
+  playingSongId = null,
+  fallbackBlockedIds = {},
+  onToggleSongPreview,
+  onCloseSongBar,
 }: GlobeGenreExplorerProps) {
   const [selectedGenre, setSelectedGenre] = useState<WorldGenreCategory | null>(null);
   const [chartGenreId, setChartGenreId] = useState<string>('pop');
   const [topChannels, setTopChannels] = useState<RadioStation[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
 
-  // Single Active Track State (Strict Audio-Only)
-  const [activeSong, setActiveSong] = useState<TopSongEntry | null>(null);
-  const [playingSongId, setPlayingSongId] = useState<string | null>(null);
-  const [hiddenYoutubeId, setHiddenYoutubeId] = useState<string | null>(null);
-  const [fallbackBlockedIds, setFallbackBlockedIds] = useState<Record<string, boolean>>({});
-
   const channelsPanelRef = useRef<HTMLDivElement | null>(null);
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (previewAudioRef.current) {
-        previewAudioRef.current.pause();
-        previewAudioRef.current.src = '';
-        previewAudioRef.current = null;
-      }
-    };
-  }, []);
-
-  const stopAllTopSongAudio = () => {
-    if (previewAudioRef.current) {
-      previewAudioRef.current.pause();
-      previewAudioRef.current.src = '';
-    }
-    setHiddenYoutubeId(null);
-    setPlayingSongId(null);
-  };
-
-  const handleToggleSongPreview = (song: TopSongEntry) => {
-    // If clicking the currently playing song, pause/stop it cleanly
-    if (playingSongId === song.id) {
-      stopAllTopSongAudio();
-      return;
-    }
-
-    // Stop any previous track first so only one song plays at a time
-    stopAllTopSongAudio();
-    setActiveSong(song);
-
-    const directAudioUrl = song.audioUrl || song.previewUrl;
-    const ytId = extractYoutubeId(song.youtubeId) || extractYoutubeId(song.youtubeUrl);
-
-    // 1. Primary: Direct HTML5 audio stream
-    if (directAudioUrl) {
-      if (!previewAudioRef.current) {
-        const audio = new Audio();
-        audio.volume = 0.75;
-        audio.addEventListener('ended', () => {
-          setPlayingSongId(null);
-        });
-        previewAudioRef.current = audio;
-      }
-
-      const audio = previewAudioRef.current;
-      audio.onerror = () => {
-        // Fallback to hidden YouTube audio if available, otherwise mark blocked for subtle YT Music link
-        if (ytId) {
-          setHiddenYoutubeId(ytId);
-          setPlayingSongId(song.id);
-        } else {
-          setPlayingSongId(null);
-          setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
-        }
-      };
-
-      audio.src = directAudioUrl;
-      setPlayingSongId(song.id);
-      audio.play().catch(() => {
-        if (ytId) {
-          setHiddenYoutubeId(ytId);
-          setPlayingSongId(song.id);
-        } else {
-          setPlayingSongId(null);
-          setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
-        }
-      });
-      return;
-    }
-
-    // 2. Secondary: Visually-hidden / zero-size offscreen YouTube audio player
-    if (ytId) {
-      setHiddenYoutubeId(ytId);
-      setPlayingSongId(song.id);
-      return;
-    }
-
-    // 3. Fallback: No direct stream or embed available — surface subtle YT Music fallback link
-    setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
+  const handleToggleSongPreview = (song: TopSongEntry, songList?: TopSongEntry[]) => {
+    onToggleSongPreview?.(song, songList);
   };
 
   useEffect(() => {
@@ -183,37 +101,12 @@ export function GlobeGenreExplorer({
 
   return (
     <div className="pt-8 border-t border-white/10 space-y-8">
-      {/* Strictly Non-Visual Zero-Size Offscreen Container for YouTube Audio Fallback */}
-      {hiddenYoutubeId && playingSongId && (
-        <div
-          aria-hidden="true"
-          className="sr-only pointer-events-none fixed -left-[9999px] -top-[9999px] w-0 h-0 overflow-hidden opacity-0"
-        >
-          <iframe
-            width="0"
-            height="0"
-            tabIndex={-1}
-            title="Hidden Audio Stream"
-            src={`https://www.youtube.com/embed/${encodeURIComponent(
-              hiddenYoutubeId
-            )}?autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1`}
-            allow="autoplay; encrypted-media"
-            onError={() => {
-              if (activeSong) {
-                setFallbackBlockedIds((prev) => ({ ...prev, [activeSong.id]: true }));
-              }
-              stopAllTopSongAudio();
-            }}
-          />
-        </div>
-      )}
-
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#1f2428] dark:text-white">
+          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white">
             Worldwide Genres & Top Charts (A–Z)
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-[#374151] dark:text-zinc-400">
+          <p className="mt-1 text-xs sm:text-sm font-medium text-[#111111] dark:text-zinc-400">
             Explore Top Songs side by side in pure audio-only mode and click any genre thumbnail to open its Top 50 live channels worldwide.
           </p>
         </div>
@@ -222,28 +115,28 @@ export function GlobeGenreExplorer({
           <button
             type="button"
             onClick={onOpenTop100}
-            className="inline-flex items-center gap-2 rounded-xl border-0 bg-[#1f2428] hover:bg-[#374151] text-[#f5efe6] dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black px-4 py-2 text-xs font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-black/55 dark:border-0 bg-[#f5efe6]/90 hover:bg-white text-black dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black px-4 py-2 text-xs font-bold shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-4 h-4 text-black" />
             <span>Top 100 Songs Explorer</span>
           </button>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-[#4b5563] dark:text-zinc-400 whitespace-nowrap shrink-0">
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono font-bold text-black dark:text-zinc-400 whitespace-nowrap shrink-0">
             <span>{WORLD_GENRE_CATEGORIES.length} Genres</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#c2410c] dark:text-[#FF5A1F] font-semibold">Top 50 Worldwide Each</span>
+            <span className="text-black dark:text-[#FF5A1F] font-bold">Top 50 Worldwide Each</span>
           </div>
         </div>
       </div>
 
       {/* Clean Audio-Only Controller Bar when a Top Song is actively playing or selected */}
       {activeSong && (playingSongId === activeSong.id || fallbackBlockedIds[activeSong.id]) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FF5A1F]/40 bg-[#f5efe6]/95 dark:bg-black/55 backdrop-blur-xl px-4 py-2.5 text-xs text-[#1f2428] dark:text-white shadow-[0_8px_24px_rgba(31,36,40,0.18)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/45 dark:border-[#FF5A1F]/40 bg-[#f5efe6]/95 dark:bg-black/55 backdrop-blur-xl px-4 py-2.5 text-xs text-black dark:text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => handleToggleSongPreview(activeSong)}
               aria-label={playingSongId === activeSong.id ? 'Pause Top Song audio' : 'Play Top Song audio'}
-              className="w-8 h-8 rounded-full bg-[#FF5A1F] text-black flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#FF703D] transition-colors"
+              className="w-8 h-8 rounded-full border border-black dark:border-0 bg-[#f5efe6] hover:bg-white dark:bg-[#FF5A1F] text-black flex items-center justify-center shrink-0 cursor-pointer dark:hover:bg-[#FF703D] transition-colors"
             >
               {playingSongId === activeSong.id ? (
                 <Pause className="w-3.5 h-3.5 fill-current" />
@@ -253,14 +146,14 @@ export function GlobeGenreExplorer({
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#c2410c] dark:text-[#FF5A1F] font-semibold">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-black dark:text-[#FF5A1F] font-bold">
                   <Volume2 className="w-3 h-3" />
-                  <span>{playingSongId === activeSong.id ? 'Audio-Only Stream' : 'Stream Restricted'}</span>
+                  <span>{playingSongId === activeSong.id ? 'Synced With Console / Cassette / Handset' : 'Stream Restricted'}</span>
                 </span>
-                <span className="text-[#4b5563] dark:text-zinc-600">·</span>
-                <span className="font-semibold text-[#1f2428] dark:text-white truncate">{activeSong.title}</span>
+                <span className="text-black dark:text-zinc-600">·</span>
+                <span className="font-bold text-black dark:text-white truncate">{activeSong.title}</span>
               </div>
-              <p className="text-[11px] text-[#374151] dark:text-zinc-400 truncate">{activeSong.artist}</p>
+              <p className="text-[11px] font-medium text-[#111111] dark:text-zinc-400 truncate">{activeSong.artist}</p>
             </div>
           </div>
 
@@ -274,19 +167,16 @@ export function GlobeGenreExplorer({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900/20 dark:border-white/15 bg-white/80 hover:bg-white dark:bg-white/[0.06] dark:hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 dark:hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-black/45 dark:border-white/15 bg-white/85 hover:bg-white dark:bg-white/[0.06] dark:hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-colors"
             >
               <span>Open on YouTube Music</span>
-              <ExternalLink className="w-3 h-3 text-[#FF5A1F]" />
+              <ExternalLink className="w-3 h-3 text-black dark:text-[#FF5A1F]" />
             </a>
             <button
               type="button"
-              onClick={() => {
-                stopAllTopSongAudio();
-                setActiveSong(null);
-              }}
+              onClick={() => onCloseSongBar?.()}
               aria-label="Close audio bar"
-              className="p-1 rounded-lg text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+              className="p-1 rounded-lg text-black dark:text-zinc-400 dark:hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -314,7 +204,7 @@ export function GlobeGenreExplorer({
 
       {/* Worldwide Genres Grid */}
       <div className="rounded-3xl border-0 bg-transparent shadow-none p-4 space-y-3 transition-colors">
-        <h4 className="font-display text-sm font-bold tracking-tight text-[#1f2428] dark:text-white">
+        <h4 className="font-display text-sm font-bold tracking-tight text-black dark:text-white">
           Worldwide Music Genres (Select to Load Top 50 Channels)
         </h4>
         <div
@@ -372,8 +262,8 @@ export function GlobeGenreExplorer({
           })}
         </div>
 
-        <div className="pt-2 border-t border-stone-900/15 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-[#374151] dark:text-zinc-400">
-          <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
+        <div className="pt-2 border-t border-black/25 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] font-bold text-black dark:text-zinc-400">
+          <ChevronDown className="w-3.5 h-3.5 text-black dark:text-[#FF5A1F]" />
           <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
         </div>
       </div>
@@ -384,7 +274,7 @@ export function GlobeGenreExplorer({
           ref={channelsPanelRef}
           className="rounded-3xl border-0 bg-transparent p-5 sm:p-6 space-y-5 shadow-none"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-900/15 dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/25 dark:border-white/10">
             <div className="flex items-center gap-3.5">
               <div className="glossy-genre-btn w-12 h-12 rounded-xl shrink-0 overflow-hidden">
                 <ResilientImage
@@ -399,11 +289,11 @@ export function GlobeGenreExplorer({
                 />
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#c2410c] dark:text-[#FF5A1F] font-semibold">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-black dark:text-[#FF5A1F] font-bold">
                   <Globe2 className="w-3.5 h-3.5" />
                   <span>Top 50 Worldwide Channels</span>
                 </div>
-                <h4 className="font-display text-lg sm:text-xl font-bold text-[#1f2428] dark:text-white">
+                <h4 className="font-display text-lg sm:text-xl font-bold text-black dark:text-white">
                   {selectedGenre.name} Radio
                 </h4>
               </div>
@@ -411,7 +301,7 @@ export function GlobeGenreExplorer({
 
             <div className="flex items-center gap-3">
               {!isLoadingChannels && (
-                <span className="font-mono text-xs text-[#374151] dark:text-zinc-400 tabular-nums">
+                <span className="font-mono text-xs font-bold text-black dark:text-zinc-400 tabular-nums">
                   {topChannels.length} Live Channels
                 </span>
               )}
@@ -419,7 +309,7 @@ export function GlobeGenreExplorer({
                 type="button"
                 onClick={() => setSelectedGenre(null)}
                 aria-label="Close genre channels"
-                className="inline-flex items-center gap-1 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer shadow-xs"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Close</span>
@@ -428,16 +318,16 @@ export function GlobeGenreExplorer({
           </div>
 
           {isLoadingChannels ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#374151] dark:text-zinc-400">
-              <Loader2 className="w-6 h-6 text-[#FF5A1F] animate-spin" />
-              <p className="text-xs font-mono">
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-black dark:text-zinc-400">
+              <Loader2 className="w-6 h-6 text-black dark:text-[#FF5A1F] animate-spin" />
+              <p className="text-xs font-mono font-bold">
                 Fetching Top 50 worldwide {selectedGenre.name} stations...
               </p>
             </div>
           ) : topChannels.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <Radio className="w-6 h-6 text-[#4b5563] dark:text-zinc-500 mx-auto" />
-              <p className="text-sm text-[#1f2428] dark:text-zinc-300">
+              <Radio className="w-6 h-6 text-black dark:text-zinc-500 mx-auto" />
+              <p className="text-sm font-bold text-black dark:text-zinc-300">
                 No live HTTPS channels found for {selectedGenre.name} right now.
               </p>
             </div>
@@ -458,7 +348,7 @@ function topSongsMapOrChannels(
   isPlaying: boolean,
   favorites: string[],
   onToggleFavorite: (stationId: string, e?: React.MouseEvent) => void,
-  onSelectStation: (station: RadioStation, autoPlay?: boolean) => void
+  onSelectStation: (station: RadioStation, autoPlay?: boolean, stationList?: RadioStation[]) => void
 ) {
   return topChannels.map((station, index) => {
     const isCurrent = station.id === activeStation.id;
@@ -466,23 +356,23 @@ function topSongsMapOrChannels(
     return (
       <div
         key={station.id}
-        onClick={() => onSelectStation(station, true)}
+        onClick={() => onSelectStation(station, true, topChannels)}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onSelectStation(station, true);
+            onSelectStation(station, true, topChannels);
           }
         }}
-        className={`group flex flex-col justify-between gap-3 rounded-2xl border border-stone-900/15 dark:border-0 p-3 transition-all duration-300 cursor-pointer ${
+        className={`group flex flex-col justify-between gap-3 rounded-2xl border p-3 transition-all duration-300 cursor-pointer ${
           isCurrent
-            ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-white/15 dark:text-white shadow-md dark:shadow-[0_0_20px_rgba(255,255,255,0.15)]'
-            : 'bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] backdrop-blur-md shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-[#1f2428] dark:text-zinc-200'
+            ? 'border-black dark:border-0 bg-black/20 text-black dark:bg-white/15 dark:text-white shadow-md dark:shadow-[0_0_20px_rgba(255,255,255,0.15)]'
+            : 'border-black/35 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] backdrop-blur-md shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-black dark:text-zinc-200'
         }`}
       >
         <div className="flex items-start gap-2.5">
-          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-stone-900/15 dark:border-white/15 bg-black shrink-0">
+          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-black/35 dark:border-white/15 bg-black shrink-0">
             <ResilientImage
               src={station.image}
               alt={station.imageAlt}
@@ -496,17 +386,17 @@ function topSongsMapOrChannels(
           </div>
 
           <div className="min-w-0 flex-1">
-            <h5 className={`text-xs font-semibold leading-snug line-clamp-2 ${isCurrent ? 'text-[#f5efe6] dark:text-white' : 'text-[#1f2428] dark:text-white'}`}>
+            <h5 className="text-xs font-bold leading-snug line-clamp-2 text-black dark:text-white">
               {station.name}
             </h5>
-            <p className={`mt-0.5 text-[10px] truncate ${isCurrent ? 'text-stone-300 dark:text-zinc-400' : 'text-[#374151] dark:text-zinc-400'}`}>
+            <p className="mt-0.5 text-[10px] font-medium truncate text-[#111111] dark:text-zinc-400">
               {station.country}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-stone-900/15 dark:border-white/10 gap-2">
-          <span className={`font-mono text-[10px] tabular-nums truncate ${isCurrent ? 'text-stone-300 dark:text-zinc-500' : 'text-[#4b5563] dark:text-zinc-500'}`}>
+        <div className="flex items-center justify-between pt-2 border-t border-black/25 dark:border-white/10 gap-2">
+          <span className="font-mono text-[10px] font-bold tabular-nums truncate text-black dark:text-zinc-500">
             {station.frequency}
           </span>
 
@@ -515,20 +405,20 @@ function topSongsMapOrChannels(
               type="button"
               onClick={(e) => onToggleFavorite(station.id, e)}
               aria-label={`Save ${station.name}`}
-              className="w-6 h-6 rounded-md border border-stone-900/15 dark:border-white/15 bg-white/80 dark:bg-black flex items-center justify-center text-[#374151] hover:text-black dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+              className="w-6 h-6 rounded-md border border-black/40 dark:border-white/15 bg-white/85 dark:bg-black flex items-center justify-center text-black dark:text-zinc-400 dark:hover:text-white cursor-pointer"
             >
               <Heart
                 className={`w-3 h-3 ${
-                  isFav ? 'fill-[#FF5A1F] text-[#FF5A1F]' : ''
+                  isFav ? 'fill-black text-black dark:fill-[#FF5A1F] dark:text-[#FF5A1F]' : ''
                 }`}
               />
             </button>
 
             <span
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 rounded-md border border-black/45 dark:border-0 px-2 py-1 text-[10px] font-bold whitespace-nowrap ${
                 isCurrent && isPlaying
-                  ? 'bg-[#FF5A1F] text-black'
-                  : 'bg-[#1f2428] text-[#f5efe6] dark:bg-white/10 dark:text-white group-hover:bg-[#FF5A1F] group-hover:text-black'
+                  ? 'bg-black/20 text-black dark:bg-[#FF5A1F] dark:text-black'
+                  : 'bg-[#f5efe6] text-black dark:bg-white/10 dark:text-white group-hover:bg-white dark:group-hover:bg-[#FF5A1F] dark:group-hover:text-black'
               }`}
             >
               <Play className="w-2.5 h-2.5 fill-current" />

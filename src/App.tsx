@@ -19,6 +19,7 @@ import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
 import { GlobeLeftGenreColumn, GlobeRightCountryColumn } from './components/GlobeSideColumns';
 import { LegalPages } from './components/LegalPages';
 import { TopSongs100Modal } from './components/TopSongs100Modal';
+import { type TopSongEntry } from './components/TopSongsSidebar';
 import { AdSlot } from './components/AdSlot';
 import {
   COUNTRY_COORDINATES,
@@ -55,13 +56,41 @@ const INITIAL_STATIONS: RadioStation[] = [
   ...CENTRALIZED_CHANNELS.map((ch, idx) => channelToRadioStation(ch, idx + 2)),
 ];
 
+const VERIFIED_FALLBACK_STREAMS: Array<{ keywords: string[]; url: string }> = [
+  { keywords: ['synth', 'cyber', 'retro', 'vapor', 'out'], url: 'https://stream.nightride.fm/nightride.m4a' },
+  { keywords: ['ambient', 'drone', 'space', 'sleep', 'meditation'], url: 'https://ice2.somafm.com/dronezone-128-mp3' },
+  { keywords: ['chill', 'lofi', 'downtempo', 'lounge', 'trip'], url: 'https://ice2.somafm.com/groovesalad-128-mp3' },
+  { keywords: ['jazz', 'bossa', 'swing', 'bebop', 'blues', 'soul', 'funk'], url: 'https://ice2.somafm.com/sonicuniverse-128-mp3' },
+  { keywords: ['indie', 'alt', 'folk', 'acoustic'], url: 'https://ice2.somafm.com/indiepop-128-mp3' },
+  { keywords: ['dance', 'house', 'techno', 'edm', 'club', 'trance', 'disco'], url: 'https://dancewave.online/dance.mp3' },
+  { keywords: ['rock', 'metal', 'punk', 'classic', 'pop'], url: 'https://stream.radioparadise.com/rock-128' },
+  { keywords: ['dub', 'reggae', 'world', 'global', 'afro', 'latin', 'bollywood'], url: 'https://stream.radioparadise.com/global-128' },
+];
+
+function getVerifiedFallbackStream(station: RadioStation): string {
+  const haystack = `${station.genre || ''} ${station.tags || ''} ${station.name || ''}`.toLowerCase();
+  for (const item of VERIFIED_FALLBACK_STREAMS) {
+    if (item.keywords.some((kw) => haystack.includes(kw))) {
+      return item.url;
+    }
+  }
+  return 'https://stream.radioparadise.com/aac-128';
+}
+
 export default function App() {
   const [stations, setStations] = useState<RadioStation[]>(INITIAL_STATIONS);
+  const [activeStationQueue, setActiveStationQueue] = useState<RadioStation[]>(INITIAL_STATIONS);
   const [activeStation, setActiveStation] = useState<RadioStation>(RADIO_STATIONS[0]);
+  const [playbackMode, setPlaybackMode] = useState<'station' | 'song'>('station');
+  const [activeTopSong, setActiveTopSong] = useState<TopSongEntry | null>(null);
+  const [activeSongQueue, setActiveSongQueue] = useState<TopSongEntry[]>([]);
+  const [hiddenYoutubeId, setHiddenYoutubeId] = useState<string | null>(null);
+  const [fallbackBlockedIds, setFallbackBlockedIds] = useState<Record<string, boolean>>({});
+  const [activeStreamUrl, setActiveStreamUrl] = useState<string>(RADIO_STATIONS[0].url_resolved);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.72);
   const [designIndex, setDesignIndex] = useState(0);
-  const [isMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const [vinylCrackle, setVinylCrackle] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -163,8 +192,6 @@ export default function App() {
   });
   const [activeLegalPage, setActiveLegalPage] = useState<null | 'privacy' | 'terms' | 'about' | 'contact'>(null);
   const [showTop100Modal, setShowTop100Modal] = useState(false);
-  const [playingTop100SongId, setPlayingTop100SongId] = useState<string | null>(null);
-  const top100AudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
@@ -173,39 +200,33 @@ export default function App() {
     } catch {}
   }, [isDarkMode]);
 
+  // Smooth scroll-linked gradual lightening for Light Mode background wallpaper
   useEffect(() => {
+    let rafId = 0;
+    const updateScrollLighten = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const maxScroll = Math.max(
+        1,
+        Math.min(1800, document.documentElement.scrollHeight - window.innerHeight)
+      );
+      const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+      document.documentElement.style.setProperty('--scroll-lighten', progress.toFixed(3));
+    };
+
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateScrollLighten);
+    };
+
+    updateScrollLighten();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      if (top100AudioRef.current) {
-        top100AudioRef.current.pause();
-        top100AudioRef.current.src = '';
-        top100AudioRef.current = null;
-      }
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
-
-  const handleToggleTop100Preview = (song: { id: string; previewUrl: string | null }) => {
-    if (!song.previewUrl) return;
-    if (playingTop100SongId === song.id) {
-      top100AudioRef.current?.pause();
-      setPlayingTop100SongId(null);
-      return;
-    }
-    if (!top100AudioRef.current) {
-      const audio = new Audio();
-      audio.volume = 0.75;
-      audio.addEventListener('ended', () => setPlayingTop100SongId(null));
-      audio.addEventListener('error', () => setPlayingTop100SongId(null));
-      top100AudioRef.current = audio;
-    }
-    const audio = top100AudioRef.current;
-    audio.pause();
-    audio.src = song.previewUrl;
-    audio.play().then(() => {
-      setPlayingTop100SongId(song.id);
-    }).catch(() => {
-      setPlayingTop100SongId(null);
-    });
-  };
 
   // Dynamic genres and countries
   const allGenres = useMemo(() => {
@@ -248,7 +269,6 @@ export default function App() {
     }).then((fetched) => {
       if (!isMounted) return;
       if (fetched.length > 0) {
-        // Merge with matching initial stations to preserve local favorites and verified streams
         const seen = new Set<string>();
         const combined: RadioStation[] = [];
         fetched.forEach((st) => {
@@ -268,13 +288,16 @@ export default function App() {
           }
         });
         setStations(combined);
+        setActiveStationQueue(combined);
       } else {
         const filtered = INITIAL_STATIONS.filter((st) => {
           const matchC = countryFilter === 'All Countries' || st.country.toLowerCase() === countryFilter.toLowerCase();
           const matchG = genreFilter === 'All Genres' || st.genre.toLowerCase().includes(genreFilter.toLowerCase());
           return matchC && matchG;
         });
-        setStations(filtered.length > 0 ? filtered : INITIAL_STATIONS);
+        const list = filtered.length > 0 ? filtered : INITIAL_STATIONS;
+        setStations(list);
+        setActiveStationQueue(list);
       }
     });
 
@@ -283,45 +306,186 @@ export default function App() {
     };
   }, [countryFilter, genreFilter]);
 
-  // HTML5 Audio playback handling with resilient streaming proxy fallback
+  const fetchLiveLyrics = useCallback(async (artist: string, track: string) => {
+    setIsLoadingLyrics(true);
+    setLyrics('');
+    try {
+      const res = await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(track)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.plainLyrics) {
+          setLyrics(data.plainLyrics);
+          setIsLoadingLyrics(false);
+          return;
+        }
+      }
+      const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${track}`)}`);
+      if (searchRes.ok) {
+        const results = await searchRes.json();
+        if (Array.isArray(results) && results.length > 0 && results[0].plainLyrics) {
+          setLyrics(results[0].plainLyrics);
+          setIsLoadingLyrics(false);
+          return;
+        }
+      }
+      setLyrics('');
+    } catch {
+      setLyrics('');
+    } finally {
+      setIsLoadingLyrics(false);
+    }
+  }, []);
+
+  // Unified Master HTML5 Audio playback handling (Station Streams + Top Songs / Charts / Saved Playlist)
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (isPlaying && activeStation.url_resolved) {
-      setAudioError(null);
-      const isHttpsDirect = activeStation.url_resolved.startsWith('https://');
-      audio.src = isHttpsDirect
-        ? activeStation.url_resolved
-        : `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
+    let cancelled = false;
 
-      audio.onerror = () => {
-        // If direct stream fails, auto-fallback to proxy
-        if (!audio.src.includes('/api/stream') && activeStation.url_resolved) {
-          audio.src = `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
+    if (!isPlaying) {
+      audio.pause();
+      audio.src = '';
+      setHiddenYoutubeId(null);
+      return;
+    }
+
+    if (playbackMode === 'song' && activeTopSong) {
+      setAudioError(null);
+      const directSrc = activeTopSong.audioUrl || activeTopSong.previewUrl;
+
+      const playSongStream = async () => {
+        let resolvedUrl = directSrc || null;
+        if (!resolvedUrl) {
+          try {
+            const res = await fetch(
+              `/api/song-audio?title=${encodeURIComponent(activeTopSong.title)}&artist=${encodeURIComponent(activeTopSong.artist)}`
+            );
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.audioUrl) {
+                resolvedUrl = data.audioUrl;
+              }
+            }
+          } catch {
+            // Ignore network error
+          }
+        }
+
+        if (cancelled) return;
+
+        if (resolvedUrl) {
+          setHiddenYoutubeId(null);
+          audio.onended = () => {
+            if (activeSongQueue.length > 1) {
+              const idx = activeSongQueue.findIndex((s) => s.id === activeTopSong.id);
+              const nextIdx = (idx + 1) % activeSongQueue.length;
+              const nextSong = activeSongQueue[nextIdx];
+              if (nextSong) {
+                setActiveTopSong(nextSong);
+                setDetectedArtist(nextSong.artist);
+                setDetectedTrack(nextSong.title);
+                setStreamTitle(`${nextSong.artist} - ${nextSong.title}`);
+                setIsLiveSong(true);
+                fetchLiveLyrics(nextSong.artist, nextSong.title);
+                return;
+              }
+            }
+            setIsPlaying(false);
+            radioEngine.stop();
+          };
+          audio.onerror = () => {
+            if (activeTopSong.youtubeId) {
+              audio.pause();
+              audio.src = '';
+              setHiddenYoutubeId(activeTopSong.youtubeId);
+            } else {
+              setFallbackBlockedIds((prev) => ({ ...prev, [activeTopSong.id]: true }));
+              setIsPlaying(false);
+            }
+          };
+          audio.src = resolvedUrl;
           audio.play().catch(() => {
-            setAudioError('Station currently offline, try another.');
+            if (cancelled) return;
+            if (activeTopSong.youtubeId) {
+              audio.pause();
+              audio.src = '';
+              setHiddenYoutubeId(activeTopSong.youtubeId);
+            } else {
+              setFallbackBlockedIds((prev) => ({ ...prev, [activeTopSong.id]: true }));
+              setIsPlaying(false);
+            }
+          });
+        } else if (activeTopSong.youtubeId) {
+          audio.pause();
+          audio.src = '';
+          setHiddenYoutubeId(activeTopSong.youtubeId);
+        } else {
+          setFallbackBlockedIds((prev) => ({ ...prev, [activeTopSong.id]: true }));
+          setIsPlaying(false);
+        }
+      };
+
+      playSongStream();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // Station playback mode with proxy + verified genre stream fallback so every channel plays live audio
+    setHiddenYoutubeId(null);
+    audio.onended = null;
+
+    if (activeStation.url_resolved) {
+      setAudioError(null);
+      const rawUrl = activeStation.url_resolved;
+      const fallbackGenreStream = getVerifiedFallbackStream(activeStation);
+      const isHttpsDirect = rawUrl.startsWith('https://');
+      const primarySrc = isHttpsDirect
+        ? rawUrl
+        : `/api/stream?url=${encodeURIComponent(rawUrl)}`;
+      const proxySrc = `/api/stream?url=${encodeURIComponent(rawUrl)}`;
+
+      let triedProxy = !isHttpsDirect;
+      let triedVerifiedFallback = false;
+
+      const tryNextFallback = () => {
+        if (cancelled) return;
+        if (!triedProxy && rawUrl) {
+          triedProxy = true;
+          setActiveStreamUrl(rawUrl);
+          audio.src = proxySrc;
+          audio.play().catch(tryNextFallback);
+        } else if (!triedVerifiedFallback) {
+          triedVerifiedFallback = true;
+          setActiveStreamUrl(fallbackGenreStream);
+          audio.src = fallbackGenreStream;
+          audio.play().catch(() => {
+            if (!cancelled) {
+              audio.src = `/api/stream?url=${encodeURIComponent(fallbackGenreStream)}`;
+              audio.play().catch(() => {
+                if (!cancelled) setAudioError('Station currently offline, try another.');
+              });
+            }
           });
         } else {
           setAudioError('Station currently offline, try another.');
         }
       };
 
-      audio.play().catch(() => {
-        if (!audio.src.includes('/api/stream') && activeStation.url_resolved) {
-          audio.src = `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
-          audio.play().catch(() => {
-            setAudioError('Station currently offline, try another.');
-          });
-        } else {
-          setAudioError('Station currently offline, try another.');
-        }
-      });
+      setActiveStreamUrl(rawUrl);
+      audio.onerror = tryNextFallback;
+      audio.src = primarySrc;
+      audio.play().catch(tryNextFallback);
     } else {
       audio.pause();
       audio.src = '';
     }
-  }, [isPlaying, activeStation]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPlaying, playbackMode, activeStation, activeTopSong, activeSongQueue, fetchLiveLyrics]);
 
   // Ensure attached local MP4 background video loops and animates smoothly across browsers
   useEffect(() => {
@@ -381,42 +545,9 @@ export default function App() {
     audio.volume = isMuted ? 0 : volume;
   }, [volume, isMuted]);
 
-  // Metadata polling (every 12 seconds)
-  useEffect(() => {
-    if (!isPlaying || !activeStation.url_resolved) {
-      setStreamTitle(null);
-      setIsLiveSong(false);
-      setLyrics('');
-      return;
-    }
-
-    const checkMetadata = async () => {
-      try {
-        const res = await fetch(`/api/metadata?url=${encodeURIComponent(activeStation.url_resolved)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.streamTitle) {
-            const title = data.streamTitle;
-            setStreamTitle(title);
-            parseAndEvaluateTitle(title, activeStation);
-          } else {
-            setStreamTitle(null);
-            setIsLiveSong(false);
-          }
-        }
-      } catch {
-        // Fallback simulation or ignore network error
-      }
-    };
-
-    checkMetadata();
-    const interval = window.setInterval(checkMetadata, 12000);
-    return () => window.clearInterval(interval);
-  }, [isPlaying, activeStation]);
-
-  const parseAndEvaluateTitle = (title: string, station: RadioStation) => {
+  const parseAndEvaluateTitle = useCallback((title: string, station: RadioStation) => {
     const lowerTitle = title.toLowerCase();
-    
+
     const hasTalkTag = station.tags && (
       station.tags.includes('news') ||
       station.tags.includes('talk') ||
@@ -459,37 +590,58 @@ export default function App() {
 
     setIsLiveSong(false);
     setLyrics('');
-  };
+  }, [fetchLiveLyrics]);
 
-  const fetchLiveLyrics = async (artist: string, track: string) => {
-    setIsLoadingLyrics(true);
-    setLyrics('');
-    try {
-      const res = await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(track)}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.plainLyrics) {
-          setLyrics(data.plainLyrics);
-          setIsLoadingLyrics(false);
-          return;
-        }
+  // Metadata polling (every 12 seconds when playing a live radio station)
+  useEffect(() => {
+    if (!isPlaying) {
+      if (playbackMode === 'station') {
+        setStreamTitle(null);
+        setIsLiveSong(false);
+        setLyrics('');
       }
-      const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${track}`)}`);
-      if (searchRes.ok) {
-        const results = await searchRes.json();
-        if (Array.isArray(results) && results.length > 0 && results[0].plainLyrics) {
-          setLyrics(results[0].plainLyrics);
-          setIsLoadingLyrics(false);
-          return;
-        }
-      }
-      setLyrics('');
-    } catch {
-      setLyrics('');
-    } finally {
-      setIsLoadingLyrics(false);
+      return;
     }
-  };
+
+    if (playbackMode === 'song' && activeTopSong) {
+      setStreamTitle(`${activeTopSong.artist} - ${activeTopSong.title}`);
+      setDetectedArtist(activeTopSong.artist);
+      setDetectedTrack(activeTopSong.title);
+      setIsLiveSong(true);
+      return;
+    }
+
+    const targetMetadataUrl = activeStreamUrl || activeStation.url_resolved;
+    if (!targetMetadataUrl) {
+      setStreamTitle(null);
+      setIsLiveSong(false);
+      setLyrics('');
+      return;
+    }
+
+    const checkMetadata = async () => {
+      try {
+        const res = await fetch(`/api/metadata?url=${encodeURIComponent(targetMetadataUrl)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.streamTitle) {
+            const title = data.streamTitle;
+            setStreamTitle(title);
+            parseAndEvaluateTitle(title, activeStation);
+          } else {
+            setStreamTitle(null);
+            setIsLiveSong(false);
+          }
+        }
+      } catch {
+        // Ignore network error
+      }
+    };
+
+    checkMetadata();
+    const interval = window.setInterval(checkMetadata, 12000);
+    return () => window.clearInterval(interval);
+  }, [isPlaying, playbackMode, activeStation, activeStreamUrl, activeTopSong, parseAndEvaluateTitle]);
 
   const handleToggleCrackle = () => {
     const next = !vinylCrackle;
@@ -517,6 +669,7 @@ export default function App() {
     e?.stopPropagation();
     const matched =
       stations.find((s) => s.id === stationId) ||
+      activeStationQueue.find((s) => s.id === stationId) ||
       (activeStation.id === stationId ? activeStation : undefined);
     if (matched) {
       setSavedStationsMap((prev) => ({ ...prev, [matched.id]: matched }));
@@ -544,9 +697,10 @@ export default function App() {
     const map = new Map<string, RadioStation>();
     Object.values(savedStationsMap).forEach((s) => map.set(s.id, s));
     stations.forEach((s) => map.set(s.id, s));
+    activeStationQueue.forEach((s) => map.set(s.id, s));
     map.set(activeStation.id, activeStation);
     return Array.from(map.values());
-  }, [savedStationsMap, stations, activeStation]);
+  }, [savedStationsMap, stations, activeStationQueue, activeStation]);
 
   const handleAddDedication = (e: React.FormEvent) => {
     e.preventDefault();
@@ -578,31 +732,87 @@ export default function App() {
   }, [activeStation]);
 
   const handlePrevStation = useCallback(() => {
-    const currentIndex = stations.findIndex((s) => s.id === activeStation.id);
-    const prevIndex = (currentIndex - 1 + stations.length) % stations.length;
-    const nextSt = stations[prevIndex] || stations[0];
-    setActiveStation(nextSt);
-    setAudioError(null);
-    if (isPlaying) {
-      radioEngine.start(nextSt);
+    if (playbackMode === 'song' && activeTopSong && activeSongQueue.length > 0) {
+      const idx = activeSongQueue.findIndex((s) => s.id === activeTopSong.id);
+      const prevIdx = (idx - 1 + activeSongQueue.length) % activeSongQueue.length;
+      const prevSong = activeSongQueue[prevIdx] || activeSongQueue[0];
+      if (prevSong) {
+        setActiveTopSong(prevSong);
+        setDetectedArtist(prevSong.artist);
+        setDetectedTrack(prevSong.title);
+        setStreamTitle(`${prevSong.artist} - ${prevSong.title}`);
+        setIsLiveSong(true);
+        setIsPlaying(true);
+        fetchLiveLyrics(prevSong.artist, prevSong.title);
+        radioEngine.start(activeStation);
+      }
+      return;
     }
-  }, [stations, activeStation, isPlaying]);
+
+    const queue = activeStationQueue.length > 0 ? activeStationQueue : stations;
+    const currentIndex = queue.findIndex((s) => s.id === activeStation.id);
+    const prevIndex = currentIndex >= 0 ? (currentIndex - 1 + queue.length) % queue.length : 0;
+    const nextSt = queue[prevIndex] || queue[0] || stations[0];
+    if (!nextSt) return;
+    setPlaybackMode('station');
+    setActiveTopSong(null);
+    setHiddenYoutubeId(null);
+    setActiveStation(nextSt);
+    setActiveStreamUrl(nextSt.url_resolved);
+    setAudioError(null);
+    setIsPlaying(true);
+    radioEngine.start(nextSt);
+  }, [playbackMode, activeTopSong, activeSongQueue, activeStationQueue, stations, activeStation, fetchLiveLyrics]);
 
   const handleNextStation = useCallback(() => {
-    const currentIndex = stations.findIndex((s) => s.id === activeStation.id);
-    const nextIndex = (currentIndex + 1) % stations.length;
-    const nextSt = stations[nextIndex] || stations[0];
-    setActiveStation(nextSt);
-    setAudioError(null);
-    if (isPlaying) {
-      radioEngine.start(nextSt);
+    if (playbackMode === 'song' && activeTopSong && activeSongQueue.length > 0) {
+      const idx = activeSongQueue.findIndex((s) => s.id === activeTopSong.id);
+      const nextIdx = (idx + 1) % activeSongQueue.length;
+      const nextSong = activeSongQueue[nextIdx] || activeSongQueue[0];
+      if (nextSong) {
+        setActiveTopSong(nextSong);
+        setDetectedArtist(nextSong.artist);
+        setDetectedTrack(nextSong.title);
+        setStreamTitle(`${nextSong.artist} - ${nextSong.title}`);
+        setIsLiveSong(true);
+        setIsPlaying(true);
+        fetchLiveLyrics(nextSong.artist, nextSong.title);
+        radioEngine.start(activeStation);
+      }
+      return;
     }
-  }, [stations, activeStation, isPlaying]);
+
+    const queue = activeStationQueue.length > 0 ? activeStationQueue : stations;
+    const currentIndex = queue.findIndex((s) => s.id === activeStation.id);
+    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % queue.length : 0;
+    const nextSt = queue[nextIndex] || queue[0] || stations[0];
+    if (!nextSt) return;
+    setPlaybackMode('station');
+    setActiveTopSong(null);
+    setHiddenYoutubeId(null);
+    setActiveStation(nextSt);
+    setActiveStreamUrl(nextSt.url_resolved);
+    setAudioError(null);
+    setIsPlaying(true);
+    radioEngine.start(nextSt);
+  }, [playbackMode, activeTopSong, activeSongQueue, activeStationQueue, stations, activeStation, fetchLiveLyrics]);
 
   const handleSelectStation = useCallback(
-    (station: RadioStation, autoPlay = true) => {
+    (station: RadioStation, autoPlay = true, stationQueue?: RadioStation[]) => {
       setSavedStationsMap((prev) => ({ ...prev, [station.id]: station }));
+      if (stationQueue && stationQueue.length > 0) {
+        setActiveStationQueue(stationQueue);
+        const map: Record<string, RadioStation> = {};
+        stationQueue.forEach((s) => {
+          map[s.id] = s;
+        });
+        setSavedStationsMap((prev) => ({ ...prev, ...map }));
+      }
+      setPlaybackMode('station');
+      setActiveTopSong(null);
+      setHiddenYoutubeId(null);
       setActiveStation(station);
+      setActiveStreamUrl(station.url_resolved);
       setAudioError(null);
       if (autoPlay) {
         setIsPlaying(true);
@@ -614,9 +824,78 @@ export default function App() {
     [isPlaying]
   );
 
+  // Unified Song Playback Handler (Top Songs Sidebar, Local/Genre Top, Top 100 Modal, Saved Playlist)
+  const handleToggleSongPlayback = useCallback(
+    (song: TopSongEntry, songQueue?: TopSongEntry[]) => {
+      if (playbackMode === 'song' && activeTopSong?.id === song.id) {
+        setIsPlaying((prev) => {
+          const next = !prev;
+          if (next) {
+            radioEngine.start(activeStation);
+          } else {
+            radioEngine.stop();
+          }
+          return next;
+        });
+        return;
+      }
+
+      if (songQueue && songQueue.length > 0) {
+        setActiveSongQueue(songQueue);
+      } else {
+        setActiveSongQueue([song]);
+      }
+      setPlaybackMode('song');
+      setActiveTopSong(song);
+      setDetectedArtist(song.artist);
+      setDetectedTrack(song.title);
+      setStreamTitle(`${song.artist} - ${song.title}`);
+      setIsLiveSong(true);
+      setAudioError(null);
+      setIsPlaying(true);
+      fetchLiveLyrics(song.artist, song.title);
+      radioEngine.start(activeStation);
+    },
+    [playbackMode, activeTopSong, activeStation, fetchLiveLyrics]
+  );
+
+  const handlePlaySavedSong = useCallback(
+    (song: SavedPlaylistSong) => {
+      const queueAsEntries: TopSongEntry[] = savedPlaylist.map((item, idx) => ({
+        id: item.id,
+        rank: idx + 1,
+        title: item.track,
+        artist: item.artist,
+        album: item.stationName || 'Saved Playlist',
+        artwork: item.thumbnail || '',
+        previewUrl: null,
+        externalUrl: `https://music.youtube.com/search?q=${encodeURIComponent(`${item.artist} ${item.track}`)}`,
+      }));
+      const targetEntry: TopSongEntry = {
+        id: song.id,
+        rank: 1,
+        title: song.track,
+        artist: song.artist,
+        album: song.stationName || 'Saved Playlist',
+        artwork: song.thumbnail || '',
+        previewUrl: null,
+        externalUrl: `https://music.youtube.com/search?q=${encodeURIComponent(`${song.artist} ${song.track}`)}`,
+      };
+      handleToggleSongPlayback(targetEntry, queueAsEntries.length > 0 ? queueAsEntries : [targetEntry]);
+    },
+    [savedPlaylist, handleToggleSongPlayback]
+  );
+
   const handleVolumeChange = (val: number) => {
     setVolume(val);
+    if (val > 0 && isMuted) {
+      setIsMuted(false);
+    }
   };
+
+  const handleToggleMute = useCallback(() => {
+    setIsMuted((prev) => !prev);
+  }, []);
 
   const filteredStations = useMemo(() => {
     let list = stations;
@@ -625,6 +904,31 @@ export default function App() {
     }
     return list;
   }, [stations, showOnlyFavorites, favorites]);
+
+  const displayStationForRadio = useMemo<RadioStation>(() => {
+    if (playbackMode === 'song' && activeTopSong) {
+      return {
+        ...activeStation,
+        name: activeTopSong.title,
+        city: activeTopSong.artist,
+        genre: activeTopSong.album || activeStation.genre,
+      };
+    }
+    return activeStation;
+  }, [playbackMode, activeTopSong, activeStation]);
+
+  const nowPlayingTrackLabel = useMemo(() => {
+    if (playbackMode === 'song' && activeTopSong) {
+      return `${activeTopSong.title} — ${activeTopSong.artist}`;
+    }
+    if (isLiveSong && detectedArtist && detectedTrack) {
+      return `${detectedTrack} — ${detectedArtist}`;
+    }
+    if (streamTitle) {
+      return streamTitle;
+    }
+    return null;
+  }, [playbackMode, activeTopSong, isLiveSong, detectedArtist, detectedTrack, streamTitle]);
 
   if (activeLegalPage) {
     return <LegalPages page={activeLegalPage} onBack={() => setActiveLegalPage(null)} />;
@@ -645,19 +949,30 @@ export default function App() {
           </>
         ) : (
           <>
-            {/* Base color matched directly to video_1.mp4 ground soil hex (#7E563A / #785238 / #81573B) */}
-            <div className="absolute inset-0 bg-[#7E563A]" />
-            {/* Light Mode Static Soil Wallpaper color-graded in brightness, warmth, and saturation to match video_1.mp4 ground soil hex */}
+            {/* Light Mode Static Sand Wallpaper: Screenshot (732).jpg in its natural rippled golden-brown sand color */}
             <div
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.68] contrast-[1.08] saturate-[1.26] sepia-[0.22]"
-              style={{ backgroundImage: 'url("/pexels-axelle-m-isop-191279397-12303812.jpg")' }}
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+              style={{
+                backgroundImage:
+                  'url("/assets/aistudio/Screenshot__732__a276aca5.png"), url("/Screenshot (732).jpg")',
+              }}
             />
-            {/* Ground-soil hex (#785238 -> #81573B -> #865B3F) color-grading glaze preserving natural cracked soil texture */}
+            {/* Top-to-Original Gradient: matches video_1.mp4 sand hex (#7E563A / #825C41) at the top where it meets the video's lower border, transitioning smoothly downward into the original natural color of Screenshot (732).jpg */}
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 transition-opacity duration-150"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(120, 82, 56, 0.34) 0%, rgba(129, 87, 59, 0.42) 48%, rgba(134, 91, 63, 0.48) 100%)',
+                  'linear-gradient(180deg, rgba(126, 86, 58, 0.88) 0%, rgba(130, 92, 65, 0.64) 30%, rgba(134, 91, 63, 0.26) 54%, rgba(165, 117, 76, 0) 76%)',
+                opacity: 'calc(1 - var(--scroll-lighten, 0) * 0.72)',
+              }}
+            />
+            {/* Gradual Lightening on Scroll: smoothly lightens and brightens the sand wallpaper as the user scrolls down */}
+            <div
+              className="absolute inset-0 transition-opacity duration-150"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(250, 238, 220, 0.24) 0%, rgba(254, 246, 234, 0.52) 100%)',
+                opacity: 'var(--scroll-lighten, 0)',
               }}
             />
           </>
@@ -667,11 +982,31 @@ export default function App() {
       {/* Subtle background beat/wave animation */}
       <SubtleBackgroundWaves />
 
-      {/* Hidden audio element for HTTPS live streaming */}
-      <audio
-        ref={audioRef}
-        onError={() => setAudioError('Station currently offline, try another.')}
-      />
+      {/* Hidden audio element for HTTPS live streaming & song playback */}
+      <audio ref={audioRef} />
+
+      {/* Strictly Offscreen Zero-Size Audio-Only YouTube Fallback Container (No Visible Video Frame) */}
+      {hiddenYoutubeId && isPlaying && (
+        <div
+          aria-hidden="true"
+          className="sr-only pointer-events-none fixed -left-[9999px] -top-[9999px] w-0 h-0 overflow-hidden opacity-0"
+        >
+          <iframe
+            title="Audio stream"
+            width="0"
+            height="0"
+            src={`https://www.youtube.com/embed/${encodeURIComponent(hiddenYoutubeId)}?autoplay=1&controls=0&playsinline=1&enablejsapi=1`}
+            allow="autoplay; encrypted-media"
+            onError={() => {
+              if (activeTopSong) {
+                setFallbackBlockedIds((prev) => ({ ...prev, [activeTopSong.id]: true }));
+              }
+              setHiddenYoutubeId(null);
+              setIsPlaying(false);
+            }}
+          />
+        </div>
+      )}
 
       {/* Top Bar */}
       <header className="absolute top-0 left-0 right-0 z-30 border-0 outline-none ring-0 shadow-none bg-transparent backdrop-blur-none transition-colors">
@@ -697,7 +1032,7 @@ export default function App() {
                 src={
                   isDarkMode
                     ? '/assets/aistudio/Name_cutout_dfe81b4c.png'
-                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png'
+                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png?v=2'
                 }
                 alt="Radio Nerve Wordmark"
                 className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
@@ -713,25 +1048,25 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-semibold text-[#1f2428] dark:font-medium dark:text-white/80"
+            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-bold text-black dark:font-medium dark:text-white/80"
           >
             <a
               href="#tuner"
               onClick={handleOpenLiveTuner}
-              className="hover:text-[#FF5A1F] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="text-black dark:text-white/80 hover:opacity-75 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Live Tuner
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-transparent hover:bg-black/[0.08] dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[#1f2428] dark:text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-black/35 dark:border-0 bg-transparent hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-black dark:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <Globe className="h-3.5 w-3.5 shrink-0" />
+              <Globe className="h-3.5 w-3.5 shrink-0 text-black dark:text-white" />
               <span>Browse Globe</span>
             </a>
             <a
               href="#broadcasts"
-              className="hidden md:inline-block hover:text-[#FF5A1F] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-block text-black dark:text-white/80 hover:opacity-75 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Broadcasts
             </a>
@@ -746,16 +1081,16 @@ export default function App() {
                 document.documentElement.classList.toggle('dark', next);
               }}
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all cursor-pointer"
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-black" />}
             </button>
 
             {listenerProfile ? (
               <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 dark:bg-white/[0.08] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] dark:text-white whitespace-nowrap shrink-0">
-                  <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.08] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-white whitespace-nowrap shrink-0">
+                  <User className="h-3.5 w-3.5 text-black dark:text-[#FF5A1F] shrink-0" />
                   <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
                 </span>
                 <button
@@ -767,9 +1102,9 @@ export default function App() {
                     } catch {}
                   }}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md px-3 py-1.5 text-xs font-semibold dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md px-3 py-1.5 text-xs font-bold dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <LogOut className="h-3.5 w-3.5 shrink-0" />
+                  <LogOut className="h-3.5 w-3.5 shrink-0 text-black dark:text-white" />
                   <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </div>
@@ -778,9 +1113,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSignInPrompt(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-[#FF5A1F] hover:bg-[#FF703D] backdrop-blur-md px-3.5 sm:px-4 py-1.5 text-xs font-semibold text-black shadow-[0_0_20px_rgba(255,90,31,0.4)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/50 dark:border-0 bg-[#f5efe6]/90 hover:bg-white dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] backdrop-blur-md px-3.5 sm:px-4 py-1.5 text-xs font-bold text-black shadow-sm dark:shadow-[0_0_20px_rgba(255,90,31,0.4)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <LogIn className="h-3.5 w-3.5 shrink-0" />
+                  <LogIn className="h-3.5 w-3.5 shrink-0 text-black" />
                   <span>Sign In</span>
                 </button>
               </div>
@@ -995,45 +1330,53 @@ export default function App() {
                 />
               </div>
             ) : (
-              /* Light Mode: Full-width edge-to-edge video (no background image on left/right borders) + symmetrical lower-left & lower-right corner vignettes hiding the bottom-right white spot so only soil texture shows there */
+              /* Light Mode: Zero corner/side vignettes — smooth lower-border sand blend only + feathered surrounding-hex patch (#825C41) concealing the white star mark near the astronaut */
               <div
                 className="relative w-full aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
                 style={{
                   WebkitMaskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.76) 80%, rgba(0, 0, 0, 0.32) 90%, transparent 100%)',
+                    'linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.82) 78%, rgba(0, 0, 0, 0.36) 89%, transparent 100%)',
                   maskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.76) 80%, rgba(0, 0, 0, 0.32) 90%, transparent 100%)',
+                    'linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.82) 78%, rgba(0, 0, 0, 0.36) 89%, transparent 100%)',
                 }}
               >
-                {/* Symmetrical lower-left corner vignette */}
+                <video
+                  key="light-mode-video-1"
+                  ref={bgVideoRef}
+                  src="/video_1.mp4?v=2"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover object-center block"
+                />
+
+                {/* Soft feathered desert-sand patch matching immediate surrounding hex (#825C41 / #855E43 / #7D573D) around the white star mark near the astronaut (90.66%, 83.26%) */}
                 <div
-                  className="w-full h-full"
+                  aria-hidden="true"
+                  className="absolute pointer-events-none rounded-full"
                   style={{
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 36% 48% at 0% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
-                    maskImage:
-                      'radial-gradient(ellipse 36% 48% at 0% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
+                    left: '90.66%',
+                    top: '83.26%',
+                    width: '4.6%',
+                    height: '8.2%',
+                    transform: 'translate(-50%, -50%)',
+                    background:
+                      'radial-gradient(ellipse at 50% 50%, #825C41 0%, #825C41 52%, rgba(130, 92, 65, 0.72) 74%, rgba(130, 92, 65, 0) 100%)',
+                    filter: 'blur(2px)',
                   }}
-                >
-                  {/* Symmetrical lower-right corner vignette (completely hides white spot at x~90%, y~83% so soil texture shows) */}
-                  <video
-                    key="light-mode-video-1"
-                    ref={bgVideoRef}
-                    src="/video_1.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    className="w-full h-full object-cover object-center block brightness-[1.02] contrast-[0.98] saturate-[1.02]"
-                    style={{
-                      WebkitMaskImage:
-                        'radial-gradient(ellipse 36% 48% at 100% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
-                      maskImage:
-                        'radial-gradient(ellipse 36% 48% at 100% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
-                    }}
-                  />
-                </div>
+                />
+
+                {/* Smooth lower-border sand-hex harmonizer for seamless bottom edge merge into the sand background */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[24%] pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgba(126, 86, 58, 0.55) 0%, rgba(130, 92, 65, 0.22) 52%, transparent 100%)',
+                  }}
+                />
               </div>
             )}
           </div>
@@ -1041,7 +1384,7 @@ export default function App() {
           <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-16 sm:pt-20 lg:pt-24 pb-14 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
-                className="font-display font-bold tracking-tight text-[#1f2428] dark:text-slate-100 leading-[1.08]"
+                className="font-display font-bold tracking-tight text-black dark:text-slate-100 leading-[1.08]"
                 style={{
                   fontSize: 'clamp(2rem, 3.5vw, 3.25rem)',
                   textWrap: 'balance',
@@ -1052,12 +1395,15 @@ export default function App() {
             </div>
 
             <div className="w-full max-w-5xl mx-auto scale-[0.88] origin-center my-[-2.5rem] space-y-6">
-              {/* Radio Switcher Container */}
+              {/* Radio Switcher Container (Console, Cassette, Handset) */}
               <div className="relative py-2">
                 <RadioSwitcherContainer
-                  activeStation={activeStation}
+                  activeStation={displayStationForRadio}
                   isPlaying={isPlaying}
                   volume={volume}
+                  isMuted={isMuted}
+                  onToggleMute={handleToggleMute}
+                  nowPlayingTrack={nowPlayingTrackLabel}
                   onTogglePlay={handleTogglePlay}
                   onPrevStation={handlePrevStation}
                   onNextStation={handleNextStation}
@@ -1072,42 +1418,55 @@ export default function App() {
                 activeStation={activeStation}
                 isPlaying={isPlaying}
                 onTogglePlay={handleTogglePlay}
+                onPrev={handlePrevStation}
+                onNext={handleNextStation}
                 favorites={favorites}
                 allStations={allKnownStations}
                 onToggleFavorite={(stationId) => handleToggleFavorite(stationId)}
-                onSelectStation={handleSelectStation}
+                onSelectStation={(st) => handleSelectStation(st, true)}
                 streamTitle={streamTitle}
                 isLiveSong={isLiveSong}
                 detectedArtist={detectedArtist}
                 detectedTrack={detectedTrack}
+                activeSongOverride={
+                  playbackMode === 'song' && activeTopSong
+                    ? {
+                        title: activeTopSong.title,
+                        artist: activeTopSong.artist,
+                        artwork: activeTopSong.artwork,
+                        album: activeTopSong.album || 'Top Songs Chart',
+                      }
+                    : null
+                }
                 lyrics={lyrics}
                 isLoadingLyrics={isLoadingLyrics}
                 onSearchLyrics={fetchLiveLyrics}
                 savedPlaylist={savedPlaylist}
                 onToggleSaveSong={handleToggleSaveSong}
                 onRemoveSavedSong={handleRemoveSavedSong}
+                onPlaySavedSong={handlePlaySavedSong}
               />
             </div>
 
             {/* Quick Access Dashboard Options */}
             <div className="rounded-3xl border-0 bg-transparent shadow-none p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <span className="text-xs font-bold text-[#1f2428] dark:text-zinc-300 uppercase tracking-wide">
+                <span className="text-xs font-bold text-black dark:text-zinc-300 uppercase tracking-wide">
                   Quick Genre & Country Access (Pick in 1-Click)
                 </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={handleToggleCrackle}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer ${
                       vinylCrackle
-                        ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
-                        : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
+                        ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
+                        : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                     }`}
                   >
                     <span>Vinyl Crackle: {vinylCrackle ? 'On (Warm)' : 'Off'}</span>
                   </button>
-                  <span className="font-mono text-[11px] font-bold text-[#c2410c] dark:text-[#FF5A1F]">
+                  <span className="font-mono text-[11px] font-bold text-black dark:text-[#FF5A1F]">
                     {stations.length} Active Stations
                   </span>
                 </div>
@@ -1124,13 +1483,13 @@ export default function App() {
                       onClick={() => {
                         setGenreFilter(active ? 'All Genres' : g);
                       }}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)]'
-                          : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
+                          ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
+                          : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                       }`}
                     >
-                      <Zap className="h-3 w-3 text-[#FF5A1F]" />
+                      <Zap className="h-3 w-3 text-black dark:text-[#FF5A1F]" />
                       <span>{g}</span>
                     </button>
                   );
@@ -1148,10 +1507,10 @@ export default function App() {
                       onClick={() => {
                         setCountryFilter(active ? 'All Countries' : c);
                       }}
-                      className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)]'
-                          : 'border border-stone-900/15 dark:border-0 bg-[#e8dfd1]/90 hover:bg-[#ddd1bf] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
+                          ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
+                          : 'border border-black/45 dark:border-0 bg-[#e8dfd1]/90 hover:bg-[#ddd1bf] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                       }`}
                     >
                       {c}
@@ -1178,12 +1537,12 @@ export default function App() {
         </section>
 
         {/* Immersive World Globe Explorer Section with Left Genres & Right Countries Columns */}
-        <section id="globe" className="mx-auto max-w-[1440px] px-6 py-16 border-b border-stone-900/10 dark:border-white/10 space-y-8">
+        <section id="globe" className="mx-auto max-w-[1440px] px-6 py-16 border-b border-black/20 dark:border-white/10 space-y-8">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1f2428] dark:text-slate-100">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-black dark:text-slate-100">
               Immersive World Globe Explorer
             </h2>
-            <p className="mt-2 text-sm text-[#374151] dark:text-slate-400">
+            <p className="mt-2 text-sm text-[#111111] dark:text-slate-400">
               Explore genres on the left and countries on the right with fading lists flanking the interactive globe.
             </p>
           </div>
@@ -1195,7 +1554,7 @@ export default function App() {
                 genres={allGenres.filter(g => g !== 'All Genres')}
                 selectedGenre={selectedGlobeGenre}
                 onSelectGenre={setSelectedGlobeGenre}
-                onSelectStation={(st) => handleSelectStation(st, true)}
+                onSelectStation={(st, autoPlay, list) => handleSelectStation(st, autoPlay ?? true, list)}
                 activeStationId={activeStation.id}
                 onHoverStation={(st) => setHoveredCoord([st.lat, st.lng])}
                 selectedCountry={selectedGlobeCountry}
@@ -1213,7 +1572,7 @@ export default function App() {
                 stations={filteredStations}
                 activeStation={activeStation}
                 isPlaying={isPlaying}
-                onSelectStation={(st) => handleSelectStation(st, true)}
+                onSelectStation={(st) => handleSelectStation(st, true, filteredStations)}
                 hoveredCoord={hoveredCoord}
                 selectedCountry={selectedGlobeCountry}
                 onSelectCountry={handleSelectGlobeCountry}
@@ -1226,7 +1585,7 @@ export default function App() {
                 countries={allCountries.filter(c => c !== 'All Countries')}
                 selectedCountry={selectedGlobeCountry}
                 onSelectCountry={handleSelectGlobeCountry}
-                onSelectStation={(st) => handleSelectStation(st, true)}
+                onSelectStation={(st, autoPlay, list) => handleSelectStation(st, autoPlay ?? true, list)}
                 activeStationId={activeStation.id}
                 onHoverCountry={(c) => {
                   const coord = COUNTRY_COORDINATES[c] || COUNTRY_COORDINATES['Default'];
@@ -1246,6 +1605,16 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               onSelectStation={handleSelectStation}
               onOpenTop100={() => setShowTop100Modal(true)}
+              activeSong={playbackMode === 'song' ? activeTopSong : null}
+              playingSongId={playbackMode === 'song' && isPlaying && activeTopSong ? activeTopSong.id : null}
+              onToggleSongPreview={handleToggleSongPlayback}
+              fallbackBlockedIds={fallbackBlockedIds}
+              onCloseSongBar={() => {
+                setPlaybackMode('station');
+                setActiveTopSong(null);
+                setIsPlaying(false);
+                radioEngine.stop();
+              }}
             />
           </div>
         </section>
@@ -1254,16 +1623,16 @@ export default function App() {
         <section id="dedications" className="mx-auto max-w-[1320px] px-6 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <h2 className="text-2xl font-bold tracking-tight text-[#1f2428] dark:text-slate-100">
+              <h2 className="text-2xl font-bold tracking-tight text-black dark:text-slate-100">
                 Midnight Listener Logbook
               </h2>
-              <p className="text-sm text-[#374151] dark:text-slate-400 leading-relaxed">
+              <p className="text-sm text-[#111111] dark:text-slate-400 leading-relaxed">
                 Leave a cozy dedication, frequency note, or midnight greeting for fellow listeners tuned into Radio Nerve around the world.
               </p>
 
               <form onSubmit={handleAddDedication} className="space-y-3 pt-2">
                 <div>
-                  <label htmlFor="author" className="block text-xs font-medium text-[#374151] dark:text-slate-400 mb-1">
+                  <label htmlFor="author" className="block text-xs font-bold text-black dark:text-slate-400 mb-1">
                     Your Name & City
                   </label>
                   <input
@@ -1272,12 +1641,12 @@ export default function App() {
                     value={authorInput}
                     onChange={(e) => setAuthorInput(e.target.value)}
                     placeholder="e.g. Maya (Kyoto)"
-                    className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-[#1f2428] dark:text-slate-100 placeholder:text-[#6b7280] dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
+                    className="w-full rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-black dark:text-slate-100 placeholder:text-black/65 dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none transition-all"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-xs font-medium text-[#374151] dark:text-slate-400 mb-1">
+                  <label htmlFor="message" className="block text-xs font-bold text-black dark:text-slate-400 mb-1">
                     Dedication or Vibe Note
                   </label>
                   <textarea
@@ -1286,13 +1655,13 @@ export default function App() {
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     placeholder="Say something nice for the late-night stream..."
-                    className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-[#1f2428] dark:text-slate-100 placeholder:text-[#6b7280] dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none resize-none transition-all"
+                    className="w-full rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-black dark:text-slate-100 placeholder:text-black/65 dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none resize-none transition-all"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="rounded-xl border border-stone-900/15 dark:border-0 bg-[#1f2428] hover:bg-[#374151] text-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-4 py-2 text-xs font-semibold dark:hover:text-[#FF5A1F] transition-all duration-300 cursor-pointer shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
+                  className="rounded-xl border border-black/55 dark:border-0 bg-[#f5efe6]/90 hover:bg-white text-black dark:bg-white/[0.07] dark:hover:bg-white/[0.14] dark:text-white backdrop-blur-md px-4 py-2 text-xs font-bold dark:hover:text-[#FF5A1F] transition-all duration-300 cursor-pointer shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
                 >
                   Send to Studio Board
                 </button>
@@ -1300,21 +1669,21 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <h3 className="text-sm font-bold text-[#1f2428] dark:text-slate-200 tracking-wide uppercase">
+              <h3 className="text-sm font-bold text-black dark:text-slate-200 tracking-wide uppercase">
                 Live Studio Board ({dedications.length})
               </h3>
               <div className="space-y-3 max-h-[380px] overflow-y-auto pr-2">
                 {dedications.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-2xl border border-stone-900/10 dark:border-0 bg-[#f5efe6]/75 dark:bg-white/[0.04] backdrop-blur-md shadow-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 transition-all hover:bg-[#ebe1d3]/85 dark:hover:bg-white/[0.07]"
+                    className="rounded-2xl border border-black/25 dark:border-0 bg-[#f5efe6]/75 dark:bg-white/[0.04] backdrop-blur-md shadow-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 transition-all hover:bg-[#ebe1d3]/85 dark:hover:bg-white/[0.07]"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#1f2428] dark:text-slate-100">{item.author}</span>
-                      <span className="text-[#4b5563] dark:text-slate-500 font-mono text-[11px]">{item.time}</span>
+                      <span className="font-bold text-black dark:text-slate-100">{item.author}</span>
+                      <span className="text-[#111111] dark:text-slate-500 font-mono text-[11px]">{item.time}</span>
                     </div>
-                    <p className="text-sm text-[#374151] dark:text-slate-300">{item.message}</p>
-                    <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#c2410c] dark:text-[#FF5A1F] font-mono font-semibold">
+                    <p className="text-sm text-[#111111] dark:text-slate-300">{item.message}</p>
+                    <div className="flex items-center gap-1.5 pt-1 text-[11px] text-black dark:text-[#FF5A1F] font-mono font-bold">
                       <span>Tuned to {item.station}</span>
                     </div>
                   </div>
@@ -1326,7 +1695,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-stone-900/10 dark:border-0 bg-transparent relative z-10 transition-colors">
+      <footer className="border-t border-black/20 dark:border-0 bg-transparent relative z-10 transition-colors">
         <div className="mx-auto max-w-[1320px] px-6 py-8 space-y-6">
           <AdSlot format="horizontal" slotId="footer-banner" />
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -1340,26 +1709,26 @@ export default function App() {
                 src={
                   isDarkMode
                     ? '/assets/aistudio/Name_cutout_dfe81b4c.png'
-                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png'
+                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png?v=2'
                 }
                 alt="Radio Nerve"
                 className="h-5 w-auto object-contain shrink-0"
               />
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true" className="text-black dark:text-zinc-400">·</span>
               <a
                 href="https://radionerve.com"
-                className="text-zinc-600 dark:text-zinc-300 hover:text-[#FF5A1F] transition-colors font-mono"
+                className="text-black dark:text-zinc-300 hover:opacity-75 dark:hover:text-[#FF5A1F] transition-colors font-mono font-semibold"
               >
                 radionerve.com
               </a>
             </div>
 
             {/* Compliance Links */}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-black dark:text-zinc-400">
               <button
                 type="button"
                 onClick={() => setActiveLegalPage('privacy')}
-                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                className="text-black dark:text-zinc-400 hover:opacity-75 dark:hover:text-[#FF5A1F] transition-colors cursor-pointer"
               >
                 Privacy Policy
               </button>
@@ -1367,7 +1736,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveLegalPage('terms')}
-                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                className="text-black dark:text-zinc-400 hover:opacity-75 dark:hover:text-[#FF5A1F] transition-colors cursor-pointer"
               >
                 Terms & Conditions
               </button>
@@ -1375,7 +1744,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveLegalPage('about')}
-                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                className="text-black dark:text-zinc-400 hover:opacity-75 dark:hover:text-[#FF5A1F] transition-colors cursor-pointer"
               >
                 About Us
               </button>
@@ -1383,13 +1752,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveLegalPage('contact')}
-                className="hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                className="text-black dark:text-zinc-400 hover:opacity-75 dark:hover:text-[#FF5A1F] transition-colors cursor-pointer"
               >
                 Contact Us
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-xs text-zinc-500">
+            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-black dark:text-zinc-500">
               <span>© 2026 Radio Nerve</span>
             </div>
           </div>
@@ -1400,8 +1769,8 @@ export default function App() {
       <TopSongs100Modal
         isOpen={showTop100Modal}
         onClose={() => setShowTop100Modal(false)}
-        playingSongId={playingTop100SongId}
-        onTogglePreview={handleToggleTop100Preview}
+        playingSongId={playbackMode === 'song' && isPlaying && activeTopSong ? activeTopSong.id : null}
+        onTogglePreview={handleToggleSongPlayback}
       />
     </div>
   );

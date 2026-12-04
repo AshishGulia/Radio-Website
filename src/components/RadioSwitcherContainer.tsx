@@ -8,6 +8,8 @@ interface RadioSwitcherContainerProps {
   activeStation: RadioStation;
   isPlaying: boolean;
   volume: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onTogglePlay: () => void;
   onPrevStation: () => void;
   onNextStation: () => void;
@@ -15,6 +17,7 @@ interface RadioSwitcherContainerProps {
   designIndex?: number;
   onDesignChange?: (index: number) => void;
   audioError?: string | null;
+  nowPlayingTrack?: string | null;
 }
 
 export interface RadioDesignMeta {
@@ -45,6 +48,8 @@ export function RadioSwitcherContainer({
   activeStation,
   isPlaying,
   volume,
+  isMuted,
+  onToggleMute,
   onTogglePlay,
   onPrevStation,
   onNextStation,
@@ -52,6 +57,7 @@ export function RadioSwitcherContainer({
   designIndex: controlledIndex,
   onDesignChange,
   audioError,
+  nowPlayingTrack,
 }: RadioSwitcherContainerProps) {
   const [internalIndex, setInternalIndex] = useState(0);
   const rawIndex = controlledIndex !== undefined ? controlledIndex : internalIndex;
@@ -71,11 +77,14 @@ export function RadioSwitcherContainer({
             activeStation={activeStation}
             isPlaying={isPlaying}
             volume={volume}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
             onTogglePlay={onTogglePlay}
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
             audioError={audioError}
+            nowPlayingTrack={nowPlayingTrack}
           />
         )}
 
@@ -84,11 +93,14 @@ export function RadioSwitcherContainer({
             activeStation={activeStation}
             isPlaying={isPlaying}
             volume={volume}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
             onTogglePlay={onTogglePlay}
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
             audioError={audioError}
+            nowPlayingTrack={nowPlayingTrack}
           />
         )}
 
@@ -97,11 +109,14 @@ export function RadioSwitcherContainer({
             activeStation={activeStation}
             isPlaying={isPlaying}
             volume={volume}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
             onTogglePlay={onTogglePlay}
             onPrevStation={onPrevStation}
             onNextStation={onNextStation}
             onVolumeChange={onVolumeChange}
             audioError={audioError}
+            nowPlayingTrack={nowPlayingTrack}
           />
         )}
       </div>
@@ -169,8 +184,8 @@ export function RadioSwitcherContainer({
               <span
                 className={`text-[10px] font-mono mt-0.5 tracking-tight ${
                   isActive
-                    ? 'text-[#FF5A1F] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
-                    : 'text-[#1f2428] dark:text-slate-200 font-semibold'
+                    ? 'text-black dark:text-[#FF5A1F] font-bold underline underline-offset-2 dark:no-underline'
+                    : 'text-black dark:text-slate-200 font-bold'
                 }`}
               >
                 {d.shortLabel}

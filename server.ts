@@ -514,6 +514,48 @@ async function startServer() {
     return res.json({ songs, cached: false });
   });
 
+  // Resolve direct playable audio preview URL for any track + artist
+  app.get('/api/song-audio', async (req, res) => {
+    const title = String(req.query.title || '').trim();
+    const artist = String(req.query.artist || '').trim();
+    const query = `${title} ${artist}`.trim();
+    if (!query) {
+      return res.status(400).json({ error: 'Missing title or artist' });
+    }
+
+    const dz = await fetchJsonWithTimeout(
+      `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=3`
+    );
+    const dzTracks = parseDeezerTracks(dz, 3);
+    const dzMatch = dzTracks.find((t) => Boolean(t.previewUrl));
+    if (dzMatch && dzMatch.previewUrl) {
+      return res.json({
+        audioUrl: dzMatch.previewUrl,
+        artwork: dzMatch.artwork,
+        title: dzMatch.title,
+        artist: dzMatch.artist,
+        album: dzMatch.album,
+      });
+    }
+
+    const it = await fetchJsonWithTimeout(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=3`
+    );
+    const itTracks = parseItunesSearch(it, 3);
+    const itMatch = itTracks.find((t) => Boolean(t.previewUrl));
+    if (itMatch && itMatch.previewUrl) {
+      return res.json({
+        audioUrl: itMatch.previewUrl,
+        artwork: itMatch.artwork,
+        title: itMatch.title,
+        artist: itMatch.artist,
+        album: itMatch.album,
+      });
+    }
+
+    return res.json({ audioUrl: null });
+  });
+
   const server = http.createServer(app);
 
   // Vite dev server integration

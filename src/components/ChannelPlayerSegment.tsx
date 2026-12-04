@@ -13,6 +13,8 @@ import {
   Play,
   Radio,
   Search,
+  SkipBack,
+  SkipForward,
   Trash2,
   X,
 } from 'lucide-react';
@@ -33,10 +35,12 @@ interface ChannelPlayerSegmentProps {
   activeStation: RadioStation;
   isPlaying: boolean;
   onTogglePlay: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
   favorites: string[];
   allStations: RadioStation[];
   onToggleFavorite: (stationId: string) => void;
-  onSelectStation: (station: RadioStation, autoPlay?: boolean) => void;
+  onSelectStation: (station: RadioStation, autoPlay?: boolean, stationList?: RadioStation[]) => void;
   streamTitle: string | null;
   isLiveSong: boolean;
   detectedArtist: string;
@@ -47,6 +51,13 @@ interface ChannelPlayerSegmentProps {
   savedPlaylist: SavedPlaylistSong[];
   onToggleSaveSong: (song: Omit<SavedPlaylistSong, 'savedAt'>) => void;
   onRemoveSavedSong: (songId: string) => void;
+  activeSongOverride?: {
+    title: string;
+    artist: string;
+    artwork?: string | null;
+    album?: string;
+  } | null;
+  onPlaySavedSong?: (song: SavedPlaylistSong) => void;
 }
 
 /* Crisp custom brand marks for top streaming platforms */
@@ -210,6 +221,8 @@ export function ChannelPlayerSegment({
   activeStation,
   isPlaying,
   onTogglePlay,
+  onPrev,
+  onNext,
   favorites,
   allStations,
   onToggleFavorite,
@@ -224,6 +237,8 @@ export function ChannelPlayerSegment({
   savedPlaylist,
   onToggleSaveSong,
   onRemoveSavedSong,
+  activeSongOverride,
+  onPlaySavedSong,
 }: ChannelPlayerSegmentProps) {
   const [showMoreApps, setShowMoreApps] = useState(false);
   const [showCollectionDrawer, setShowCollectionDrawer] = useState(false);
@@ -235,26 +250,35 @@ export function ChannelPlayerSegment({
 
   const isChannelSaved = favorites.includes(activeStation.id);
 
-  // Derive active song title and singer cleanly from live ICY metadata or station fallback
+  // Derive active song title and singer cleanly from activeSongOverride, live ICY metadata, or station fallback
   const displaySongName = useMemo(() => {
+    if (activeSongOverride?.title) return activeSongOverride.title;
     if (isLiveSong && detectedTrack) return detectedTrack;
     if (streamTitle && streamTitle.trim().length > 2) return streamTitle.trim();
     return activeStation.showTitle || `${activeStation.genre} Live Session`;
-  }, [isLiveSong, detectedTrack, streamTitle, activeStation]);
+  }, [activeSongOverride, isLiveSong, detectedTrack, streamTitle, activeStation]);
 
   const displaySingerName = useMemo(() => {
+    if (activeSongOverride?.artist) return activeSongOverride.artist;
     if (isLiveSong && detectedArtist) return detectedArtist;
     return activeStation.host || activeStation.name;
-  }, [isLiveSong, detectedArtist, activeStation]);
+  }, [activeSongOverride, isLiveSong, detectedArtist, activeStation]);
 
   // Fetch matching song album artwork via iTunes public search API when a live song is detected
   useEffect(() => {
     let active = true;
+    if (activeSongOverride?.artwork) {
+      setSongArtwork(activeSongOverride.artwork);
+      return;
+    }
     setSongArtwork(null);
 
-    const term = isLiveSong && detectedArtist && detectedTrack
-      ? `${detectedArtist} ${detectedTrack}`
-      : '';
+    const term =
+      activeSongOverride?.title && activeSongOverride?.artist
+        ? `${activeSongOverride.artist} ${activeSongOverride.title}`
+        : isLiveSong && detectedArtist && detectedTrack
+          ? `${detectedArtist} ${detectedTrack}`
+          : '';
 
     if (!term) return;
 
@@ -272,7 +296,7 @@ export function ChannelPlayerSegment({
     return () => {
       active = false;
     };
-  }, [isLiveSong, detectedArtist, detectedTrack]);
+  }, [activeSongOverride, isLiveSong, detectedArtist, detectedTrack]);
 
   const activeSongId = useMemo(() => {
     return `${displaySingerName.toLowerCase()}__${displaySongName.toLowerCase()}`.replace(/\s+/g, '-');
@@ -285,11 +309,13 @@ export function ChannelPlayerSegment({
 
   const encodedQuery = useMemo(() => {
     const raw =
-      isLiveSong && detectedArtist && detectedTrack
-        ? `${detectedArtist} ${detectedTrack}`
-        : `${displaySongName} ${displaySingerName}`;
+      activeSongOverride?.title && activeSongOverride?.artist
+        ? `${activeSongOverride.artist} ${activeSongOverride.title}`
+        : isLiveSong && detectedArtist && detectedTrack
+          ? `${detectedArtist} ${detectedTrack}`
+          : `${displaySongName} ${displaySingerName}`;
     return encodeURIComponent(raw.trim());
-  }, [isLiveSong, detectedArtist, detectedTrack, displaySongName, displaySingerName]);
+  }, [activeSongOverride, isLiveSong, detectedArtist, detectedTrack, displaySongName, displaySingerName]);
 
   const primaryMusicApps = useMemo(
     () => [
@@ -373,15 +399,15 @@ export function ChannelPlayerSegment({
   return (
     <section
       aria-label="Channel Music Player Console"
-      className="w-full rounded-3xl border-0 bg-transparent text-[#1f2428] dark:text-white shadow-none overflow-hidden"
+      className="w-full rounded-3xl border-0 bg-transparent text-black dark:text-white shadow-none overflow-hidden"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-900/15 dark:divide-white/10 bg-transparent">
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-black/25 dark:divide-white/10 bg-transparent">
         {/* LEFT COLUMN: Small Box-Shaped Channel Thumbnail (Top-Left) + Save Channel in Collection */}
         <div className="lg:col-span-3 p-5 sm:p-6 flex flex-col justify-between gap-5 bg-transparent">
           <div className="space-y-4">
             <div className="flex items-start gap-3.5">
               {/* Small Box-Shaped Channel Thumbnail at Left Top */}
-              <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-stone-900/15 dark:border-0 bg-transparent shrink-0 shadow-none">
+              <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-black/35 dark:border-0 bg-transparent shrink-0 shadow-none">
                 <ResilientImage
                   src={activeStation.image}
                   alt={activeStation.imageAlt}
@@ -399,17 +425,17 @@ export function ChannelPlayerSegment({
 
               {/* Channel Metadata */}
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-[#4b5563] dark:text-zinc-400">
-                  <Radio className="w-3 h-3 text-[#FF5A1F] shrink-0" />
+                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-black dark:text-zinc-400">
+                  <Radio className="w-3 h-3 text-black dark:text-[#FF5A1F] shrink-0" />
                   <span className="truncate">{isPlaying ? 'Live Channel' : 'Channel Standby'}</span>
                 </div>
-                <h2 className="font-display text-sm sm:text-base font-bold text-[#1f2428] dark:text-white leading-tight truncate">
+                <h2 className="font-display text-sm sm:text-base font-bold text-black dark:text-white leading-tight truncate">
                   {activeStation.name}
                 </h2>
-                <p className="text-xs text-[#374151] dark:text-zinc-400 truncate">
+                <p className="text-xs font-medium text-[#111111] dark:text-zinc-400 truncate">
                   {activeStation.city}, {activeStation.country}
                 </p>
-                <p className="font-mono text-[11px] text-[#c2410c] dark:text-[#FF5A1F] font-semibold tabular-nums">
+                <p className="font-mono text-[11px] text-black dark:text-[#FF5A1F] font-bold tabular-nums">
                   {activeStation.frequency} · {activeStation.genre}
                 </p>
               </div>
@@ -420,10 +446,10 @@ export function ChannelPlayerSegment({
               <button
                 type="button"
                 onClick={() => onToggleFavorite(activeStation.id)}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap ${
+                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-300 cursor-pointer whitespace-nowrap ${
                   isChannelSaved
-                    ? 'bg-[#1f2428] text-[#f5efe6] hover:bg-[#374151] dark:bg-white dark:text-black dark:hover:bg-zinc-200 shadow-sm'
-                    : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-[#1f2428] dark:text-white shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]'
+                    ? 'border border-black dark:border-0 bg-black/20 text-black hover:bg-black/30 dark:bg-white dark:text-black dark:hover:bg-zinc-200 shadow-sm'
+                    : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-black dark:text-white shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]'
                 }`}
               >
                 {isChannelSaved ? (
@@ -442,7 +468,7 @@ export function ChannelPlayerSegment({
               <button
                 type="button"
                 onClick={() => setShowCollectionDrawer((prev) => !prev)}
-                className="w-full flex items-center justify-between rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3.5 py-2 text-xs font-medium text-[#1f2428] hover:text-black dark:text-zinc-200 dark:hover:text-white transition-all cursor-pointer shadow-xs"
+                className="w-full flex items-center justify-between rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3.5 py-2 text-xs font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-all cursor-pointer shadow-xs"
               >
                 <span className="truncate">My Channel Collection ({favorites.length})</span>
                 <ChevronDown
@@ -453,9 +479,9 @@ export function ChannelPlayerSegment({
               </button>
 
               {showCollectionDrawer && (
-                <div className="rounded-2xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-2 max-h-44 overflow-y-auto dark-thin-scroll space-y-1 shadow-xl dark:shadow-2xl">
+                <div className="rounded-2xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-2 max-h-44 overflow-y-auto dark-thin-scroll space-y-1 shadow-xl dark:shadow-2xl">
                   {savedCollectionStations.length === 0 ? (
-                    <p className="text-[11px] text-[#4b5563] dark:text-zinc-400 px-2 py-2 text-center">
+                    <p className="text-[11px] text-[#111111] dark:text-zinc-400 px-2 py-2 text-center">
                       No saved channels yet.
                     </p>
                   ) : (
@@ -463,14 +489,14 @@ export function ChannelPlayerSegment({
                       <button
                         key={st.id}
                         type="button"
-                        onClick={() => onSelectStation(st, true)}
+                        onClick={() => onSelectStation(st, true, savedCollectionStations)}
                         className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all cursor-pointer ${
                           st.id === activeStation.id
-                            ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-white/15 dark:text-white'
-                            : 'hover:bg-stone-900/10 text-[#1f2428] dark:hover:bg-white/[0.07] dark:text-zinc-300'
+                            ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-white/15 dark:text-white'
+                            : 'hover:bg-black/10 text-black dark:hover:bg-white/[0.07] dark:text-zinc-300'
                         }`}
                       >
-                        <div className="w-7 h-7 rounded-lg overflow-hidden border border-stone-900/10 dark:border-0 bg-stone-900/10 dark:bg-white/[0.07] shrink-0">
+                        <div className="w-7 h-7 rounded-lg overflow-hidden border border-black/25 dark:border-0 bg-black/10 dark:bg-white/[0.07] shrink-0">
                           <ResilientImage
                             src={st.image}
                             alt={st.imageAlt}
@@ -480,8 +506,8 @@ export function ChannelPlayerSegment({
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium truncate">{st.name}</p>
-                          <p className="text-[10px] opacity-75 dark:text-zinc-400 truncate">{st.country}</p>
+                          <p className="text-xs font-bold truncate">{st.name}</p>
+                          <p className="text-[10px] text-[#111111] dark:text-zinc-400 truncate">{st.country}</p>
                         </div>
                       </button>
                     ))
@@ -491,37 +517,61 @@ export function ChannelPlayerSegment({
             </div>
           </div>
 
-          {/* Minimalist Stream Control Footer inside Left Column */}
-          <div className="pt-3 border-t border-stone-900/15 dark:border-white/10 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono text-[#374151] dark:text-zinc-400 truncate">
-              {activeStation.bitrate ? `${activeStation.bitrate} kbps` : 'HTTPS Stream'}
+          {/* Stream & Song Transport Controls inside Left Column */}
+          <div className="pt-3 border-t border-black/25 dark:border-white/10 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-bold text-black dark:text-zinc-400 truncate">
+              {activeSongOverride ? 'Top Song Stream' : activeStation.bitrate ? `${activeStation.bitrate} kbps` : 'HTTPS Stream'}
             </span>
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#1f2428] hover:bg-[#374151] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#f5efe6] dark:text-white transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {isPlaying ? (
-                <>
-                  <Pause className="w-3 h-3 fill-current" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>Play</span>
-                </>
+            <div className="inline-flex items-center gap-1.5 shrink-0">
+              {onPrev && (
+                <button
+                  type="button"
+                  onClick={onPrev}
+                  aria-label="Previous"
+                  title="Previous channel / song"
+                  className="inline-flex items-center justify-center rounded-xl border border-black/50 dark:border-0 bg-[#f5efe6]/90 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md p-1.5 text-black dark:text-white transition-all cursor-pointer shadow-xs"
+                >
+                  <SkipBack className="w-3.5 h-3.5 fill-current" />
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-black/50 dark:border-0 bg-[#f5efe6]/90 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-white transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3 h-3 fill-current" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>Play</span>
+                  </>
+                )}
+              </button>
+              {onNext && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  aria-label="Next"
+                  title="Next channel / song"
+                  className="inline-flex items-center justify-center rounded-xl border border-black/50 dark:border-0 bg-[#f5efe6]/90 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md p-1.5 text-black dark:text-white transition-all cursor-pointer shadow-xs"
+                >
+                  <SkipForward className="w-3.5 h-3.5 fill-current" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         {/* CENTER COLUMN: Song Thumbnail + Song Name & Singer + Save to Playlist + Add to Music Apps */}
         <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col items-center justify-center text-center bg-transparent">
           {/* Center Song Thumbnail */}
-          <div className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border border-stone-900/15 dark:border-0 bg-[#f5efe6]/70 dark:bg-white/[0.07] backdrop-blur-md shadow-[0_12px_32px_rgba(31,36,40,0.22)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+          <div className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border border-black/35 dark:border-0 bg-[#f5efe6]/70 dark:bg-white/[0.07] backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.22)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
             <ResilientImage
-              src={songArtwork || activeStation.image}
+              src={songArtwork || activeSongOverride?.artwork || activeStation.image}
               alt={`${displaySongName} by ${displaySingerName}`}
               title={displaySongName}
               fallbackGradient={activeStation.fallbackGradient}
@@ -540,10 +590,10 @@ export function ChannelPlayerSegment({
 
           {/* Song Name & Singer */}
           <div className="mt-4 w-full max-w-md space-y-1">
-            <h3 className="font-display text-lg sm:text-xl font-bold text-[#1f2428] dark:text-white tracking-tight line-clamp-1">
+            <h3 className="font-display text-lg sm:text-xl font-bold text-black dark:text-white tracking-tight line-clamp-1">
               {displaySongName}
             </h3>
-            <p className="text-xs sm:text-sm text-[#374151] dark:text-zinc-400 font-medium line-clamp-1">
+            <p className="text-xs sm:text-sm text-[#111111] dark:text-zinc-400 font-semibold line-clamp-1">
               {displaySingerName}
             </p>
           </div>
@@ -559,13 +609,13 @@ export function ChannelPlayerSegment({
                   artist: displaySingerName,
                   stationName: activeStation.name,
                   stationId: activeStation.id,
-                  thumbnail: songArtwork || activeStation.image,
+                  thumbnail: songArtwork || activeSongOverride?.artwork || activeStation.image,
                 })
               }
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 ${
                 isSongSaved
-                  ? 'bg-[#FF5A1F] text-black hover:bg-[#FF703D]'
-                  : 'border border-stone-900/15 dark:border-0 bg-[#1f2428] hover:bg-[#374151] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-[#f5efe6] dark:text-white shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]'
+                  ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F] dark:text-black hover:bg-black/30'
+                  : 'border border-black/50 dark:border-0 bg-[#f5efe6]/90 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-black dark:text-white shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]'
               }`}
             >
               {isSongSaved ? (
@@ -584,7 +634,7 @@ export function ChannelPlayerSegment({
             <button
               type="button"
               onClick={() => setShowPlaylistDrawer((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-2 text-xs font-semibold text-[#1f2428] hover:text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-2 text-xs font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
             >
               <ListMusic className="w-3.5 h-3.5 shrink-0" />
               <span>Playlist ({savedPlaylist.length})</span>
@@ -593,42 +643,47 @@ export function ChannelPlayerSegment({
 
           {/* Collapsible Saved Playlist Drawer */}
           {showPlaylistDrawer && (
-            <div className="mt-3 w-full max-w-md rounded-2xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-3 text-left shadow-xl dark:shadow-2xl">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-900/15 dark:border-white/10">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1f2428] dark:text-zinc-300">
+            <div className="mt-3 w-full max-w-md rounded-2xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-3 text-left shadow-xl dark:shadow-2xl">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-black/25 dark:border-white/10">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-black dark:text-zinc-300">
                   Saved Songs ({savedPlaylist.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowPlaylistDrawer(false)}
                   aria-label="Close playlist"
-                  className="text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                  className="text-black dark:text-zinc-400 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="max-h-36 overflow-y-auto dark-thin-scroll space-y-1.5">
                 {savedPlaylist.length === 0 ? (
-                  <p className="text-xs text-[#4b5563] dark:text-zinc-400 py-3 text-center">
+                  <p className="text-xs text-[#111111] dark:text-zinc-400 py-3 text-center">
                     Click &ldquo;Save to Playlist&rdquo; to bookmark tracks you hear live.
                   </p>
                 ) : (
                   savedPlaylist.map((song) => (
                     <div
                       key={song.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-stone-900/10 dark:border-0 bg-white/70 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-black/25 dark:border-0 bg-white/70 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5"
                     >
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#1f2428] dark:text-white truncate">{song.track}</p>
-                        <p className="text-[10px] text-[#4b5563] dark:text-zinc-400 truncate">
+                      <button
+                        type="button"
+                        onClick={() => onPlaySavedSong?.(song)}
+                        className="min-w-0 flex-1 text-left cursor-pointer hover:opacity-80"
+                        title={`Play ${song.track} by ${song.artist}`}
+                      >
+                        <p className="text-xs font-bold text-black dark:text-white truncate">{song.track}</p>
+                        <p className="text-[10px] text-[#111111] dark:text-zinc-400 truncate">
                           {song.artist} · {song.stationName}
                         </p>
-                      </div>
+                      </button>
                       <button
                         type="button"
                         onClick={() => onRemoveSavedSong(song.id)}
                         aria-label={`Remove ${song.track}`}
-                        className="text-[#4b5563] hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400 p-1 cursor-pointer shrink-0"
+                        className="text-black hover:text-red-700 dark:text-zinc-400 dark:hover:text-red-400 p-1 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -640,8 +695,8 @@ export function ChannelPlayerSegment({
           )}
 
           {/* Add this song to playlist: YouTube Music, Spotify, SoundCloud + More Famous Apps */}
-          <div className="mt-5 pt-4 border-t border-stone-900/15 dark:border-white/10 w-full max-w-md space-y-2.5">
-            <p className="text-[11px] uppercase tracking-wider font-semibold text-[#374151] dark:text-zinc-400">
+          <div className="mt-5 pt-4 border-t border-black/25 dark:border-white/10 w-full max-w-md space-y-2.5">
+            <p className="text-[11px] uppercase tracking-wider font-bold text-black dark:text-zinc-400">
               Add this song to playlist
             </p>
 
@@ -653,11 +708,11 @@ export function ChannelPlayerSegment({
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Open "${displaySongName}" in ${app.name}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] hover:text-black dark:text-zinc-100 dark:hover:text-white transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-zinc-100 dark:hover:text-white transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] whitespace-nowrap shrink-0"
                 >
                   {app.icon}
                   <span>{app.name}</span>
-                  <ExternalLink className="w-3 h-3 text-[#4b5563] dark:text-zinc-400 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-black dark:text-zinc-400 shrink-0" />
                 </a>
               ))}
 
@@ -665,10 +720,10 @@ export function ChannelPlayerSegment({
                 type="button"
                 onClick={() => setShowMoreApps((prev) => !prev)}
                 aria-expanded={showMoreApps}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 ${
                   showMoreApps
-                    ? 'bg-[#FF5A1F] text-black border border-transparent'
-                    : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-[#1f2428] hover:text-black dark:text-zinc-200 dark:hover:text-white shadow-xs'
+                    ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]'
+                    : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md text-black dark:text-zinc-200 dark:hover:text-white shadow-xs'
                 }`}
               >
                 <MoreHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -677,7 +732,7 @@ export function ChannelPlayerSegment({
             </div>
 
             {showMoreApps && (
-              <div className="rounded-2xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-3 mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left shadow-xl dark:shadow-2xl">
+              <div className="rounded-2xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl p-3 mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left shadow-xl dark:shadow-2xl">
                 {moreMusicApps.map((app) => (
                   <a
                     key={app.name}
@@ -685,7 +740,7 @@ export function ChannelPlayerSegment({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`Connect "${displaySongName}" on ${app.name}`}
-                    className="flex items-center gap-2 rounded-xl border border-stone-900/10 dark:border-0 bg-white/80 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-2.5 py-2 text-[11px] font-semibold text-[#1f2428] hover:text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300"
+                    className="flex items-center gap-2 rounded-xl border border-black/30 dark:border-0 bg-white/80 hover:bg-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-2.5 py-2 text-[11px] font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300"
                   >
                     {app.icon}
                     <span className="truncate">{app.name}</span>
@@ -698,10 +753,10 @@ export function ChannelPlayerSegment({
 
         {/* RIGHT COLUMN: Live Lyrics Segment */}
         <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col bg-transparent min-h-[340px] lg:min-h-[420px]">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-900/15 dark:border-white/10">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/25 dark:border-white/10">
             <div className="flex items-center gap-2 min-w-0">
-              <Mic2 className="w-4 h-4 text-[#FF5A1F] shrink-0" />
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#1f2428] dark:text-white truncate">
+              <Mic2 className="w-4 h-4 text-black dark:text-[#FF5A1F] shrink-0" />
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-black dark:text-white truncate">
                 Lyrics
               </h3>
             </div>
@@ -713,7 +768,7 @@ export function ChannelPlayerSegment({
                 if (!manualTrack && isLiveSong && detectedTrack) setManualTrack(detectedTrack);
                 if (!manualArtist && isLiveSong && detectedArtist) setManualArtist(detectedArtist);
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] hover:text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+              className="inline-flex items-center gap-1 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
             >
               <Search className="w-3 h-3 shrink-0" />
               <span>Find Lyrics</span>
@@ -723,7 +778,7 @@ export function ChannelPlayerSegment({
           {showManualLyricsSearch && (
             <form
               onSubmit={handleManualLyricsSubmit}
-              className="mt-3 p-3 rounded-2xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl space-y-2 shadow-xl"
+              className="mt-3 p-3 rounded-2xl border border-black/45 dark:border-0 bg-[#f5efe6]/90 dark:bg-transparent backdrop-blur-xl space-y-2 shadow-xl"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
@@ -731,27 +786,27 @@ export function ChannelPlayerSegment({
                   value={manualTrack}
                   onChange={(e) => setManualTrack(e.target.value)}
                   placeholder="Song name..."
-                  className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-white/85 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-xs text-[#1f2428] dark:text-white placeholder:text-[#4b5563] dark:placeholder:text-zinc-400 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none"
+                  className="w-full rounded-xl border border-black/35 dark:border-0 bg-white/85 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-xs text-black dark:text-white placeholder:text-black/65 dark:placeholder:text-zinc-400 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={manualArtist}
                   onChange={(e) => setManualArtist(e.target.value)}
                   placeholder="Singer / artist..."
-                  className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-white/85 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-xs text-[#1f2428] dark:text-white placeholder:text-[#4b5563] dark:placeholder:text-zinc-400 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none"
+                  className="w-full rounded-xl border border-black/35 dark:border-0 bg-white/85 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1.5 text-xs text-black dark:text-white placeholder:text-black/65 dark:placeholder:text-zinc-400 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowManualLyricsSearch(false)}
-                  className="text-[11px] font-medium text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-400 dark:hover:text-white px-2 py-1 cursor-pointer"
+                  className="text-[11px] font-bold text-black dark:text-zinc-400 dark:hover:text-white px-2 py-1 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#FF5A1F] px-3 py-1 text-[11px] font-semibold text-black hover:bg-[#FF703D] cursor-pointer"
+                  className="rounded-xl border border-black dark:border-0 bg-[#f5efe6] hover:bg-white dark:bg-[#FF5A1F] px-3 py-1 text-[11px] font-bold text-black cursor-pointer"
                 >
                   Load Lyrics
                 </button>
@@ -763,41 +818,41 @@ export function ChannelPlayerSegment({
           <div className="mt-3 flex-1 max-h-[340px] overflow-y-auto dark-thin-scroll pr-2">
             {isLoadingLyrics ? (
               <div className="space-y-2.5 py-4">
-                <div className="h-3 w-3/4 rounded bg-stone-900/15 dark:bg-white/10 animate-pulse" />
-                <div className="h-3 w-5/6 rounded bg-stone-900/15 dark:bg-white/10 animate-pulse" />
-                <div className="h-3 w-2/3 rounded bg-stone-900/15 dark:bg-white/10 animate-pulse" />
-                <div className="h-3 w-4/5 rounded bg-stone-900/15 dark:bg-white/10 animate-pulse" />
-                <p className="pt-2 text-xs text-[#4b5563] dark:text-zinc-400">Syncing live track lyrics...</p>
+                <div className="h-3 w-3/4 rounded bg-black/20 dark:bg-white/10 animate-pulse" />
+                <div className="h-3 w-5/6 rounded bg-black/20 dark:bg-white/10 animate-pulse" />
+                <div className="h-3 w-2/3 rounded bg-black/20 dark:bg-white/10 animate-pulse" />
+                <div className="h-3 w-4/5 rounded bg-black/20 dark:bg-white/10 animate-pulse" />
+                <p className="pt-2 text-xs font-medium text-black dark:text-zinc-400">Syncing live track lyrics...</p>
               </div>
             ) : lyrics ? (
               <div className="space-y-3">
                 {(detectedTrack || manualTrack) && (
-                  <p className="text-[11px] font-mono text-[#c2410c] dark:text-[#FF5A1F] font-semibold uppercase tracking-wide">
+                  <p className="text-[11px] font-mono text-black dark:text-[#FF5A1F] font-bold uppercase tracking-wide">
                     {detectedTrack || manualTrack}
                     {(detectedArtist || manualArtist) ? ` — ${detectedArtist || manualArtist}` : ''}
                   </p>
                 )}
-                <p className="text-sm leading-7 text-[#1f2428] dark:text-zinc-200 whitespace-pre-line font-normal">
+                <p className="text-sm leading-7 text-black dark:text-zinc-200 whitespace-pre-line font-medium">
                   {lyrics}
                 </p>
               </div>
             ) : (
               <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-4 space-y-3">
-                <Mic2 className="w-7 h-7 text-[#4b5563] dark:text-zinc-500" />
+                <Mic2 className="w-7 h-7 text-black dark:text-zinc-500" />
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#1f2428] dark:text-zinc-300">
+                  <p className="text-sm font-bold text-black dark:text-zinc-300">
                     {isPlaying
                       ? 'Listening for live song lyrics'
                       : 'Press Play to sync live lyrics'}
                   </p>
-                  <p className="text-xs text-[#374151] dark:text-zinc-400 max-w-xs leading-relaxed">
+                  <p className="text-xs font-medium text-[#111111] dark:text-zinc-400 max-w-xs leading-relaxed">
                     Lyrics appear automatically when the broadcast sends track &amp; singer metadata, or you can search any song directly.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowManualLyricsSearch(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] hover:text-[#c2410c] dark:text-zinc-200 dark:hover:text-[#FF5A1F] transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-bold text-black dark:text-zinc-200 dark:hover:text-[#FF5A1F] transition-all duration-300 shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.12)] cursor-pointer"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Search Song Lyrics</span>

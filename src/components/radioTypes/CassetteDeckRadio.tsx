@@ -6,11 +6,14 @@ interface CassetteDeckRadioProps {
   activeStation: RadioStation;
   isPlaying: boolean;
   volume: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onTogglePlay: () => void;
   onPrevStation: () => void;
   onNextStation: () => void;
   onVolumeChange: (vol: number) => void;
   audioError?: string | null;
+  nowPlayingTrack?: string | null;
 }
 
 function BrassScrew() {
@@ -86,25 +89,37 @@ export function CassetteDeckRadio({
   activeStation,
   isPlaying,
   volume,
+  isMuted: controlledMuted,
+  onToggleMute,
   onTogglePlay,
   onPrevStation,
   onNextStation,
   onVolumeChange,
   audioError,
+  nowPlayingTrack,
 }: CassetteDeckRadioProps) {
-  const [isMuted, setIsMuted] = useState(false);
+  const [localMuted, setLocalMuted] = useState(false);
+  const isMuted = controlledMuted !== undefined ? controlledMuted : localMuted;
   const effectiveVol = isMuted ? 0 : volume;
   const volumePercent = Math.round(effectiveVol * 100);
   const knobAngle = -135 + effectiveVol * 270;
 
+  const toggleMute = () => {
+    if (onToggleMute) {
+      onToggleMute();
+    } else {
+      setLocalMuted((m) => !m);
+    }
+  };
+
   const handleKnobClick = () => {
     if (isMuted) {
-      setIsMuted(false);
+      toggleMute();
       if (volume === 0) onVolumeChange(0.5);
     } else {
       const next = effectiveVol >= 1 ? 0 : Math.min(1, effectiveVol + 0.25);
       onVolumeChange(next);
-      if (next === 0) setIsMuted(true);
+      if (next === 0 && !isMuted) toggleMute();
     }
   };
 
@@ -133,14 +148,20 @@ export function CassetteDeckRadio({
         <div className="absolute bottom-2 right-2 z-20"><BrassScrew /></div>
 
         <div className="relative z-10 rounded-xl border border-[#E8C177]/45 bg-black/45 p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]">
-          <div className="flex items-center justify-between px-1 text-[9px] sm:text-[10px] font-mono tracking-widest text-[#E8C177]/80 uppercase">
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between px-1 text-[9px] sm:text-[10px] font-mono tracking-widest text-[#E8C177]/80 uppercase gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-xs bg-[#E8C177] text-black font-black text-[9px]">
                 A
               </span>
               <span>HIGH BIAS CrO2</span>
             </div>
-            <span className="tabular-nums">90 MIN · STEREO</span>
+            {nowPlayingTrack ? (
+              <span className="truncate text-[#FDF4DC] font-semibold normal-case tracking-normal max-w-[55%]">
+                ♪ {nowPlayingTrack}
+              </span>
+            ) : (
+              <span className="tabular-nums">90 MIN · STEREO</span>
+            )}
           </div>
 
           <div className="cassette-glass rounded-lg px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 overflow-hidden border border-[#E8C177]/45 relative">
@@ -226,7 +247,7 @@ export function CassetteDeckRadio({
                 <div className="flex flex-col text-left">
                   <button
                     type="button"
-                    onClick={() => setIsMuted((m) => !m)}
+                    onClick={toggleMute}
                     className="inline-flex items-center gap-1 text-[#E8C177] hover:text-white cursor-pointer"
                     title={isMuted ? 'Unmute' : 'Mute'}
                   >

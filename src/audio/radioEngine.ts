@@ -76,7 +76,11 @@ class RadioAudioEngine {
       this.playTuningSweep();
     }
 
-    this.restartSequencer();
+    // Do not run synthetic oscillator chord loops over real radio/song audio streams
+    if (this.stepTimer !== null) {
+      window.clearInterval(this.stepTimer);
+      this.stepTimer = null;
+    }
   }
 
   public updateStation(station: RadioStation): void {
@@ -95,7 +99,10 @@ class RadioAudioEngine {
         0.15
       );
     }
-    this.restartSequencer();
+    if (this.stepTimer !== null) {
+      window.clearInterval(this.stepTimer);
+      this.stepTimer = null;
+    }
   }
 
   public stop(): void {

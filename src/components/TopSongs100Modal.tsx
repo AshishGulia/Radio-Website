@@ -49,7 +49,7 @@ interface TopSongs100ModalProps {
   isOpen: boolean;
   onClose: () => void;
   playingSongId: string | null;
-  onTogglePreview: (song: TopSong100Entry) => void;
+  onTogglePreview: (song: TopSong100Entry, songList?: TopSong100Entry[]) => void;
 }
 
 export function TopSongs100Modal({
@@ -140,16 +140,16 @@ export function TopSongs100Modal({
     >
       <div className="relative w-full max-w-5xl rounded-3xl border-0 bg-white dark:bg-transparent dark:backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/10 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/25 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#FF5A1F]/10 text-[#FF5A1F]">
+            <div className="p-2.5 rounded-2xl bg-black/10 dark:bg-[#FF5A1F]/10 text-black dark:text-[#FF5A1F]">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-display font-bold text-zinc-900 dark:text-white">
+              <h2 className="text-lg sm:text-xl font-display font-bold text-black dark:text-white">
                 Top 100 Songs Explorer (Audio-Only)
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs font-medium text-[#111111] dark:text-zinc-400">
                 Derived from YouTube Music, Spotify & Top Local Music Apps — Pure Audio Stream
               </p>
             </div>
@@ -158,22 +158,22 @@ export function TopSongs100Modal({
             type="button"
             onClick={onClose}
             aria-label="Close Top 100 modal"
-            className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 text-black dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Filters Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-zinc-50 dark:bg-white/[0.03] border-b border-zinc-200 dark:border-white/10 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-zinc-50 dark:bg-white/[0.03] border-b border-black/20 dark:border-white/10 shrink-0">
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-black dark:text-zinc-400 mb-1">
               Continent
             </label>
             <select
               value={selectedContinent}
               onChange={(e) => setSelectedContinent(e.target.value)}
-              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-black/35 dark:border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {CONTINENTS.map((c) => (
                 <option key={c} value={c}>
@@ -184,13 +184,13 @@ export function TopSongs100Modal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-black dark:text-zinc-400 mb-1">
               Country
             </label>
             <select
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-black/35 dark:border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {TOP_SONG_COUNTRIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -201,13 +201,13 @@ export function TopSongs100Modal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-black dark:text-zinc-400 mb-1">
               Language
             </label>
             <select
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-black/35 dark:border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {LANGUAGES.map((l) => (
                 <option key={l} value={l}>
@@ -218,13 +218,13 @@ export function TopSongs100Modal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-[11px] font-bold text-black dark:text-zinc-400 mb-1">
               Category / Genre
             </label>
             <select
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
-              className="w-full rounded-xl border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
+              className="w-full rounded-xl border border-black/35 dark:border-0 bg-white dark:bg-white/[0.07] backdrop-blur-md px-3 py-2 text-xs font-bold text-black dark:text-zinc-200 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none cursor-pointer"
             >
               {WORLD_GENRE_CATEGORIES.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -236,21 +236,21 @@ export function TopSongs100Modal({
         </div>
 
         {/* Search inside Top 100 */}
-        <div className="px-6 py-3 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between gap-4 bg-white dark:bg-transparent shrink-0">
+        <div className="px-6 py-3 border-b border-black/20 dark:border-white/10 flex items-center justify-between gap-4 bg-white dark:bg-transparent shrink-0">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search in Top 100 (track title, artist)..."
-            className="w-full max-w-md rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-zinc-900 dark:text-white focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none"
+            className="w-full max-w-md rounded-xl border border-black/35 dark:border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs font-medium text-black dark:text-white placeholder:text-black/60 dark:placeholder:text-zinc-400 focus:ring-1 focus:ring-black dark:focus:ring-[#FF5A1F] focus:outline-none"
           />
-          <span className="text-xs font-mono text-zinc-500 whitespace-nowrap">
+          <span className="text-xs font-mono font-bold text-black dark:text-zinc-500 whitespace-nowrap">
             Showing {filteredSongs.length} of 100 tracks
           </span>
         </div>
 
         {/* Songs List (Square Original Thumbnail + Play Triangle Overlay + 2x Row Spacing) */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-2 divide-y divide-zinc-100 dark:divide-white/[0.04]">
+        <div className="flex-1 overflow-y-auto p-6 space-y-2 divide-y divide-black/15 dark:divide-white/[0.04]">
           {isLoading ? (
             <div className="space-y-3 py-6">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -266,27 +266,26 @@ export function TopSongs100Modal({
             </div>
           ) : hasError || filteredSongs.length === 0 ? (
             <div className="py-20 text-center space-y-3">
-              <Music2 className="w-10 h-10 text-zinc-400 mx-auto" />
-              <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+              <Music2 className="w-10 h-10 text-black dark:text-zinc-400 mx-auto" />
+              <p className="text-sm font-bold text-black dark:text-zinc-400">
                 No songs found matching your filter criteria.
               </p>
             </div>
           ) : (
             filteredSongs.map((song) => {
               const isPreviewing = playingSongId === song.id;
-              const hasAudio = Boolean(song.audioUrl || song.previewUrl);
               return (
                 <div
                   key={song.id}
                   className={`group flex items-center gap-4 py-3.5 px-3.5 min-h-[92px] rounded-xl transition-colors ${
                     isPreviewing
-                      ? 'bg-[#FF5A1F]/15 border border-[#FF5A1F]/30'
-                      : 'hover:bg-zinc-100 dark:hover:bg-white/[0.04]'
+                      ? 'bg-black/10 dark:bg-[#FF5A1F]/15 border border-black/45 dark:border-[#FF5A1F]/30'
+                      : 'hover:bg-black/5 dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   <span
                     className={`w-8 text-right font-mono text-xs font-bold tabular-nums shrink-0 ${
-                      song.rank <= 3 || isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-500'
+                      song.rank <= 3 || isPreviewing ? 'text-black dark:text-[#FF5A1F]' : 'text-[#111111] dark:text-zinc-500'
                     }`}
                   >
                     {String(song.rank).padStart(3, '0')}
@@ -295,14 +294,13 @@ export function TopSongs100Modal({
                   {/* Square Original Song Thumbnail with Little Play Triangle Logo on Top */}
                   <button
                     type="button"
-                    onClick={() => onTogglePreview(song)}
-                    disabled={!hasAudio}
+                    onClick={() => onTogglePreview(song, filteredSongs)}
                     aria-label={isPreviewing ? `Pause audio of ${song.title}` : `Play audio of ${song.title}`}
-                    className={`relative w-16 h-16 aspect-square rounded-lg overflow-hidden border shrink-0 transition-all shadow-sm ${
+                    className={`relative w-16 h-16 aspect-square rounded-lg overflow-hidden border shrink-0 transition-all shadow-sm cursor-pointer ${
                       isPreviewing
-                        ? 'border-[#FF5A1F] ring-2 ring-[#FF5A1F]/50 shadow-[0_0_14px_rgba(255,90,31,0.45)]'
-                        : 'border-zinc-300 dark:border-white/15 group-hover:border-[#FF5A1F]'
-                    } ${hasAudio ? 'cursor-pointer' : 'cursor-default opacity-60'}`}
+                        ? 'border-black dark:border-[#FF5A1F] ring-2 ring-black/40 dark:ring-[#FF5A1F]/50 shadow-sm'
+                        : 'border-black/45 dark:border-white/15 group-hover:border-black dark:group-hover:border-[#FF5A1F]'
+                    }`}
                   >
                     <SongOriginalThumbnail
                       artwork={song.artwork}
@@ -337,17 +335,17 @@ export function TopSongs100Modal({
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate">
+                      <p className="text-xs sm:text-sm font-bold text-black dark:text-white truncate">
                         {song.title}
                       </p>
                       {isPreviewing && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-[#FF5A1F] shrink-0 animate-pulse">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-black dark:text-[#FF5A1F] shrink-0 animate-pulse">
                           <Volume2 className="w-3 h-3" />
                           <span>PLAYING AUDIO</span>
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    <p className="text-xs font-medium text-[#111111] dark:text-zinc-400 truncate">
                       {song.artist} {song.album ? `• ${song.album}` : ''}
                     </p>
                   </div>
@@ -357,7 +355,7 @@ export function TopSongs100Modal({
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Listen on YouTube Music / Spotify / Local Source"
-                    className="p-2 rounded-lg border border-zinc-200 dark:border-white/10 hover:border-[#FF5A1F] text-zinc-500 dark:text-zinc-400 hover:text-[#FF5A1F] transition-colors shrink-0"
+                    className="p-2 rounded-lg border border-black/40 dark:border-white/10 hover:border-black dark:hover:border-[#FF5A1F] text-black dark:text-zinc-400 dark:hover:text-[#FF5A1F] transition-colors shrink-0"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>

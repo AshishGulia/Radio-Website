@@ -9,11 +9,11 @@
 }
 
 :root {
-  --bg-main: #7E563A;
-  --bg-card: rgba(244, 236, 224, 0.78);
-  --text-main: #1f2428;
-  --text-muted: #374151;
-  --border-color: rgba(31, 36, 40, 0.16);
+  --bg-main: #A5754C;
+  --bg-card: rgba(244, 236, 224, 0.82);
+  --text-main: #000000;
+  --text-muted: #111111;
+  --border-color: rgba(0, 0, 0, 0.45);
 }
 
 .dark {
