@@ -210,10 +210,10 @@ export function GlobeGenreExplorer({
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
+          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#1f2428] dark:text-white">
             Worldwide Genres & Top Charts (A–Z)
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-xs sm:text-sm text-[#374151] dark:text-zinc-400">
             Explore Top Songs side by side in pure audio-only mode and click any genre thumbnail to open its Top 50 live channels worldwide.
           </p>
         </div>
@@ -222,22 +222,22 @@ export function GlobeGenreExplorer({
           <button
             type="button"
             onClick={onOpenTop100}
-            className="inline-flex items-center gap-2 rounded-xl border-0 bg-slate-900 hover:bg-slate-800 text-white dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black px-4 py-2 text-xs font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border-0 bg-[#1f2428] hover:bg-[#374151] text-[#f5efe6] dark:bg-[#FF5A1F] dark:hover:bg-[#FF703D] dark:text-black px-4 py-2 text-xs font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
           >
             <Layers className="w-4 h-4" />
             <span>Top 100 Songs Explorer</span>
           </button>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-[#4b5563] dark:text-zinc-400 whitespace-nowrap shrink-0">
             <span>{WORLD_GENRE_CATEGORIES.length} Genres</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#FF5A1F]">Top 50 Worldwide Each</span>
+            <span className="text-[#c2410c] dark:text-[#FF5A1F] font-semibold">Top 50 Worldwide Each</span>
           </div>
         </div>
       </div>
 
       {/* Clean Audio-Only Controller Bar when a Top Song is actively playing or selected */}
       {activeSong && (playingSongId === activeSong.id || fallbackBlockedIds[activeSong.id]) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FF5A1F]/35 bg-black/55 backdrop-blur-xl px-4 py-2.5 text-xs text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FF5A1F]/40 bg-[#f5efe6]/95 dark:bg-black/55 backdrop-blur-xl px-4 py-2.5 text-xs text-[#1f2428] dark:text-white shadow-[0_8px_24px_rgba(31,36,40,0.18)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -253,14 +253,14 @@ export function GlobeGenreExplorer({
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#FF5A1F] font-semibold">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#c2410c] dark:text-[#FF5A1F] font-semibold">
                   <Volume2 className="w-3 h-3" />
                   <span>{playingSongId === activeSong.id ? 'Audio-Only Stream' : 'Stream Restricted'}</span>
                 </span>
-                <span className="text-zinc-600">·</span>
-                <span className="font-semibold text-white truncate">{activeSong.title}</span>
+                <span className="text-[#4b5563] dark:text-zinc-600">·</span>
+                <span className="font-semibold text-[#1f2428] dark:text-white truncate">{activeSong.title}</span>
               </div>
-              <p className="text-[11px] text-zinc-400 truncate">{activeSong.artist}</p>
+              <p className="text-[11px] text-[#374151] dark:text-zinc-400 truncate">{activeSong.artist}</p>
             </div>
           </div>
 
@@ -274,7 +274,7 @@ export function GlobeGenreExplorer({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900/20 dark:border-white/15 bg-white/80 hover:bg-white dark:bg-white/[0.06] dark:hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 dark:hover:text-white transition-colors"
             >
               <span>Open on YouTube Music</span>
               <ExternalLink className="w-3 h-3 text-[#FF5A1F]" />
@@ -286,7 +286,7 @@ export function GlobeGenreExplorer({
                 setActiveSong(null);
               }}
               aria-label="Close audio bar"
-              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
+              className="p-1 rounded-lg text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-400 dark:hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -314,7 +314,7 @@ export function GlobeGenreExplorer({
 
       {/* Worldwide Genres Grid */}
       <div className="rounded-3xl border-0 bg-transparent shadow-none p-4 space-y-3 transition-colors">
-        <h4 className="font-display text-sm font-bold tracking-tight text-zinc-900 dark:text-white">
+        <h4 className="font-display text-sm font-bold tracking-tight text-[#1f2428] dark:text-white">
           Worldwide Music Genres (Select to Load Top 50 Channels)
         </h4>
         <div
@@ -336,6 +336,9 @@ export function GlobeGenreExplorer({
               >
                 <ResilientImage
                   src={genre.image}
+                  fallbackSrc={genre.fallbackImage}
+                  iconKind={genre.iconKind}
+                  hideFallbackLabel
                   alt={genre.imageAlt}
                   title={genre.name}
                   fallbackGradient={genre.fallbackGradient}
@@ -352,9 +355,9 @@ export function GlobeGenreExplorer({
                   className="absolute top-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/75 to-transparent z-20 pointer-events-none"
                 />
 
-                <div className="relative z-20 h-full w-full p-2 flex flex-col justify-between">
+                <div className="relative z-20 h-full w-full p-2.5 flex flex-col justify-between">
                   <div className="flex justify-end">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/80 bg-black/55 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/15">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/90 bg-black/65 backdrop-blur-xs px-1.5 py-0.5 rounded border border-white/20 shadow-xs">
                       Top 50
                     </span>
                   </div>
@@ -369,7 +372,7 @@ export function GlobeGenreExplorer({
           })}
         </div>
 
-        <div className="pt-2 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+        <div className="pt-2 border-t border-stone-900/15 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-[#374151] dark:text-zinc-400">
           <ChevronDown className="w-3.5 h-3.5 text-[#FF5A1F]" />
           <span>Scroll down inside genres for rows 4–5 (A–Z)</span>
         </div>
@@ -381,11 +384,14 @@ export function GlobeGenreExplorer({
           ref={channelsPanelRef}
           className="rounded-3xl border-0 bg-transparent p-5 sm:p-6 space-y-5 shadow-none"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-900/15 dark:border-white/10">
             <div className="flex items-center gap-3.5">
-              <div className="glossy-genre-btn w-12 h-12 rounded-xl shrink-0">
+              <div className="glossy-genre-btn w-12 h-12 rounded-xl shrink-0 overflow-hidden">
                 <ResilientImage
                   src={selectedGenre.image}
+                  fallbackSrc={selectedGenre.fallbackImage}
+                  iconKind={selectedGenre.iconKind}
+                  hideFallbackLabel
                   alt={selectedGenre.imageAlt}
                   title={selectedGenre.name}
                   fallbackGradient={selectedGenre.fallbackGradient}
@@ -393,11 +399,11 @@ export function GlobeGenreExplorer({
                 />
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#FF5A1F]">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#c2410c] dark:text-[#FF5A1F] font-semibold">
                   <Globe2 className="w-3.5 h-3.5" />
                   <span>Top 50 Worldwide Channels</span>
                 </div>
-                <h4 className="font-display text-lg sm:text-xl font-bold text-white">
+                <h4 className="font-display text-lg sm:text-xl font-bold text-[#1f2428] dark:text-white">
                   {selectedGenre.name} Radio
                 </h4>
               </div>
@@ -405,7 +411,7 @@ export function GlobeGenreExplorer({
 
             <div className="flex items-center gap-3">
               {!isLoadingChannels && (
-                <span className="font-mono text-xs text-zinc-400 tabular-nums">
+                <span className="font-mono text-xs text-[#374151] dark:text-zinc-400 tabular-nums">
                   {topChannels.length} Live Channels
                 </span>
               )}
@@ -413,7 +419,7 @@ export function GlobeGenreExplorer({
                 type="button"
                 onClick={() => setSelectedGenre(null)}
                 aria-label="Close genre channels"
-                className="inline-flex items-center gap-1 rounded-xl border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white transition-all duration-300 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] dark:text-zinc-200 dark:hover:text-white transition-all duration-300 cursor-pointer shadow-xs"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Close</span>
@@ -422,7 +428,7 @@ export function GlobeGenreExplorer({
           </div>
 
           {isLoadingChannels ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-zinc-400">
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#374151] dark:text-zinc-400">
               <Loader2 className="w-6 h-6 text-[#FF5A1F] animate-spin" />
               <p className="text-xs font-mono">
                 Fetching Top 50 worldwide {selectedGenre.name} stations...
@@ -430,8 +436,8 @@ export function GlobeGenreExplorer({
             </div>
           ) : topChannels.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <Radio className="w-6 h-6 text-zinc-500 mx-auto" />
-              <p className="text-sm text-zinc-300">
+              <Radio className="w-6 h-6 text-[#4b5563] dark:text-zinc-500 mx-auto" />
+              <p className="text-sm text-[#1f2428] dark:text-zinc-300">
                 No live HTTPS channels found for {selectedGenre.name} right now.
               </p>
             </div>
@@ -469,14 +475,14 @@ function topSongsMapOrChannels(
             onSelectStation(station, true);
           }
         }}
-        className={`group flex flex-col justify-between gap-3 rounded-2xl border-0 p-3 transition-all duration-300 cursor-pointer ${
+        className={`group flex flex-col justify-between gap-3 rounded-2xl border border-stone-900/15 dark:border-0 p-3 transition-all duration-300 cursor-pointer ${
           isCurrent
-            ? 'bg-white/15 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]'
-            : 'bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-zinc-200'
+            ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-white/15 dark:text-white shadow-md dark:shadow-[0_0_20px_rgba(255,255,255,0.15)]'
+            : 'bg-[#f5efe6]/85 hover:bg-[#ebe1d3] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] backdrop-blur-md shadow-xs dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-[#1f2428] dark:text-zinc-200'
         }`}
       >
         <div className="flex items-start gap-2.5">
-          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
+          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-stone-900/15 dark:border-white/15 bg-black shrink-0">
             <ResilientImage
               src={station.image}
               alt={station.imageAlt}
@@ -490,17 +496,17 @@ function topSongsMapOrChannels(
           </div>
 
           <div className="min-w-0 flex-1">
-            <h5 className="text-xs font-semibold text-white leading-snug line-clamp-2">
+            <h5 className={`text-xs font-semibold leading-snug line-clamp-2 ${isCurrent ? 'text-[#f5efe6] dark:text-white' : 'text-[#1f2428] dark:text-white'}`}>
               {station.name}
             </h5>
-            <p className="mt-0.5 text-[10px] text-zinc-400 truncate">
+            <p className={`mt-0.5 text-[10px] truncate ${isCurrent ? 'text-stone-300 dark:text-zinc-400' : 'text-[#374151] dark:text-zinc-400'}`}>
               {station.country}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-white/10 gap-2">
-          <span className="font-mono text-[10px] text-zinc-500 tabular-nums truncate">
+        <div className="flex items-center justify-between pt-2 border-t border-stone-900/15 dark:border-white/10 gap-2">
+          <span className={`font-mono text-[10px] tabular-nums truncate ${isCurrent ? 'text-stone-300 dark:text-zinc-500' : 'text-[#4b5563] dark:text-zinc-500'}`}>
             {station.frequency}
           </span>
 
@@ -509,7 +515,7 @@ function topSongsMapOrChannels(
               type="button"
               onClick={(e) => onToggleFavorite(station.id, e)}
               aria-label={`Save ${station.name}`}
-              className="w-6 h-6 rounded-md border border-white/15 bg-black flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+              className="w-6 h-6 rounded-md border border-stone-900/15 dark:border-white/15 bg-white/80 dark:bg-black flex items-center justify-center text-[#374151] hover:text-black dark:text-zinc-400 dark:hover:text-white cursor-pointer"
             >
               <Heart
                 className={`w-3 h-3 ${
@@ -522,7 +528,7 @@ function topSongsMapOrChannels(
               className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold whitespace-nowrap ${
                 isCurrent && isPlaying
                   ? 'bg-[#FF5A1F] text-black'
-                  : 'bg-white/10 text-white group-hover:bg-[#FF5A1F] group-hover:text-black'
+                  : 'bg-[#1f2428] text-[#f5efe6] dark:bg-white/10 dark:text-white group-hover:bg-[#FF5A1F] group-hover:text-black'
               }`}
             >
               <Play className="w-2.5 h-2.5 fill-current" />

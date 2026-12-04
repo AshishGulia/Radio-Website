@@ -528,10 +528,10 @@ export function StableGlobeMap({
     <div id="globe" className="flex flex-col items-center justify-center w-full">
       <div className="flex items-center justify-between gap-3 w-full max-w-xl mb-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">
+          <h2 className="text-sm font-bold text-[#1f2428] dark:text-slate-100">
             {selectedCountry ? `${selectedCountry} Transmitter Map` : 'Live Transmitter Globe'}
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#374151] dark:text-slate-400">
             {selectedCountry ? 'Enlarged country view with daily updated channels' : 'Drag to rotate · Click any country to browse genres'}
           </p>
         </div>
@@ -540,7 +540,7 @@ export function StableGlobeMap({
           type="button"
           onClick={handleRecenter}
           title="Center globe on active FM station"
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0a0a0a] px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-white/25 hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-default"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-white/10 bg-[#f5efe6]/90 hover:bg-[#ebe1d3] dark:bg-[#0a0a0a] px-3 py-1.5 text-xs font-semibold text-[#1f2428] dark:text-slate-200 hover:border-stone-900/30 dark:hover:border-white/25 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
         >
           <Crosshair className="h-3.5 w-3.5 text-[#FF5A1F]" />
           <span>Center FM</span>
@@ -613,14 +613,14 @@ export function StableGlobeMap({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 w-full max-w-xl border-t border-white/10 pt-3 text-xs mt-3">
-        <div className="flex items-center gap-1.5 text-slate-300 min-w-0">
+      <div className="flex items-center justify-between gap-2 w-full max-w-xl border-t border-stone-900/15 dark:border-white/10 pt-3 text-xs mt-3">
+        <div className="flex items-center gap-1.5 text-[#1f2428] dark:text-slate-300 min-w-0">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF5A1F]" />
-          <span className="truncate font-medium">
+          <span className="truncate font-semibold">
             {selectedCountry ? `${selectedCountry} Channels & Relays` : `${activeStation.city}, ${activeStation.country}`}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+        <span className="font-mono text-[11px] text-[#374151] dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
           {activeStation.coordLabel}
         </span>
       </div>

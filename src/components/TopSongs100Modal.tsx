@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { X, Play, Pause, ExternalLink, Music2, Layers, Volume2 } from 'lucide-react';
 import { WORLD_GENRE_CATEGORIES } from '../data/genres';
-import { TOP_SONG_COUNTRIES } from './TopSongsSidebar';
+import { TOP_SONG_COUNTRIES, SongOriginalThumbnail } from './TopSongsSidebar';
 import { AdSlot } from './AdSlot';
 
 export interface TopSong100Entry {
@@ -249,16 +249,16 @@ export function TopSongs100Modal({
           </span>
         </div>
 
-        {/* Songs List (Strictly Audio-Only Controls, No Video Frame or Thumbnail Container) */}
+        {/* Songs List (Square Original Thumbnail + Play Triangle Overlay + 2x Row Spacing) */}
         <div className="flex-1 overflow-y-auto p-6 space-y-2 divide-y divide-zinc-100 dark:divide-white/[0.04]">
           {isLoading ? (
-            <div className="space-y-3 py-10">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 py-2 animate-pulse">
-                  <div className="w-6 h-4 bg-zinc-200 dark:bg-white/10 rounded" />
-                  <div className="w-10 h-10 bg-zinc-200 dark:bg-white/10 rounded-full" />
+            <div className="space-y-3 py-6">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-4 min-h-[88px] py-3 animate-pulse">
+                  <div className="w-8 h-4 bg-zinc-200 dark:bg-white/10 rounded" />
+                  <div className="w-16 h-16 bg-zinc-200 dark:bg-white/10 rounded-lg" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 w-1/3 bg-zinc-200 dark:bg-white/10 rounded" />
+                    <div className="h-3.5 w-1/3 bg-zinc-200 dark:bg-white/10 rounded" />
                     <div className="h-2.5 w-1/4 bg-zinc-200 dark:bg-white/5 rounded" />
                   </div>
                 </div>
@@ -278,40 +278,64 @@ export function TopSongs100Modal({
               return (
                 <div
                   key={song.id}
-                  className={`flex items-center gap-4 py-2.5 px-3 rounded-xl transition-colors ${
+                  className={`group flex items-center gap-4 py-3.5 px-3.5 min-h-[92px] rounded-xl transition-colors ${
                     isPreviewing
                       ? 'bg-[#FF5A1F]/15 border border-[#FF5A1F]/30'
                       : 'hover:bg-zinc-100 dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   <span
-                    className={`w-8 text-right font-mono text-xs font-bold tabular-nums ${
+                    className={`w-8 text-right font-mono text-xs font-bold tabular-nums shrink-0 ${
                       song.rank <= 3 || isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-500'
                     }`}
                   >
                     {String(song.rank).padStart(3, '0')}
                   </span>
 
-                  {/* Pure Audio Play/Pause Button */}
+                  {/* Square Original Song Thumbnail with Little Play Triangle Logo on Top */}
                   <button
                     type="button"
                     onClick={() => onTogglePreview(song)}
                     disabled={!hasAudio}
                     aria-label={isPreviewing ? `Pause audio of ${song.title}` : `Play audio of ${song.title}`}
-                    className={`relative w-10 h-10 rounded-full flex items-center justify-center border shrink-0 transition-all ${
+                    className={`relative w-16 h-16 aspect-square rounded-lg overflow-hidden border shrink-0 transition-all shadow-sm ${
                       isPreviewing
-                        ? 'border-[#FF5A1F] bg-[#FF5A1F] text-black shadow-[0_0_12px_rgba(255,90,31,0.5)]'
-                        : 'border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/[0.05] text-zinc-800 dark:text-zinc-200 hover:border-[#FF5A1F]'
-                    } ${hasAudio ? 'cursor-pointer' : 'cursor-default opacity-45'}`}
+                        ? 'border-[#FF5A1F] ring-2 ring-[#FF5A1F]/50 shadow-[0_0_14px_rgba(255,90,31,0.45)]'
+                        : 'border-zinc-300 dark:border-white/15 group-hover:border-[#FF5A1F]'
+                    } ${hasAudio ? 'cursor-pointer' : 'cursor-default opacity-60'}`}
                   >
-                    {isPreviewing ? (
-                      <Pause className="w-4 h-4 fill-current" />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current ml-0.5" />
-                    )}
+                    <SongOriginalThumbnail
+                      artwork={song.artwork}
+                      title={song.title}
+                      artist={song.artist}
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors"
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <span
+                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110 shadow-md ${
+                          isPreviewing
+                            ? 'bg-[#FF5A1F] text-black'
+                            : 'bg-black/70 text-white border border-white/30 group-hover:bg-[#FF5A1F] group-hover:text-black group-hover:border-transparent'
+                        }`}
+                      >
+                        {isPreviewing ? (
+                          <Pause className="w-3 h-3 fill-current" />
+                        ) : (
+                          <Play className="w-3 h-3 fill-current ml-0.5" />
+                        )}
+                      </span>
+                    </span>
                   </button>
 
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate">
                         {song.title}
@@ -323,7 +347,7 @@ export function TopSongs100Modal({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                       {song.artist} {song.album ? `• ${song.album}` : ''}
                     </p>
                   </div>

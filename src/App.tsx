@@ -356,7 +356,7 @@ export default function App() {
       window.removeEventListener('pointerdown', tryPlay);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [bgVideoSrc, designIndex]);
+  }, [bgVideoSrc, designIndex, isDarkMode]);
 
   const handleOpenLiveTuner = useCallback((e?: React.MouseEvent) => {
     e?.preventDefault();
@@ -632,14 +632,36 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-[var(--text-main)] overflow-x-hidden bg-transparent transition-colors">
-      {/* Global Fixed Galaxy Background (Excluding Video Region) */}
+      {/* Global Fixed Background Wallpaper: Dark Mode Galaxy vs Light Mode Harmonized Soil Wallpaper */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.35] contrast-[1.15] saturate-[0.75]"
-          style={{ backgroundImage: 'url("/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg")' }}
-        />
-        <div className="absolute inset-0 bg-[#030408]/65" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#030408_90%)]" />
+        {isDarkMode ? (
+          <>
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.35] contrast-[1.15] saturate-[0.75]"
+              style={{ backgroundImage: 'url("/assets/aistudio/william-zhang-hqKPgEVEc-8-unsplash_d361f331.jpg")' }}
+            />
+            <div className="absolute inset-0 bg-[#030408]/65" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#030408_90%)]" />
+          </>
+        ) : (
+          <>
+            {/* Base color matched directly to video_1.mp4 ground soil hex (#7E563A / #785238 / #81573B) */}
+            <div className="absolute inset-0 bg-[#7E563A]" />
+            {/* Light Mode Static Soil Wallpaper color-graded in brightness, warmth, and saturation to match video_1.mp4 ground soil hex */}
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.68] contrast-[1.08] saturate-[1.26] sepia-[0.22]"
+              style={{ backgroundImage: 'url("/pexels-axelle-m-isop-191279397-12303812.jpg")' }}
+            />
+            {/* Ground-soil hex (#785238 -> #81573B -> #865B3F) color-grading glaze preserving natural cracked soil texture */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(120, 82, 56, 0.34) 0%, rgba(129, 87, 59, 0.42) 48%, rgba(134, 91, 63, 0.48) 100%)',
+              }}
+            />
+          </>
+        )}
       </div>
 
       {/* Subtle background beat/wave animation */}
@@ -653,7 +675,7 @@ export default function App() {
 
       {/* Top Bar */}
       <header className="absolute top-0 left-0 right-0 z-30 border-0 outline-none ring-0 shadow-none bg-transparent backdrop-blur-none transition-colors">
-        <div className="w-full flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-8 lg:px-12 py-3.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+        <div className="w-full flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-8 lg:px-12 py-3.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
           <a
             href="#tuner"
             onClick={handleOpenLiveTuner}
@@ -669,10 +691,14 @@ export default function App() {
               />
             </div>
 
-            {/* Wordmark (Name cutout) strictly static + 3 precise 50% smaller strobe blinking yellow rings */}
-            <div className="relative inline-flex items-center justify-center">
+            {/* Wordmark (Name cutout) strictly static + NE VE glitch + 3 precise 50% smaller strobe blinking yellow rings */}
+            <div className="relative inline-flex items-center justify-center animate-ne-ve-glitch">
               <img
-                src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+                src={
+                  isDarkMode
+                    ? '/assets/aistudio/Name_cutout_dfe81b4c.png'
+                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png'
+                }
                 alt="Radio Nerve Wordmark"
                 className="h-[31px] sm:h-[42px] w-auto object-contain shrink-0"
               />
@@ -687,25 +713,25 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium text-white/80"
+            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-semibold text-[#1f2428] dark:font-medium dark:text-white/80"
           >
             <a
               href="#tuner"
               onClick={handleOpenLiveTuner}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#FF5A1F] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Live Tuner
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-transparent hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border-0 bg-transparent hover:bg-black/[0.08] dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[#1f2428] dark:text-white hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span>Browse Globe</span>
             </a>
             <a
               href="#broadcasts"
-              className="hidden md:inline-block hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-block hover:text-[#FF5A1F] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Broadcasts
             </a>
@@ -718,10 +744,9 @@ export default function App() {
                 const next = !isDarkMode;
                 setIsDarkMode(next);
                 document.documentElement.classList.toggle('dark', next);
-                console.log('Current theme toggle clicked:', next ? 'dark' : 'light');
               }}
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all cursor-pointer"
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -729,7 +754,7 @@ export default function App() {
 
             {listenerProfile ? (
               <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] backdrop-blur-md px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 dark:bg-white/[0.08] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#1f2428] dark:text-white whitespace-nowrap shrink-0">
                   <User className="h-3.5 w-3.5 text-[#FF5A1F] shrink-0" />
                   <span className="max-w-[110px] truncate">{listenerProfile.name}</span>
                 </span>
@@ -742,7 +767,7 @@ export default function App() {
                     } catch {}
                   }}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1.5 rounded-xl border-0 bg-white/[0.08] hover:bg-white/[0.18] backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/80 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] backdrop-blur-md px-3 py-1.5 text-xs font-semibold dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -919,52 +944,104 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 bg-[#F8F9FA] dark:bg-transparent transition-colors">
-        {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
-        <section id="tuner" className="relative overflow-hidden border-0 bg-[#F8F9FA] dark:bg-transparent transition-colors">
-          {/* Upper-Hero Background Video starting directly below the top ribbon with left & right border vignette only (Earth completely untouched) */}
+      <main className="relative z-10 bg-transparent transition-colors">
+        {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) */}
+        <section id="tuner" className="relative overflow-hidden border-0 bg-transparent transition-colors">
+          {/* Upper-Hero Background Video: Dark Mode (Earth video merged into #030408) vs Light Mode (video_1.mp4 merged into soil wallpaper) */}
           <div
             aria-hidden="true"
             className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-transparent"
           >
-            <div
-              className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
-              style={{
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 4%, rgba(0, 0, 0, 0.7) 10%, black 18%, black 82%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 0.2) 96%, transparent 100%)',
-                maskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 4%, rgba(0, 0, 0, 0.7) 10%, black 18%, black 82%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 0.2) 96%, transparent 100%)',
-              }}
-            >
-              <video
-                ref={bgVideoRef}
-                src="/assets/aistudio/gemini_generated_video_a075340e_011d065d.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="max-w-full max-h-full w-auto h-auto object-contain object-center block"
-              />
+            {isDarkMode ? (
+              <div
+                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.65) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.65) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 100%)',
+                }}
+              >
+                <video
+                  key="dark-earth-video"
+                  ref={bgVideoRef}
+                  src="/assets/aistudio/gemini_generated_video_a075340e_011d065d.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="max-w-full max-h-full w-auto h-auto object-contain object-center block brightness-[0.94] contrast-[1.06]"
+                  style={{
+                    WebkitMaskImage:
+                      'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 5%, rgba(0, 0, 0, 0.72) 13%, #000 22%, #000 78%, rgba(0, 0, 0, 0.72) 87%, rgba(0, 0, 0, 0.2) 95%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 5%, rgba(0, 0, 0, 0.72) 13%, #000 22%, #000 78%, rgba(0, 0, 0, 0.72) 87%, rgba(0, 0, 0, 0.2) 95%, transparent 100%)',
+                  }}
+                />
 
-              {/* Left and right border vignette only — Earth in the center remains completely untouched */}
+                {/* Left, right, and lower border #030408 deep-space tint harmonizers — Earth in the center remains completely untouched */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-28 sm:w-44 pointer-events-none bg-gradient-to-r from-[#030408] via-[#030408]/45 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-y-0 right-0 w-28 sm:w-44 pointer-events-none bg-gradient-to-l from-[#030408] via-[#030408]/45 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none bg-gradient-to-t from-[#030408] via-[#030408]/65 to-transparent"
+                />
+              </div>
+            ) : (
+              /* Light Mode: Full-width edge-to-edge video (no background image on left/right borders) + symmetrical lower-left & lower-right corner vignettes hiding the bottom-right white spot so only soil texture shows there */
               <div
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-24 sm:w-36 pointer-events-none bg-gradient-to-r from-[#030408]/90 via-[#030408]/30 to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-y-0 right-0 w-24 sm:w-36 pointer-events-none bg-gradient-to-l from-[#030408]/90 via-[#030408]/30 to-transparent"
-              />
-            </div>
+                className="relative w-full aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.76) 80%, rgba(0, 0, 0, 0.32) 90%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.76) 80%, rgba(0, 0, 0, 0.32) 90%, transparent 100%)',
+                }}
+              >
+                {/* Symmetrical lower-left corner vignette */}
+                <div
+                  className="w-full h-full"
+                  style={{
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 36% 48% at 0% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
+                    maskImage:
+                      'radial-gradient(ellipse 36% 48% at 0% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
+                  }}
+                >
+                  {/* Symmetrical lower-right corner vignette (completely hides white spot at x~90%, y~83% so soil texture shows) */}
+                  <video
+                    key="light-mode-video-1"
+                    ref={bgVideoRef}
+                    src="/video_1.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    className="w-full h-full object-cover object-center block brightness-[1.02] contrast-[0.98] saturate-[1.02]"
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 36% 48% at 100% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
+                      maskImage:
+                        'radial-gradient(ellipse 36% 48% at 100% 100%, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.38) 74%, rgba(0, 0, 0, 0.82) 88%, #000 100%)',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
-
-
 
           <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-16 sm:pt-20 lg:pt-24 pb-14 lg:pb-16 space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
-                className="font-display font-bold tracking-tight text-zinc-900 dark:text-slate-100 leading-[1.08]"
+                className="font-display font-bold tracking-tight text-[#1f2428] dark:text-slate-100 leading-[1.08]"
                 style={{
                   fontSize: 'clamp(2rem, 3.5vw, 3.25rem)',
                   textWrap: 'balance',
@@ -990,7 +1067,7 @@ export default function App() {
                 />
               </div>
 
-              {/* Pure-Black Channel Music Player Segment (Channel Box + Song Artwork + Music App Links + Live Lyrics) */}
+              {/* Channel Music Player Segment */}
               <ChannelPlayerSegment
                 activeStation={activeStation}
                 isPlaying={isPlaying}
@@ -1015,22 +1092,22 @@ export default function App() {
             {/* Quick Access Dashboard Options */}
             <div className="rounded-3xl border-0 bg-transparent shadow-none p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">
+                <span className="text-xs font-bold text-[#1f2428] dark:text-zinc-300 uppercase tracking-wide">
                   Quick Genre & Country Access (Pick in 1-Click)
                 </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={handleToggleCrackle}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs transition-all cursor-pointer ${
                       vinylCrackle
-                        ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
-                        : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
+                        ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
+                        : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                     }`}
                   >
                     <span>Vinyl Crackle: {vinylCrackle ? 'On (Warm)' : 'Off'}</span>
                   </button>
-                  <span className="font-mono text-[11px] text-[#FF5A1F]">
+                  <span className="font-mono text-[11px] font-bold text-[#c2410c] dark:text-[#FF5A1F]">
                     {stations.length} Active Stations
                   </span>
                 </div>
@@ -1047,13 +1124,13 @@ export default function App() {
                       onClick={() => {
                         setGenreFilter(active ? 'All Genres' : g);
                       }}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs font-medium transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
-                          : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
+                          ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)]'
+                          : 'border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                       }`}
                     >
-                      <Zap className="h-3 w-3" />
+                      <Zap className="h-3 w-3 text-[#FF5A1F]" />
                       <span>{g}</span>
                     </button>
                   );
@@ -1071,10 +1148,10 @@ export default function App() {
                       onClick={() => {
                         setCountryFilter(active ? 'All Countries' : c);
                       }}
-                      className={`px-3 py-1.5 rounded-xl border-0 backdrop-blur-md text-xs font-medium transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#FF5A1F]/40 text-white shadow-[0_0_20px_rgba(255,90,31,0.3)] font-semibold'
-                          : 'bg-white/[0.08] hover:bg-white/[0.18] text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.18)]'
+                          ? 'bg-[#FF5A1F] text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-[0_0_20px_rgba(255,90,31,0.3)]'
+                          : 'border border-stone-900/15 dark:border-0 bg-[#e8dfd1]/90 hover:bg-[#ddd1bf] text-[#1f2428] dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
                       }`}
                     >
                       {c}
@@ -1101,12 +1178,12 @@ export default function App() {
         </section>
 
         {/* Immersive World Globe Explorer Section with Left Genres & Right Countries Columns */}
-        <section id="globe" className="mx-auto max-w-[1440px] px-6 py-16 border-b border-white/10 space-y-8">
+        <section id="globe" className="mx-auto max-w-[1440px] px-6 py-16 border-b border-stone-900/10 dark:border-white/10 space-y-8">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1f2428] dark:text-slate-100">
               Immersive World Globe Explorer
             </h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-[#374151] dark:text-slate-400">
               Explore genres on the left and countries on the right with fading lists flanking the interactive globe.
             </p>
           </div>
@@ -1177,16 +1254,16 @@ export default function App() {
         <section id="dedications" className="mx-auto max-w-[1320px] px-6 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-100">
+              <h2 className="text-2xl font-bold tracking-tight text-[#1f2428] dark:text-slate-100">
                 Midnight Listener Logbook
               </h2>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-[#374151] dark:text-slate-400 leading-relaxed">
                 Leave a cozy dedication, frequency note, or midnight greeting for fellow listeners tuned into Radio Nerve around the world.
               </p>
 
               <form onSubmit={handleAddDedication} className="space-y-3 pt-2">
                 <div>
-                  <label htmlFor="author" className="block text-xs text-slate-400 mb-1">
+                  <label htmlFor="author" className="block text-xs font-medium text-[#374151] dark:text-slate-400 mb-1">
                     Your Name & City
                   </label>
                   <input
@@ -1195,12 +1272,12 @@ export default function App() {
                     value={authorInput}
                     onChange={(e) => setAuthorInput(e.target.value)}
                     placeholder="e.g. Maya (Kyoto)"
-                    className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-slate-100 placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
+                    className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-[#1f2428] dark:text-slate-100 placeholder:text-[#6b7280] dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none transition-all"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-xs text-slate-400 mb-1">
+                  <label htmlFor="message" className="block text-xs font-medium text-[#374151] dark:text-slate-400 mb-1">
                     Dedication or Vibe Note
                   </label>
                   <textarea
@@ -1209,13 +1286,13 @@ export default function App() {
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     placeholder="Say something nice for the late-night stream..."
-                    className="w-full rounded-xl border-0 bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-slate-100 placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none resize-none transition-all"
+                    className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/85 dark:bg-white/[0.07] backdrop-blur-md px-3.5 py-2 text-xs text-[#1f2428] dark:text-slate-100 placeholder:text-[#6b7280] dark:placeholder:text-zinc-500 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none resize-none transition-all"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="rounded-xl border-0 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md px-4 py-2 text-xs font-semibold text-white hover:text-[#FF5A1F] transition-all duration-300 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
+                  className="rounded-xl border border-stone-900/15 dark:border-0 bg-[#1f2428] hover:bg-[#374151] text-white dark:bg-white/[0.07] dark:hover:bg-white/[0.14] backdrop-blur-md px-4 py-2 text-xs font-semibold dark:hover:text-[#FF5A1F] transition-all duration-300 cursor-pointer shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
                 >
                   Send to Studio Board
                 </button>
@@ -1223,21 +1300,21 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <h3 className="text-sm font-semibold text-slate-200 tracking-wide uppercase">
+              <h3 className="text-sm font-bold text-[#1f2428] dark:text-slate-200 tracking-wide uppercase">
                 Live Studio Board ({dedications.length})
               </h3>
               <div className="space-y-3 max-h-[380px] overflow-y-auto pr-2">
                 {dedications.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-2xl border-0 bg-white/[0.04] dark:backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 transition-all hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(255,255,255,0.12)]"
+                    className="rounded-2xl border border-stone-900/10 dark:border-0 bg-[#f5efe6]/75 dark:bg-white/[0.04] backdrop-blur-md shadow-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 transition-all hover:bg-[#ebe1d3]/85 dark:hover:bg-white/[0.07]"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-slate-100">{item.author}</span>
-                      <span className="text-slate-500 font-mono text-[11px]">{item.time}</span>
+                      <span className="font-bold text-[#1f2428] dark:text-slate-100">{item.author}</span>
+                      <span className="text-[#4b5563] dark:text-slate-500 font-mono text-[11px]">{item.time}</span>
                     </div>
-                    <p className="text-sm text-slate-300">{item.message}</p>
-                    <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#FF5A1F] font-mono">
+                    <p className="text-sm text-[#374151] dark:text-slate-300">{item.message}</p>
+                    <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#c2410c] dark:text-[#FF5A1F] font-mono font-semibold">
                       <span>Tuned to {item.station}</span>
                     </div>
                   </div>
@@ -1249,7 +1326,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-0 bg-white dark:bg-transparent relative z-10 transition-colors">
+      <footer className="border-t border-stone-900/10 dark:border-0 bg-transparent relative z-10 transition-colors">
         <div className="mx-auto max-w-[1320px] px-6 py-8 space-y-6">
           <AdSlot format="horizontal" slotId="footer-banner" />
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -1260,7 +1337,11 @@ export default function App() {
                 className="h-7 w-auto object-contain shrink-0"
               />
               <img
-                src="/assets/aistudio/Name_cutout_dfe81b4c.png"
+                src={
+                  isDarkMode
+                    ? '/assets/aistudio/Name_cutout_dfe81b4c.png'
+                    : '/assets/aistudio/Name_for_day-cutout_-_Copy_e2a9b44d.png'
+                }
                 alt="Radio Nerve"
                 className="h-5 w-auto object-contain shrink-0"
               />

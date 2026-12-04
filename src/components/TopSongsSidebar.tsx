@@ -200,7 +200,7 @@ export function TopSongsSidebar({
       className="flex flex-col rounded-3xl border-0 bg-transparent shadow-none overflow-hidden transition-colors"
     >
       {/* Column Header with Uniform Aligned Levels */}
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-zinc-200 dark:border-white/10 space-y-2 shrink-0">
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-stone-900/15 dark:border-white/10 space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2 h-5">
           <div className="flex items-center gap-1.5 min-w-0">
             {variant === 'timeframe' ? (
@@ -208,11 +208,11 @@ export function TopSongsSidebar({
             ) : (
               <Globe className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" />
             )}
-            <h4 className="font-display text-xs font-bold tracking-tight text-zinc-900 dark:text-white truncate">
+            <h4 className="font-display text-xs font-bold tracking-tight text-[#1f2428] dark:text-white truncate">
               {variant === 'timeframe' ? 'Top Songs' : 'Local & Genre Top'}
             </h4>
           </div>
-          <span className="font-mono text-[10px] text-zinc-500 tabular-nums shrink-0">
+          <span className="font-mono text-[10px] text-[#4b5563] dark:text-zinc-500 tabular-nums shrink-0">
             Top 20 · Audio Only
           </span>
         </div>
@@ -222,7 +222,7 @@ export function TopSongsSidebar({
             <div
               role="tablist"
               aria-label="Top Songs Timeframe"
-              className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/10 h-[29px] items-center"
+              className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-stone-900/5 dark:bg-white/[0.04] border border-stone-900/10 dark:border-white/10 h-[29px] items-center"
             >
               {(
                 [
@@ -241,8 +241,8 @@ export function TopSongsSidebar({
                     onClick={() => setTimeframeTab(tab.id)}
                     className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                        : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        : 'bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
                     }`}
                   >
                     {tab.label}
@@ -276,8 +276,8 @@ export function TopSongsSidebar({
                     onClick={() => setContextTab(tab.id)}
                     className={`px-2 py-1 rounded-xl border-0 text-[10px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? 'bg-slate-900 text-white dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-                        : 'bg-white hover:bg-slate-100 text-slate-900 dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        ? 'bg-[#1f2428] text-[#f5efe6] dark:bg-[#FF5A1F] dark:text-black shadow-[0_6px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
+                        : 'bg-[#f5efe6]/90 hover:bg-[#ebe1d3] text-[#1f2428] dark:bg-[#0B0E14] dark:hover:bg-[#161B26] dark:text-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
                     }`}
                   >
                     {tab.label}
@@ -291,10 +291,10 @@ export function TopSongsSidebar({
                 aria-label="Select Country for Top Songs"
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
+                className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {TOP_SONG_COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
+                  <option key={c.code} value={c.code} className="bg-[#f5efe6] dark:bg-black text-[#1f2428] dark:text-white">
                     {c.name}
                   </option>
                 ))}
@@ -307,10 +307,10 @@ export function TopSongsSidebar({
                   setLocalGenreId(e.target.value);
                   onChangeGenreId?.(e.target.value);
                 }}
-                className="w-full rounded-xl border-0 bg-zinc-50 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
+                className="w-full rounded-xl border border-stone-900/15 dark:border-0 bg-[#f5efe6]/90 dark:bg-white/[0.07] backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 focus:ring-1 focus:ring-[#FF5A1F] focus:outline-none cursor-pointer h-[29px]"
               >
                 {WORLD_GENRE_CATEGORIES.map((g) => (
-                  <option key={g.id} value={g.id} className="bg-white dark:bg-black text-zinc-900 dark:text-white">
+                  <option key={g.id} value={g.id} className="bg-[#f5efe6] dark:bg-black text-[#1f2428] dark:text-white">
                     {g.name}
                   </option>
                 ))}
@@ -319,34 +319,34 @@ export function TopSongsSidebar({
           </div>
         )}
 
-        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate pt-1">{subtitle}</p>
+        <p className="text-[10px] text-[#374151] dark:text-zinc-400 truncate pt-1">{subtitle}</p>
       </div>
 
-      {/* Scrollable Vertical Song List: strictly audio-only controls (no video boxes or thumbnails) */}
-      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-zinc-200 dark:divide-white/[0.06]">
+      {/* Scrollable Vertical Song List: Square Original Thumbnail + Play Triangle Overlay + 2x Row Spacing */}
+      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-stone-900/10 dark:divide-white/[0.06]">
         {isLoading ? (
-          <div className="p-2.5 space-y-2">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-2.5 py-1">
-                <div className="w-4 h-3 rounded bg-white/10 animate-pulse shrink-0" />
-                <div className="w-7 h-7 rounded-full bg-white/10 animate-pulse shrink-0" />
-                <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-2.5 w-3/4 rounded bg-white/10 animate-pulse" />
-                  <div className="h-2 w-1/2 rounded bg-white/5 animate-pulse" />
+          <div className="p-3 space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3.5 min-h-[88px] py-3">
+                <div className="w-5 h-3.5 rounded bg-stone-900/10 dark:bg-white/10 animate-pulse shrink-0" />
+                <div className="w-16 h-16 rounded-lg bg-stone-900/10 dark:bg-white/10 animate-pulse shrink-0" />
+                <div className="flex-1 space-y-2 min-w-0">
+                  <div className="h-3 w-3/4 rounded bg-stone-900/10 dark:bg-white/10 animate-pulse" />
+                  <div className="h-2.5 w-1/2 rounded bg-stone-900/5 dark:bg-white/5 animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         ) : hasError || songs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center p-5 text-center gap-2.5">
-            <Music2 className="w-5 h-5 text-zinc-600" />
-            <p className="text-xs text-zinc-400">
+            <Music2 className="w-5 h-5 text-[#4b5563] dark:text-zinc-600" />
+            <p className="text-xs text-[#374151] dark:text-zinc-400">
               {hasError ? 'Unable to load chart right now.' : 'No chart entries available.'}
             </p>
             <button
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-white/35 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-900/20 dark:border-white/15 bg-[#f5efe6]/85 dark:bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#1f2428] dark:text-zinc-200 hover:border-stone-900/35 dark:hover:border-white/35 dark:hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Retry</span>
@@ -368,20 +368,20 @@ export function TopSongsSidebar({
             return (
               <div
                 key={song.id}
-                className={`group flex items-center gap-2.5 px-3 py-2 transition-colors ${
-                  isPreviewing ? 'bg-[#FF5A1F]/10' : 'hover:bg-white/[0.04]'
+                className={`group flex items-center gap-3.5 px-3.5 py-3.5 min-h-[92px] transition-colors ${
+                  isPreviewing ? 'bg-[#FF5A1F]/15 dark:bg-[#FF5A1F]/10' : 'hover:bg-stone-900/5 dark:hover:bg-white/[0.04]'
                 }`}
               >
                 {/* Rank */}
                 <span
-                  className={`w-4 text-right font-mono text-[10px] font-semibold tabular-nums shrink-0 ${
-                    song.rank <= 3 || isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-500'
+                  className={`w-5 text-right font-mono text-xs font-semibold tabular-nums shrink-0 ${
+                    song.rank <= 3 || isPreviewing ? 'text-[#c2410c] dark:text-[#FF5A1F]' : 'text-[#4b5563] dark:text-zinc-500'
                   }`}
                 >
                   {String(song.rank).padStart(2, '0')}
                 </span>
 
-                {/* Pure Audio-Only Play/Pause Button (No Video Box or Thumbnail Container) */}
+                {/* Square Original Song Thumbnail with Little Play Triangle Logo on Top */}
                 <button
                   type="button"
                   onClick={() => onTogglePreview(song)}
@@ -391,40 +391,71 @@ export function TopSongsSidebar({
                       ? `Pause audio of ${song.title}`
                       : `Play audio of ${song.title}`
                   }
-                  className={`relative w-8 h-8 rounded-full flex items-center justify-center border shrink-0 transition-all ${
+                  className={`relative w-16 h-16 aspect-square rounded-lg overflow-hidden border shrink-0 transition-all shadow-sm ${
                     isPreviewing
-                      ? 'border-[#FF5A1F] bg-[#FF5A1F] text-black shadow-[0_0_12px_rgba(255,90,31,0.5)]'
-                      : 'border-white/15 bg-white/[0.05] text-zinc-200 group-hover:border-[#FF5A1F]/60 group-hover:text-white'
-                  } ${hasPlayableSource ? 'cursor-pointer' : 'cursor-default opacity-50'}`}
+                      ? 'border-[#FF5A1F] ring-2 ring-[#FF5A1F]/50 shadow-[0_0_14px_rgba(255,90,31,0.45)]'
+                      : 'border-stone-900/20 dark:border-white/15 group-hover:border-[#FF5A1F]'
+                  } ${hasPlayableSource ? 'cursor-pointer' : 'cursor-default opacity-60'}`}
                 >
-                  {isPreviewing ? (
-                    <Pause className="w-3.5 h-3.5 fill-current" />
-                  ) : (
-                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                  )}
+                  <SongOriginalThumbnail
+                    artwork={song.artwork}
+                    title={song.title}
+                    artist={song.artist}
+                  />
+
+                  {/* Subtle dark gradient scrim for crisp play triangle visibility */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors"
+                  />
+
+                  {/* Little Play Triangle Logo on Top of Thumbnail */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 flex items-center justify-center`}
+                  >
+                    <span
+                      className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110 shadow-md ${
+                        isPreviewing
+                          ? 'bg-[#FF5A1F] text-black'
+                          : 'bg-black/70 text-white border border-white/30 group-hover:bg-[#FF5A1F] group-hover:text-black group-hover:border-transparent'
+                      }`}
+                    >
+                      {isPreviewing ? (
+                        <Pause className="w-3 h-3 fill-current" />
+                      ) : (
+                        <Play className="w-3 h-3 fill-current ml-0.5" />
+                      )}
+                    </span>
+                  </span>
                 </button>
 
                 {/* Track Title, Artist & Active Audio Indicator */}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p
-                      className={`text-[11px] font-semibold leading-tight truncate ${
-                        isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-100'
+                      className={`text-xs sm:text-[13px] font-semibold leading-snug truncate ${
+                        isPreviewing ? 'text-[#c2410c] dark:text-[#FF5A1F]' : 'text-[#1f2428] dark:text-zinc-100'
                       }`}
                       title={song.title}
                     >
                       {song.title}
                     </p>
                     {isPreviewing && (
-                      <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold text-[#FF5A1F] shrink-0 animate-pulse">
+                      <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold text-[#c2410c] dark:text-[#FF5A1F] shrink-0 animate-pulse">
                         <Volume2 className="w-2.5 h-2.5" />
                         <span>LIVE AUDIO</span>
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-zinc-400 truncate mt-0.5" title={song.artist}>
+                  <p className="text-[11px] text-[#374151] dark:text-zinc-400 truncate" title={song.artist}>
                     {song.artist}
                   </p>
+                  {song.album && (
+                    <p className="text-[10px] text-[#4b5563] dark:text-zinc-500 truncate" title={song.album}>
+                      {song.album}
+                    </p>
+                  )}
                 </div>
 
                 {/* Subtle Fallback Button/Link when direct/hidden audio is blocked or for external YouTube Music listening */}
@@ -434,7 +465,7 @@ export function TopSongsSidebar({
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Audio stream restricted — Open directly on YouTube Music"
-                    className="inline-flex items-center gap-1 rounded-md border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-black transition-colors shrink-0"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold text-[#c2410c] dark:text-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-black transition-colors shrink-0"
                   >
                     <span>YT Music</span>
                     <ExternalLink className="w-2.5 h-2.5" />
@@ -446,9 +477,9 @@ export function TopSongsSidebar({
                     rel="noopener noreferrer"
                     aria-label={`Listen to ${song.title} by ${song.artist} on YouTube Music`}
                     title="Open on YouTube Music"
-                    className="p-1 rounded text-zinc-500 hover:text-white transition-colors shrink-0"
+                    className="p-1.5 rounded text-[#4b5563] hover:text-[#1f2428] dark:text-zinc-500 dark:hover:text-white transition-colors shrink-0"
                   >
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
               </div>
@@ -457,5 +488,63 @@ export function TopSongsSidebar({
         )}
       </div>
     </aside>
+  );
+}
+
+export function SongOriginalThumbnail({
+  artwork,
+  title,
+  artist,
+}: {
+  artwork?: string | null;
+  title: string;
+  artist: string;
+}) {
+  const [resolvedUrl, setResolvedUrl] = useState<string>(artwork || '');
+  const [failed, setFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setFailed(false);
+    if (artwork && artwork.trim().length > 0) {
+      setResolvedUrl(artwork.trim());
+      return;
+    }
+
+    let active = true;
+    const term = `${title} ${artist}`.trim();
+    if (!term) return;
+
+    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=1`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        const found = data?.results?.[0]?.artworkUrl100;
+        if (found) {
+          setResolvedUrl(String(found).replace('100x100bb', '300x300bb'));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [artwork, title, artist]);
+
+  if (!resolvedUrl || failed) {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-zinc-800 via-zinc-900 to-black flex items-center justify-center">
+        <Music2 className="w-5 h-5 text-[#FF5A1F]/80" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolvedUrl}
+      alt={`${title} by ${artist}`}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover block"
+    />
   );
 }

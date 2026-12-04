@@ -106,9 +106,9 @@ export function RadioSwitcherContainer({
         )}
       </div>
 
-      {/* Bottom Radio Types Switcher Panel (Console, Cassette, Handset) */}
+      {/* Bottom Radio Types Switcher Panel (Console, Cassette, Handset) — strictly transparent container & buttons showing only image and name */}
       <div
-        className="flex items-center justify-center gap-2.5 mt-3 z-10 px-3 py-1.5 rounded-xl bg-black/30 backdrop-blur-xs border border-white/10"
+        className="flex items-center justify-center gap-3 mt-3 z-10 px-3 py-1.5 bg-transparent border-0 shadow-none"
         role="tablist"
         aria-label="Select radio design format"
       >
@@ -122,14 +122,14 @@ export function RadioSwitcherContainer({
               aria-selected={isActive}
               onClick={() => handleSelectDesign(idx)}
               title={d.name}
-              className={`flex flex-col items-center justify-center p-1.5 rounded-lg transition-all duration-150 cursor-pointer border focus-visible:outline-none ${
+              className={`flex flex-col items-center justify-center p-1.5 transition-all duration-150 cursor-pointer border-0 bg-transparent shadow-none focus-visible:outline-none ${
                 isActive
-                  ? 'border-[#FF5A1F] bg-[#FF5A1F]/10 shadow-[0_0_10px_rgba(255,90,31,0.35)] scale-105'
-                  : 'border-white/10 bg-black/20 hover:border-white/30 hover:bg-white/10 opacity-80 hover:opacity-100'
+                  ? 'scale-110 opacity-100'
+                  : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             >
               {/* Crisp Miniature Radio Thumbnail */}
-              <div className="w-10 h-7 rounded flex items-center justify-center relative overflow-hidden bg-black/20 p-0.5">
+              <div className="w-10 h-7 flex items-center justify-center relative overflow-visible bg-transparent p-0.5">
                 {idx === 0 && (
                   <div className="w-full h-full p-0.5 flex flex-col justify-between border border-[#E8C177]/55 rounded-xs bg-[#16120D]">
                     <div className="flex items-center justify-between px-0.5">
@@ -161,14 +161,16 @@ export function RadioSwitcherContainer({
                   <img
                     src="/assets/aistudio/vintage_handset_radio.png"
                     alt="Handset"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain scale-[1.3] origin-center"
                   />
                 )}
               </div>
 
               <span
-                className={`text-[9px] font-mono mt-0.5 tracking-tight font-medium ${
-                  isActive ? 'text-[#FF5A1F] font-bold' : 'text-slate-400'
+                className={`text-[10px] font-mono mt-0.5 tracking-tight ${
+                  isActive
+                    ? 'text-[#FF5A1F] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
+                    : 'text-[#1f2428] dark:text-slate-200 font-semibold'
                 }`}
               >
                 {d.shortLabel}

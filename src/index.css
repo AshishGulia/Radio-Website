@@ -9,11 +9,11 @@
 }
 
 :root {
-  --bg-main: #030408;
-  --bg-card: rgba(18, 20, 28, 0.78);
-  --text-main: #F4F4F5;
-  --text-muted: #A1A1AA;
-  --border-color: #27272A;
+  --bg-main: #7E563A;
+  --bg-card: rgba(244, 236, 224, 0.78);
+  --text-main: #1f2428;
+  --text-muted: #374151;
+  --border-color: rgba(31, 36, 40, 0.16);
 }
 
 .dark {
@@ -28,11 +28,11 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: transparent;
+    background-color: var(--bg-main);
   }
 
   body {
-    background-color: transparent;
+    background-color: var(--bg-main);
     color: var(--text-main);
     margin: 0;
     transition: color 200ms ease;
