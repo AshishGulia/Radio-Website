@@ -632,7 +632,7 @@ export default function App() {
 
       {/* Top Bar */}
       <header className="absolute top-0 left-0 right-0 z-30 border-0 outline-none ring-0 shadow-none bg-transparent backdrop-blur-none transition-colors">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-3 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+        <div className="w-full flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-8 lg:px-12 py-3.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
           <a
             href="#tuner"
             onClick={handleOpenLiveTuner}
@@ -901,16 +901,18 @@ export default function App() {
       <main className="relative z-10 bg-[#F8F9FA] dark:bg-transparent transition-colors">
         {/* Tuner Section with Upper Background Video (Strictly Below Top Ribbon) & Pure Black Lower Website */}
         <section id="tuner" className="relative overflow-hidden border-0 bg-[#F8F9FA] dark:bg-transparent transition-colors">
-          {/* Upper-Hero Background Video starting directly below the top ribbon, running behind Cassette and Handset views as well with smooth vertical gradient mask */}
+          {/* Upper-Hero Background Video starting directly below the top ribbon with left & right border vignette only (Earth completely untouched) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-[#030408]"
+            className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-transparent"
           >
             <div
-              className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-[#030408]"
+              className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
               style={{
-                WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%), linear-gradient(to bottom, black 70%, transparent 100%)',
-                maskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%), linear-gradient(to bottom, black 70%, transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 4%, rgba(0, 0, 0, 0.7) 10%, black 18%, black 82%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 0.2) 96%, transparent 100%)',
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 4%, rgba(0, 0, 0, 0.7) 10%, black 18%, black 82%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 0.2) 96%, transparent 100%)',
               }}
             >
               <video
@@ -922,6 +924,16 @@ export default function App() {
                 playsInline
                 preload="auto"
                 className="max-w-full max-h-full w-auto h-auto object-contain object-center block"
+              />
+
+              {/* Left and right border vignette only — Earth in the center remains completely untouched */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 w-24 sm:w-36 pointer-events-none bg-gradient-to-r from-[#030408]/90 via-[#030408]/30 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-0 right-0 w-24 sm:w-36 pointer-events-none bg-gradient-to-l from-[#030408]/90 via-[#030408]/30 to-transparent"
               />
             </div>
           </div>
