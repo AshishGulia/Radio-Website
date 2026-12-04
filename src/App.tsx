@@ -785,30 +785,24 @@ export default function App() {
           {designIndex === 0 && (
             <div
               aria-hidden="true"
-              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-transparent"
+              className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none select-none z-0 overflow-hidden bg-[#030408]"
             >
               <div
-                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden bg-transparent"
+                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-[#030408]"
                 style={{
-                  WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%)',
-                  maskImage: 'radial-gradient(ellipse at center 45%, black 45%, transparent 85%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse at center 45%, black 50%, transparent 90%)',
+                  maskImage: 'radial-gradient(ellipse at center 45%, black 50%, transparent 90%)',
                 }}
               >
                 <video
                   ref={bgVideoRef}
-                  key={bgVideoSrc}
-                  src={bgVideoSrc}
+                  src="/assets/aistudio/gemini_generated_video_a075340e_011d065d.mp4"
                   autoPlay
                   loop
                   muted
                   playsInline
                   preload="auto"
-                  onError={() => {
-                    if (bgVideoSrc !== '/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4') {
-                      setBgVideoSrc('/assets/aistudio/gemini_generated_video_2cf778d2_15a62ec3.mp4');
-                    }
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover object-center block"
+                  className="max-w-full max-h-full w-auto h-auto object-contain object-center block"
                 />
               </div>
             </div>
