@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Globe, Music2, Pause, Play, RefreshCw, TrendingUp } from 'lucide-react';
+import { ExternalLink, Globe, Music2, Pause, Play, RefreshCw, TrendingUp, Volume2 } from 'lucide-react';
 import { WORLD_GENRE_CATEGORIES } from '../data/genres';
-import { ResilientImage } from './ResilientImage';
 
 export interface TopSongEntry {
   id: string;
@@ -11,6 +10,9 @@ export interface TopSongEntry {
   album: string;
   artwork: string;
   previewUrl: string | null;
+  audioUrl?: string | null;
+  youtubeId?: string | null;
+  youtubeUrl?: string | null;
   externalUrl: string;
 }
 
@@ -109,6 +111,7 @@ interface TopSongsSidebarProps {
   onChangeGenreId?: (genreId: string) => void;
   playingSongId: string | null;
   onTogglePreview: (song: TopSongEntry) => void;
+  fallbackBlockedIds?: Record<string, boolean>;
 }
 
 type TimeframeTab = 'today' | 'week' | 'year';
@@ -120,6 +123,7 @@ export function TopSongsSidebar({
   onChangeGenreId,
   playingSongId,
   onTogglePreview,
+  fallbackBlockedIds = {},
 }: TopSongsSidebarProps) {
   const [timeframeTab, setTimeframeTab] = useState<TimeframeTab>('today');
   const [contextTab, setContextTab] = useState<ContextTab>('country');
@@ -209,7 +213,7 @@ export function TopSongsSidebar({
             </h4>
           </div>
           <span className="font-mono text-[10px] text-zinc-500 tabular-nums shrink-0">
-            Top 20
+            Top 20 · Audio Only
           </span>
         </div>
 
@@ -318,14 +322,14 @@ export function TopSongsSidebar({
         <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate pt-1">{subtitle}</p>
       </div>
 
-      {/* Scrollable Vertical Song List: exactly 10 songs shown at once in view, rest in scroll down */}
+      {/* Scrollable Vertical Song List: strictly audio-only controls (no video boxes or thumbnails) */}
       <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-zinc-200 dark:divide-white/[0.06]">
         {isLoading ? (
           <div className="p-2.5 space-y-2">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className="flex items-center gap-2.5 py-1">
                 <div className="w-4 h-3 rounded bg-white/10 animate-pulse shrink-0" />
-                <div className="w-9 h-9 rounded-md bg-white/10 animate-pulse shrink-0" />
+                <div className="w-7 h-7 rounded-full bg-white/10 animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-2.5 w-3/4 rounded bg-white/10 animate-pulse" />
                   <div className="h-2 w-1/2 rounded bg-white/5 animate-pulse" />
@@ -351,9 +355,15 @@ export function TopSongsSidebar({
         ) : (
           songs.map((song) => {
             const isPreviewing = playingSongId === song.id;
-            const ytMusicUrl = `https://music.youtube.com/search?q=${encodeURIComponent(
-              `${song.title} ${song.artist}`
-            )}`;
+            const isBlockedOrUnavailable = Boolean(fallbackBlockedIds[song.id]);
+            const hasPlayableSource = Boolean(
+              song.audioUrl || song.previewUrl || song.youtubeId || song.youtubeUrl || song.title
+            );
+            const ytMusicUrl =
+              song.youtubeUrl ||
+              (song.youtubeId
+                ? `https://music.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}`
+                : `https://music.youtube.com/search?q=${encodeURIComponent(`${song.title} ${song.artist}`)}`);
 
             return (
               <div
@@ -371,74 +381,76 @@ export function TopSongsSidebar({
                   {String(song.rank).padStart(2, '0')}
                 </span>
 
-                {/* Artwork + Preview Play Overlay */}
+                {/* Pure Audio-Only Play/Pause Button (No Video Box or Thumbnail Container) */}
                 <button
                   type="button"
                   onClick={() => onTogglePreview(song)}
-                  disabled={!song.previewUrl}
+                  disabled={!hasPlayableSource}
                   aria-label={
-                    song.previewUrl
-                      ? isPreviewing
-                        ? `Pause preview of ${song.title}`
-                        : `Play preview of ${song.title}`
-                      : `No preview available for ${song.title}`
-                  }
-                  className={`relative w-9 h-9 rounded-md overflow-hidden border shrink-0 bg-[#0D0D0D] ${
                     isPreviewing
-                      ? 'border-[#FF5A1F]'
-                      : 'border-white/10 group-hover:border-white/25'
-                  } ${song.previewUrl ? 'cursor-pointer' : 'cursor-default'}`}
+                      ? `Pause audio of ${song.title}`
+                      : `Play audio of ${song.title}`
+                  }
+                  className={`relative w-8 h-8 rounded-full flex items-center justify-center border shrink-0 transition-all ${
+                    isPreviewing
+                      ? 'border-[#FF5A1F] bg-[#FF5A1F] text-black shadow-[0_0_12px_rgba(255,90,31,0.5)]'
+                      : 'border-white/15 bg-white/[0.05] text-zinc-200 group-hover:border-[#FF5A1F]/60 group-hover:text-white'
+                  } ${hasPlayableSource ? 'cursor-pointer' : 'cursor-default opacity-50'}`}
                 >
-                  <ResilientImage
-                    src={song.artwork}
-                    alt={`${song.title} cover art`}
-                    title={song.title}
-                    fallbackGradient="linear-gradient(135deg, #27272a 0%, #09090b 100%)"
-                    className="w-full h-full object-cover"
-                  />
-                  {song.previewUrl && (
-                    <span
-                      className={`absolute inset-0 flex items-center justify-center transition-opacity ${
-                        isPreviewing
-                          ? 'bg-black/60 opacity-100'
-                          : 'bg-black/55 opacity-0 group-hover:opacity-100'
-                      }`}
-                    >
-                      {isPreviewing ? (
-                        <Pause className="w-3.5 h-3.5 text-[#FF5A1F] fill-current" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5 text-white fill-current ml-0.5" />
-                      )}
-                    </span>
+                  {isPreviewing ? (
+                    <Pause className="w-3.5 h-3.5 fill-current" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                   )}
                 </button>
 
-                {/* Track Title & Artist */}
+                {/* Track Title, Artist & Active Audio Indicator */}
                 <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-[11px] font-semibold leading-tight truncate ${
-                      isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-100'
-                    }`}
-                    title={song.title}
-                  >
-                    {song.title}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p
+                      className={`text-[11px] font-semibold leading-tight truncate ${
+                        isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-100'
+                      }`}
+                      title={song.title}
+                    >
+                      {song.title}
+                    </p>
+                    {isPreviewing && (
+                      <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold text-[#FF5A1F] shrink-0 animate-pulse">
+                        <Volume2 className="w-2.5 h-2.5" />
+                        <span>LIVE AUDIO</span>
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[10px] text-zinc-400 truncate mt-0.5" title={song.artist}>
                     {song.artist}
                   </p>
                 </div>
 
-                {/* Open Track Link */}
-                <a
-                  href={ytMusicUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Listen to ${song.title} by ${song.artist}`}
-                  title="Listen on YouTube Music"
-                  className="p-1 rounded text-zinc-500 hover:text-white transition-colors shrink-0"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                {/* Subtle Fallback Button/Link when direct/hidden audio is blocked or for external YouTube Music listening */}
+                {isBlockedOrUnavailable ? (
+                  <a
+                    href={ytMusicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Audio stream restricted — Open directly on YouTube Music"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-black transition-colors shrink-0"
+                  >
+                    <span>YT Music</span>
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                ) : (
+                  <a
+                    href={ytMusicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Listen to ${song.title} by ${song.artist} on YouTube Music`}
+                    title="Open on YouTube Music"
+                    className="p-1 rounded text-zinc-500 hover:text-white transition-colors shrink-0"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
               </div>
             );
           })

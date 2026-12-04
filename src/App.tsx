@@ -283,18 +283,39 @@ export default function App() {
     };
   }, [countryFilter, genreFilter]);
 
-  // HTML5 Audio playback handling
+  // HTML5 Audio playback handling with resilient streaming proxy fallback
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlaying && activeStation.url_resolved) {
       setAudioError(null);
-      audio.src = activeStation.url_resolved;
+      const isHttpsDirect = activeStation.url_resolved.startsWith('https://');
+      audio.src = isHttpsDirect
+        ? activeStation.url_resolved
+        : `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
+
+      audio.onerror = () => {
+        // If direct stream fails, auto-fallback to proxy
+        if (!audio.src.includes('/api/stream') && activeStation.url_resolved) {
+          audio.src = `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
+          audio.play().catch(() => {
+            setAudioError('Station currently offline, try another.');
+          });
+        } else {
+          setAudioError('Station currently offline, try another.');
+        }
+      };
+
       audio.play().catch(() => {
-        setAudioError('Station currently offline, try another.');
-        setIsPlaying(false);
-        radioEngine.stop();
+        if (!audio.src.includes('/api/stream') && activeStation.url_resolved) {
+          audio.src = `/api/stream?url=${encodeURIComponent(activeStation.url_resolved)}`;
+          audio.play().catch(() => {
+            setAudioError('Station currently offline, try another.');
+          });
+        } else {
+          setAudioError('Station currently offline, try another.');
+        }
       });
     } else {
       audio.pause();

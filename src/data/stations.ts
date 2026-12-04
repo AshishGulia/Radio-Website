@@ -202,8 +202,74 @@ export async function fetchRadioBrowserStations(options: {
   country?: string;
   tag?: string;
 }): Promise<RadioStation[]> {
-  const limit = options.limit ?? 50;
+  const limit = options.limit ?? 40;
   const offset = options.offset ?? 0;
+
+  // 1. Try server-verified active stations endpoint first to guarantee working streams
+  if (options.country && options.country !== 'All Countries') {
+    try {
+      const qCountry = cleanCountryName(options.country);
+      const vParams = new URLSearchParams({
+        country: qCountry,
+        limit: limit.toString(),
+      });
+      if (options.tag && options.tag !== 'All Genres') {
+        vParams.append('tag', options.tag);
+      }
+      const vRes = await fetch(`/api/verified-stations?${vParams.toString()}`);
+      if (vRes.ok) {
+        const vJson = await vRes.json();
+        if (Array.isArray(vJson.stations) && vJson.stations.length > 0) {
+          return vJson.stations.map((s: RadioBrowserStation, idx: number) => {
+            const lat = 20 + ((idx * 7) % 50) - 25;
+            const lng = -40 + ((idx * 23) % 300) - 150;
+            const primaryTag = s.tags ? s.tags.split(',')[0].trim() : 'Live';
+            const cleanedCountry = cleanCountryName(s.country) || qCountry;
+            return {
+              id: s.stationuuid || `station-${idx}`,
+              frequency: `${(87.5 + (idx % 20) * 0.8).toFixed(1)} MHz`,
+              freqNumeric: Number((87.5 + (idx % 20) * 0.8).toFixed(1)),
+              name: s.name || 'Live FM Station',
+              city: s.state || cleanedCountry || 'Live Broadcast',
+              country: cleanedCountry,
+              region: 'Global',
+              lat,
+              lng,
+              coordLabel: `${Math.abs(lat).toFixed(2)}° N, ${Math.abs(lng).toFixed(2)}° E`,
+              showTitle: primaryTag ? `${primaryTag} Session` : 'Live Broadcast Session',
+              host: s.language || 'Resident DJ',
+              genre: primaryTag || 'Live',
+              bitrate: s.bitrate ? `${s.bitrate} kbps ${s.codec || 'MP3'}` : '320 kbps MP3',
+              schedule: '24/7 Live Stream',
+              description: `Verified active broadcast from ${s.state || cleanedCountry}.`,
+              image: s.favicon && s.favicon.startsWith('https://') ? s.favicon : '',
+              imageAlt: `${s.name} live broadcast booth`,
+              fallbackGradient: 'from-slate-900 via-zinc-900 to-blue-950',
+              url_resolved: s.url_resolved,
+              favicon: s.favicon && s.favicon.startsWith('https://') ? s.favicon : '',
+              tags: s.tags || '',
+              sound: {
+                bpm: 96,
+                chords: [
+                  [261.63, 329.63, 392.0, 493.88],
+                  [220.0, 261.63, 329.63, 392.0],
+                  [174.61, 220.0, 261.63, 329.63],
+                  [196.0, 246.94, 293.66, 349.23],
+                ],
+                arpScale: [523.25, 587.33, 659.25, 783.99, 987.77],
+                waveform: 'triangle' as OscillatorType,
+                filterCutoff: 1200,
+                grooveStyle: 'ambient' as const,
+              },
+            };
+          });
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
   const params = new URLSearchParams({
     limit: limit.toString(),
     offset: offset.toString(),
@@ -216,7 +282,7 @@ export async function fetchRadioBrowserStations(options: {
     params.append('name', options.name.trim());
   }
   if (options.country && options.country !== 'All Countries') {
-    params.append('country', options.country);
+    params.append('country', cleanCountryName(options.country));
   }
   if (options.tag && options.tag !== 'All Genres') {
     params.append('tag', options.tag);
@@ -227,8 +293,8 @@ export async function fetchRadioBrowserStations(options: {
     if (!res.ok) throw new Error('Failed to fetch from Radio-Browser API');
     const data: RadioBrowserStation[] = await res.json();
 
-    // Filter so only stations where url_resolved starts with https:// are displayed
-    const secureStations = data.filter((s) => s.url_resolved && s.url_resolved.startsWith('https://'));
+    // Filter so only stations where url_resolved starts with http or https are displayed
+    const secureStations = data.filter((s) => s.url_resolved && (s.url_resolved.startsWith('https://') || s.url_resolved.startsWith('http://')));
 
     return secureStations.map((s, idx) => {
       const lat = 20 + (idx * 7) % 50 - 25;
@@ -304,9 +370,9 @@ export const RADIO_STATIONS: RadioStation[] = [
     image: '/src/assets/images/station_tokyo_night_1795710073901.jpg',
     imageAlt: 'Intimate Tokyo listening bar and FM radio booth with glowing tube amplifier and vinyl shelves',
     fallbackGradient: 'from-amber-950 via-slate-900 to-indigo-950',
-    url_resolved: 'https://stream.zeno.fm/f3wvbbqmdg8uv',
+    url_resolved: 'https://cast1.torontocast.com:2160/stream',
     favicon: '',
-    tags: 'ambient,synth,tokyo',
+    tags: 'ambient,synth,tokyo,japan',
     sound: {
       bpm: 88,
       chords: [
@@ -342,9 +408,9 @@ export const RADIO_STATIONS: RadioStation[] = [
     image: '/src/assets/images/station_london_session_1795710074320.jpg',
     imageAlt: 'London independent radio studio desk with silver microphone, vinyl crate, and warm tungsten lamp',
     fallbackGradient: 'from-emerald-950 via-slate-900 to-blue-950',
-    url_resolved: 'https://stream.zeno.fm/0r0p77qt3xhvv',
+    url_resolved: 'https://stream.radioparadise.com/mp3-128',
     favicon: '',
-    tags: 'dub,breakbeat,london',
+    tags: 'dub,breakbeat,london,uk',
     sound: {
       bpm: 118,
       chords: [

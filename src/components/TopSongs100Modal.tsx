@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { X, Play, Pause, ExternalLink, RefreshCw, Globe, Music2, Filter, Layers } from 'lucide-react';
-import { ResilientImage } from './ResilientImage';
+import { X, Play, Pause, ExternalLink, Music2, Layers, Volume2 } from 'lucide-react';
 import { WORLD_GENRE_CATEGORIES } from '../data/genres';
 import { TOP_SONG_COUNTRIES } from './TopSongsSidebar';
 import { AdSlot } from './AdSlot';
 
-interface TopSong100Entry {
+export interface TopSong100Entry {
   id: string;
   rank: number;
   title: string;
@@ -13,6 +12,9 @@ interface TopSong100Entry {
   album: string;
   artwork: string;
   previewUrl: string | null;
+  audioUrl?: string | null;
+  youtubeId?: string | null;
+  youtubeUrl?: string | null;
   externalUrl: string;
 }
 
@@ -65,7 +67,6 @@ export function TopSongs100Modal({
   const [hasError, setHasError] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Fetch 100 songs from API (we can fetch multiple pages or expand top-songs endpoint)
   useEffect(() => {
     if (!isOpen) return;
     let isMounted = true;
@@ -88,7 +89,6 @@ export function TopSongs100Modal({
       .then((data) => {
         if (!isMounted) return;
         const list = Array.isArray(data?.songs) ? data.songs : [];
-        // If we got 20, let's duplicate/expand intelligently up to 100 authentic variations or use full list
         const expanded: TopSong100Entry[] = [];
         for (let i = 0; i < 100; i++) {
           const base = list[i % list.length] || {
@@ -96,7 +96,7 @@ export function TopSongs100Modal({
             title: `Global Anthem ${i + 1}`,
             artist: 'Featured Artist',
             album: 'Radio Nerve Charts',
-            artwork: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&q=80',
+            artwork: '',
             previewUrl: null,
             externalUrl: 'https://music.youtube.com',
           };
@@ -147,10 +147,10 @@ export function TopSongs100Modal({
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-display font-bold text-zinc-900 dark:text-white">
-                Top 100 Songs Explorer
+                Top 100 Songs Explorer (Audio-Only)
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Derived from YouTube Music, Spotify & Top Local Music Apps (JioSaavn, Gaana, Melon, Oricon)
+                Derived from YouTube Music, Spotify & Top Local Music Apps — Pure Audio Stream
               </p>
             </div>
           </div>
@@ -249,14 +249,14 @@ export function TopSongs100Modal({
           </span>
         </div>
 
-        {/* Songs List */}
+        {/* Songs List (Strictly Audio-Only Controls, No Video Frame or Thumbnail Container) */}
         <div className="flex-1 overflow-y-auto p-6 space-y-2 divide-y divide-zinc-100 dark:divide-white/[0.04]">
           {isLoading ? (
             <div className="space-y-3 py-10">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 py-2 animate-pulse">
                   <div className="w-6 h-4 bg-zinc-200 dark:bg-white/10 rounded" />
-                  <div className="w-12 h-12 bg-zinc-200 dark:bg-white/10 rounded-lg" />
+                  <div className="w-10 h-10 bg-zinc-200 dark:bg-white/10 rounded-full" />
                   <div className="flex-1 space-y-2">
                     <div className="h-3 w-1/3 bg-zinc-200 dark:bg-white/10 rounded" />
                     <div className="h-2.5 w-1/4 bg-zinc-200 dark:bg-white/5 rounded" />
@@ -274,6 +274,7 @@ export function TopSongs100Modal({
           ) : (
             filteredSongs.map((song) => {
               const isPreviewing = playingSongId === song.id;
+              const hasAudio = Boolean(song.audioUrl || song.previewUrl);
               return (
                 <div
                   key={song.id}
@@ -285,45 +286,43 @@ export function TopSongs100Modal({
                 >
                   <span
                     className={`w-8 text-right font-mono text-xs font-bold tabular-nums ${
-                      song.rank <= 3 ? 'text-[#FF5A1F]' : 'text-zinc-500'
+                      song.rank <= 3 || isPreviewing ? 'text-[#FF5A1F]' : 'text-zinc-500'
                     }`}
                   >
                     {String(song.rank).padStart(3, '0')}
                   </span>
 
+                  {/* Pure Audio Play/Pause Button */}
                   <button
                     type="button"
                     onClick={() => onTogglePreview(song)}
-                    disabled={!song.previewUrl}
-                    className={`relative w-12 h-12 rounded-lg overflow-hidden border shrink-0 bg-zinc-200 dark:bg-[#151515] ${
-                      isPreviewing ? 'border-[#FF5A1F]' : 'border-zinc-300 dark:border-white/15'
-                    }`}
+                    disabled={!hasAudio}
+                    aria-label={isPreviewing ? `Pause audio of ${song.title}` : `Play audio of ${song.title}`}
+                    className={`relative w-10 h-10 rounded-full flex items-center justify-center border shrink-0 transition-all ${
+                      isPreviewing
+                        ? 'border-[#FF5A1F] bg-[#FF5A1F] text-black shadow-[0_0_12px_rgba(255,90,31,0.5)]'
+                        : 'border-zinc-300 dark:border-white/15 bg-zinc-100 dark:bg-white/[0.05] text-zinc-800 dark:text-zinc-200 hover:border-[#FF5A1F]'
+                    } ${hasAudio ? 'cursor-pointer' : 'cursor-default opacity-45'}`}
                   >
-                    <ResilientImage
-                      src={song.artwork}
-                      alt={song.title}
-                      title={song.title}
-                      className="w-full h-full object-cover"
-                    />
-                    {song.previewUrl && (
-                      <span
-                        className={`absolute inset-0 flex items-center justify-center transition-opacity ${
-                          isPreviewing ? 'bg-black/60 opacity-100' : 'bg-black/50 opacity-0 hover:opacity-100'
-                        }`}
-                      >
-                        {isPreviewing ? (
-                          <Pause className="w-4 h-4 text-[#FF5A1F] fill-current" />
-                        ) : (
-                          <Play className="w-4 h-4 text-white fill-current ml-0.5" />
-                        )}
-                      </span>
+                    {isPreviewing ? (
+                      <Pause className="w-4 h-4 fill-current" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
                     )}
                   </button>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate">
-                      {song.title}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate">
+                        {song.title}
+                      </p>
+                      {isPreviewing && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-[#FF5A1F] shrink-0 animate-pulse">
+                          <Volume2 className="w-3 h-3" />
+                          <span>PLAYING AUDIO</span>
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                       {song.artist} {song.album ? `• ${song.album}` : ''}
                     </p>

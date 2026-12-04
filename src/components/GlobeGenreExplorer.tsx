@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Globe2, Heart, Loader2, Play, Radio, X, Layers } from 'lucide-react';
+import { ChevronDown, Globe2, Heart, Loader2, Play, Pause, Radio, X, Layers, Volume2, ExternalLink } from 'lucide-react';
 import { WORLD_GENRE_CATEGORIES, type WorldGenreCategory } from '../data/genres';
 import { fetchRadioBrowserStations, type RadioStation } from '../data/stations';
 import { ResilientImage } from './ResilientImage';
@@ -14,6 +14,14 @@ interface GlobeGenreExplorerProps {
   onOpenTop100?: () => void;
 }
 
+function extractYoutubeId(input?: string | null): string | null {
+  if (!input) return null;
+  const trimmed = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
 export function GlobeGenreExplorer({
   activeStation,
   isPlaying,
@@ -26,7 +34,13 @@ export function GlobeGenreExplorer({
   const [chartGenreId, setChartGenreId] = useState<string>('pop');
   const [topChannels, setTopChannels] = useState<RadioStation[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
+
+  // Single Active Track State (Strict Audio-Only)
+  const [activeSong, setActiveSong] = useState<TopSongEntry | null>(null);
   const [playingSongId, setPlayingSongId] = useState<string | null>(null);
+  const [hiddenYoutubeId, setHiddenYoutubeId] = useState<string | null>(null);
+  const [fallbackBlockedIds, setFallbackBlockedIds] = useState<Record<string, boolean>>({});
+
   const channelsPanelRef = useRef<HTMLDivElement | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -40,30 +54,75 @@ export function GlobeGenreExplorer({
     };
   }, []);
 
-  const handleToggleSongPreview = (song: TopSongEntry) => {
-    if (!song.previewUrl) return;
+  const stopAllTopSongAudio = () => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.src = '';
+    }
+    setHiddenYoutubeId(null);
+    setPlayingSongId(null);
+  };
 
+  const handleToggleSongPreview = (song: TopSongEntry) => {
+    // If clicking the currently playing song, pause/stop it cleanly
     if (playingSongId === song.id) {
-      previewAudioRef.current?.pause();
-      setPlayingSongId(null);
+      stopAllTopSongAudio();
       return;
     }
 
-    if (!previewAudioRef.current) {
-      const audio = new Audio();
-      audio.volume = 0.75;
-      audio.addEventListener('ended', () => setPlayingSongId(null));
-      audio.addEventListener('error', () => setPlayingSongId(null));
-      previewAudioRef.current = audio;
+    // Stop any previous track first so only one song plays at a time
+    stopAllTopSongAudio();
+    setActiveSong(song);
+
+    const directAudioUrl = song.audioUrl || song.previewUrl;
+    const ytId = extractYoutubeId(song.youtubeId) || extractYoutubeId(song.youtubeUrl);
+
+    // 1. Primary: Direct HTML5 audio stream
+    if (directAudioUrl) {
+      if (!previewAudioRef.current) {
+        const audio = new Audio();
+        audio.volume = 0.75;
+        audio.addEventListener('ended', () => {
+          setPlayingSongId(null);
+        });
+        previewAudioRef.current = audio;
+      }
+
+      const audio = previewAudioRef.current;
+      audio.onerror = () => {
+        // Fallback to hidden YouTube audio if available, otherwise mark blocked for subtle YT Music link
+        if (ytId) {
+          setHiddenYoutubeId(ytId);
+          setPlayingSongId(song.id);
+        } else {
+          setPlayingSongId(null);
+          setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
+        }
+      };
+
+      audio.src = directAudioUrl;
+      setPlayingSongId(song.id);
+      audio.play().catch(() => {
+        if (ytId) {
+          setHiddenYoutubeId(ytId);
+          setPlayingSongId(song.id);
+        } else {
+          setPlayingSongId(null);
+          setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
+        }
+      });
+      return;
     }
 
-    const audio = previewAudioRef.current;
-    audio.pause();
-    audio.src = song.previewUrl;
-    setPlayingSongId(song.id);
-    audio.play().catch(() => {
-      setPlayingSongId(null);
-    });
+    // 2. Secondary: Visually-hidden / zero-size offscreen YouTube audio player
+    if (ytId) {
+      setHiddenYoutubeId(ytId);
+      setPlayingSongId(song.id);
+      return;
+    }
+
+    // 3. Fallback: No direct stream or embed available — surface subtle YT Music fallback link
+    setFallbackBlockedIds((prev) => ({ ...prev, [song.id]: true }));
   };
 
   useEffect(() => {
@@ -124,13 +183,38 @@ export function GlobeGenreExplorer({
 
   return (
     <div className="pt-8 border-t border-white/10 space-y-8">
+      {/* Strictly Non-Visual Zero-Size Offscreen Container for YouTube Audio Fallback */}
+      {hiddenYoutubeId && playingSongId && (
+        <div
+          aria-hidden="true"
+          className="sr-only pointer-events-none fixed -left-[9999px] -top-[9999px] w-0 h-0 overflow-hidden opacity-0"
+        >
+          <iframe
+            width="0"
+            height="0"
+            tabIndex={-1}
+            title="Hidden Audio Stream"
+            src={`https://www.youtube.com/embed/${encodeURIComponent(
+              hiddenYoutubeId
+            )}?autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1`}
+            allow="autoplay; encrypted-media"
+            onError={() => {
+              if (activeSong) {
+                setFallbackBlockedIds((prev) => ({ ...prev, [activeSong.id]: true }));
+              }
+              stopAllTopSongAudio();
+            }}
+          />
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Worldwide Genres & Top Charts (A–Z)
           </h3>
           <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
-            Explore Top Songs side by side and click any genre thumbnail to open its Top 50 live channels worldwide.
+            Explore Top Songs side by side in pure audio-only mode and click any genre thumbnail to open its Top 50 live channels worldwide.
           </p>
         </div>
 
@@ -151,12 +235,72 @@ export function GlobeGenreExplorer({
         </div>
       </div>
 
+      {/* Clean Audio-Only Controller Bar when a Top Song is actively playing or selected */}
+      {activeSong && (playingSongId === activeSong.id || fallbackBlockedIds[activeSong.id]) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FF5A1F]/35 bg-black/55 backdrop-blur-xl px-4 py-2.5 text-xs text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => handleToggleSongPreview(activeSong)}
+              aria-label={playingSongId === activeSong.id ? 'Pause Top Song audio' : 'Play Top Song audio'}
+              className="w-8 h-8 rounded-full bg-[#FF5A1F] text-black flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#FF703D] transition-colors"
+            >
+              {playingSongId === activeSong.id ? (
+                <Pause className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              )}
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#FF5A1F] font-semibold">
+                  <Volume2 className="w-3 h-3" />
+                  <span>{playingSongId === activeSong.id ? 'Audio-Only Stream' : 'Stream Restricted'}</span>
+                </span>
+                <span className="text-zinc-600">·</span>
+                <span className="font-semibold text-white truncate">{activeSong.title}</span>
+              </div>
+              <p className="text-[11px] text-zinc-400 truncate">{activeSong.artist}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={
+                activeSong.youtubeUrl ||
+                `https://music.youtube.com/search?q=${encodeURIComponent(
+                  `${activeSong.title} ${activeSong.artist}`
+                )}`
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
+            >
+              <span>Open on YouTube Music</span>
+              <ExternalLink className="w-3 h-3 text-[#FF5A1F]" />
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                stopAllTopSongAudio();
+                setActiveSong(null);
+              }}
+              aria-label="Close audio bar"
+              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Side-by-Side Top Songs (Timeframe) & Local / Genre Top Sidebars */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <TopSongsSidebar
           variant="timeframe"
           playingSongId={playingSongId}
           onTogglePreview={handleToggleSongPreview}
+          fallbackBlockedIds={fallbackBlockedIds}
         />
         <TopSongsSidebar
           variant="context"
@@ -164,6 +308,7 @@ export function GlobeGenreExplorer({
           onChangeGenreId={setChartGenreId}
           playingSongId={playingSongId}
           onTogglePreview={handleToggleSongPreview}
+          fallbackBlockedIds={fallbackBlockedIds}
         />
       </div>
 
