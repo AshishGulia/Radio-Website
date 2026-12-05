@@ -176,7 +176,7 @@ export function RadioSwitcherContainer({
                   <img
                     src="/assets/aistudio/vintage_handset_radio.png"
                     alt="Handset"
-                    className="w-full h-full object-contain scale-[1.3] origin-center"
+                    className="w-full h-full object-contain scale-[1.3] origin-center filter brightness-[0.55] contrast-[1.3]"
                   />
                 )}
               </div>

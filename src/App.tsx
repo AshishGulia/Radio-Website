@@ -1104,7 +1104,7 @@ export default function App() {
             </div>
 
             {/* Wordmark (Name cutout) strictly static + NE VE glitch + 3 precise 50% smaller strobe blinking yellow rings */}
-            <div className="relative inline-flex items-center justify-center animate-ne-ve-glitch">
+            <div className="relative hidden sm:inline-flex items-center justify-center animate-ne-ve-glitch">
               <img
                 src={
                   isDarkMode
@@ -1125,20 +1125,22 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-bold text-black dark:font-medium dark:text-white/80"
+            className="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-bold text-black dark:font-medium dark:text-white/80"
           >
             <a
               href="#tuner"
               onClick={handleOpenLiveTuner}
               className="text-black dark:text-white/80 hover:opacity-75 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              Live Tuner
+              <span className="sm:hidden">Tuner</span>
+              <span className="hidden sm:inline">Live Tuner</span>
             </a>
             <a
               href="#globe"
               className="inline-flex items-center rounded-lg border-0 bg-transparent hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-black dark:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <span>Browse Globe</span>
+              <span className="sm:hidden">Browse</span>
+              <span className="hidden sm:inline">Browse Globe</span>
             </a>
             <a
               href="#broadcasts"
@@ -1372,12 +1374,12 @@ export default function App() {
           >
             {isDarkMode ? (
               <div
-                className="relative w-full max-w-[1280px] aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
+                className="relative w-full max-w-[1280px] h-[210px] sm:aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
                 style={{
                   WebkitMaskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.65) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 100%)',
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 10%, #000 35%, #000 88%, transparent 100%)',
                   maskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.65) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 100%)',
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 10%, #000 35%, #000 88%, transparent 100%)',
                 }}
               >
                 <video
@@ -1389,7 +1391,7 @@ export default function App() {
                   muted
                   playsInline
                   preload="auto"
-                  className="max-w-full max-h-full w-auto h-auto object-contain object-center block brightness-[0.94] contrast-[1.06]"
+                  className="w-full h-full object-cover object-center block brightness-[0.94] contrast-[1.06]"
                   style={{
                     WebkitMaskImage:
                       'linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.2) 5%, rgba(0, 0, 0, 0.72) 13%, #000 22%, #000 78%, rgba(0, 0, 0, 0.72) 87%, rgba(0, 0, 0, 0.2) 95%, transparent 100%)',
@@ -1415,12 +1417,12 @@ export default function App() {
             ) : (
               /* Light Mode: Zero corner/side vignettes — smooth lower-border sand blend only + feathered surrounding-hex patch (#825C41) concealing the white star mark near the astronaut */
               <div
-                className="relative w-full aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
+                className="relative w-full h-[210px] sm:aspect-[16/9] shrink-0 overflow-hidden flex items-center justify-center bg-transparent"
                 style={{
                   WebkitMaskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.82) 78%, rgba(0, 0, 0, 0.36) 89%, transparent 100%)',
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 10%, #000 35%, #000 88%, transparent 100%)',
                   maskImage:
-                    'linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.82) 78%, rgba(0, 0, 0, 0.36) 89%, transparent 100%)',
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 10%, #000 35%, #000 88%, transparent 100%)',
                 }}
               >
                 <video
@@ -1464,12 +1466,12 @@ export default function App() {
             )}
           </div>
 
-          <div className="relative z-10 mx-auto max-w-[1320px] px-6 pt-16 sm:pt-20 lg:pt-24 pb-14 lg:pb-16 space-y-6">
+          <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 pt-10 sm:pt-20 lg:pt-24 pb-10 sm:pb-16 space-y-4 sm:space-y-6">
             <div className="text-center max-w-2xl mx-auto">
               <h1
                 className="font-display font-bold tracking-tight text-black dark:text-slate-100 leading-[1.08]"
                 style={{
-                  fontSize: 'clamp(2rem, 3.5vw, 3.25rem)',
+                  fontSize: 'clamp(1.4rem, 3.5vw, 3.25rem)',
                   textWrap: 'balance',
                 }}
               >
@@ -1477,7 +1479,7 @@ export default function App() {
               </h1>
             </div>
 
-            <div className="w-full max-w-5xl mx-auto scale-[0.88] origin-center my-[-2.5rem] space-y-6">
+            <div className="w-full max-w-5xl mx-auto scale-[0.94] sm:scale-[0.88] origin-center my-[-1rem] sm:my-[-2.5rem] space-y-4 sm:space-y-6">
               {/* Radio Switcher Container (Console, Cassette, Handset) */}
               <div className="relative py-2">
                 <RadioSwitcherContainer
