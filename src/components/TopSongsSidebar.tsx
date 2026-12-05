@@ -152,6 +152,7 @@ export function TopSongsSidebar({
       chart: activeChart,
       country: countryCode,
       genre: localGenreId,
+      limit: '100',
     });
 
     fetch(`/api/top-songs?${params.toString()}`, { signal: controller.signal })
@@ -213,7 +214,7 @@ export function TopSongsSidebar({
             </h4>
           </div>
           <span className="font-mono text-[10px] font-bold text-black dark:text-zinc-500 tabular-nums shrink-0">
-            Top 20 · Audio Only
+            Top 100 · Audio Only
           </span>
         </div>
 
@@ -323,7 +324,7 @@ export function TopSongsSidebar({
       </div>
 
       {/* Scrollable Vertical Song List: Square Original Thumbnail + Play Triangle Overlay + 2x Row Spacing */}
-      <div className="h-[420px] overflow-y-auto dark-thin-scroll divide-y divide-black/20 dark:divide-white/[0.06]">
+      <div className="h-[520px] overflow-y-auto dark-thin-scroll divide-y divide-black/20 dark:divide-white/[0.06]">
         {isLoading ? (
           <div className="p-3 space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (

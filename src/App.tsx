@@ -8,11 +8,14 @@ import {
   Sun,
   Moon,
   UserPlus,
+  Bookmark,
+  X,
 } from 'lucide-react';
 import { radioEngine } from './audio/radioEngine';
 import { WorldWaveSiphonBackdrop } from './components/WorldWaveSiphonBackdrop';
 import { RadioSwitcherContainer } from './components/RadioSwitcherContainer';
 import { ChannelPlayerSegment, type SavedPlaylistSong } from './components/ChannelPlayerSegment';
+import { ResilientImage } from './components/ResilientImage';
 import { GlobeGenreExplorer } from './components/GlobeGenreExplorer';
 import { StableGlobeMap } from './components/StableGlobeMap';
 import { SubtleBackgroundWaves } from './components/SubtleBackgroundWaves';
@@ -136,6 +139,45 @@ export default function App() {
   // Quick filter state for live tuner & globe
   const [genreFilter, setGenreFilter] = useState('All Genres');
   const [countryFilter, setCountryFilter] = useState('All Countries');
+
+  const [quickGenres, setQuickGenres] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_quick_genres_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return ['Ambient', 'Jazz', 'Synthwave', 'Electronic', 'Classical', 'Pop', 'Rock', 'Dub'];
+  });
+  const [quickCountries, setQuickCountries] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('radionerve_quick_countries_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return ['Japan', 'United Kingdom', 'United States', 'Germany', 'Brazil', 'France', 'India', 'Canada'];
+  });
+  const [showEditQuickButtons, setShowEditQuickButtons] = useState(false);
+  const [newQuickGenreInput, setNewQuickGenreInput] = useState('');
+  const [newQuickCountryInput, setNewQuickCountryInput] = useState('');
+  const [showMyDen, setShowMyDen] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('radionerve_quick_genres_v1', JSON.stringify(quickGenres));
+    } catch {}
+  }, [quickGenres]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('radionerve_quick_countries_v1', JSON.stringify(quickCountries));
+    } catch {}
+  }, [quickCountries]);
+
+
 
   // Globe Side Columns State
   const [selectedGlobeGenre, setSelectedGlobeGenre] = useState<string | null>(null);
@@ -859,6 +901,39 @@ export default function App() {
     [playbackMode, activeTopSong, activeStation, fetchLiveLyrics]
   );
 
+  // Media Session API for mobile / iPhone lock screen / Chrome popup media controls
+  useEffect(() => {
+    if ('mediaSession' in navigator) {
+      const title = playbackMode === 'song' && activeTopSong ? activeTopSong.title : (detectedTrack || streamTitle || activeStation.name);
+      const artist = playbackMode === 'song' && activeTopSong ? activeTopSong.artist : (detectedArtist || activeStation.host || activeStation.city);
+      const artwork = playbackMode === 'song' && activeTopSong ? activeTopSong.artwork : activeStation.image;
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title || 'Radio Nerve Broadcast',
+        artist: artist || 'Live Station',
+        album: activeStation.genre || 'Global FM',
+        artwork: [
+          { src: artwork || '/assets/aistudio/Logo_transparent_64601c93.png', sizes: '512x512', type: 'image/png' }
+        ]
+      });
+
+      navigator.mediaSession.setActionHandler('play', handleTogglePlay);
+      navigator.mediaSession.setActionHandler('pause', handleTogglePlay);
+      navigator.mediaSession.setActionHandler('previoustrack', handlePrevStation);
+      navigator.mediaSession.setActionHandler('nexttrack', handleNextStation);
+    }
+  }, [isPlaying, playbackMode, activeTopSong, detectedTrack, detectedArtist, streamTitle, activeStation, handleTogglePlay, handlePrevStation, handleNextStation]);
+
+  // Auto-scroll / screen shift to tuner when filters are applied
+  useEffect(() => {
+    if (genreFilter !== 'All Genres' || countryFilter !== 'All Countries' || selectedGlobeCountry || selectedGlobeGenre) {
+      const el = document.getElementById('tuner');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [genreFilter, countryFilter, selectedGlobeCountry, selectedGlobeGenre]);
+
   const handlePlaySavedSong = useCallback(
     (song: SavedPlaylistSong) => {
       const queueAsEntries: TopSongEntry[] = savedPlaylist.map((item, idx) => ({
@@ -975,6 +1050,8 @@ export default function App() {
                 opacity: 'var(--scroll-lighten, 0)',
               }}
             />
+            {/* Whole background glass panel-like view top to bottom in light mode */}
+            <div className="absolute inset-0 backdrop-blur-[2px] bg-[#FAF4ED]/5 dark:bg-transparent pointer-events-none" />
           </>
         )}
       </div>
@@ -1059,9 +1136,8 @@ export default function App() {
             </a>
             <a
               href="#globe"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-black/35 dark:border-0 bg-transparent hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-black dark:text-white transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center rounded-lg border-0 bg-transparent hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-black dark:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <Globe className="h-3.5 w-3.5 shrink-0 text-black dark:text-white" />
               <span>Browse Globe</span>
             </a>
             <a
@@ -1070,6 +1146,13 @@ export default function App() {
             >
               Broadcasts
             </a>
+            <button
+              type="button"
+              onClick={() => setShowMyDen(true)}
+              className="inline-flex items-center rounded-lg border-0 bg-transparent hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-black dark:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>My Den</span>
+            </button>
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -1445,6 +1528,13 @@ export default function App() {
                 onToggleSaveSong={handleToggleSaveSong}
                 onRemoveSavedSong={handleRemoveSavedSong}
                 onPlaySavedSong={handlePlaySavedSong}
+                onSongIdentified={(song) => {
+                  setDetectedArtist(song.artist);
+                  setDetectedTrack(song.title);
+                  setIsLiveSong(true);
+                  setStreamTitle(`${song.artist} - ${song.title}`);
+                  fetchLiveLyrics(song.artist, song.title);
+                }}
               />
             </div>
 
@@ -1452,9 +1542,16 @@ export default function App() {
             <div className="rounded-3xl border-0 bg-transparent shadow-none p-5 space-y-4 transition-colors">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <span className="text-xs font-bold text-black dark:text-zinc-300 uppercase tracking-wide">
-                  Quick Genre & Country Access (Pick in 1-Click)
+                  Quick Genre &amp; Country Access (Pick in 1-Click)
                 </span>
                 <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowEditQuickButtons(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white backdrop-blur-md text-xs font-bold transition-all cursor-pointer shadow-sm"
+                  >
+                    <span>Edit Buttons</span>
+                  </button>
                   <button
                     type="button"
                     onClick={handleToggleCrackle}
@@ -1472,51 +1569,61 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Quick Genre Pills */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {QUICK_GENRES.map((g) => {
-                  const active = genreFilter === g;
-                  return (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => {
-                        setGenreFilter(active ? 'All Genres' : g);
-                      }}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer ${
-                        active
-                          ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
-                          : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
-                      }`}
-                    >
-                      <Zap className="h-3 w-3 text-black dark:text-[#FF5A1F]" />
-                      <span>{g}</span>
-                    </button>
-                  );
-                })}
+              {/* Quick Genre Scroll Bar */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold text-black dark:text-zinc-400 uppercase tracking-wide">
+                  Quick Genres
+                </span>
+                <div className="overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] flex items-center gap-2 pb-1">
+                  {quickGenres.map((g) => {
+                    const active = genreFilter === g;
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          setGenreFilter(active ? 'All Genres' : g);
+                        }}
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                          active
+                            ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
+                            : 'border border-black/45 dark:border-0 bg-[#f5efe6]/85 hover:bg-[#ebe1d3] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
+                        }`}
+                      >
+                        <Zap className="h-3 w-3 text-black dark:text-[#FF5A1F]" />
+                        <span>{g}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Quick Country Pills */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {QUICK_COUNTRIES.map((c) => {
-                  const active = countryFilter === c;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => {
-                        setCountryFilter(active ? 'All Countries' : c);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer ${
-                        active
-                          ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
-                          : 'border border-black/45 dark:border-0 bg-[#e8dfd1]/90 hover:bg-[#ddd1bf] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
+              {/* Quick Country Scroll Bar */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold text-black dark:text-zinc-400 uppercase tracking-wide">
+                  Quick Countries
+                </span>
+                <div className="overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] flex items-center gap-2 pb-1">
+                  {quickCountries.map((c) => {
+                    const active = countryFilter === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setCountryFilter(active ? 'All Countries' : c);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                          active
+                            ? 'border border-black dark:border-0 bg-black/20 text-black dark:bg-[#FF5A1F]/40 dark:text-white shadow-sm'
+                            : 'border border-black/45 dark:border-0 bg-[#e8dfd1]/90 hover:bg-[#ddd1bf] text-black dark:bg-white/[0.08] dark:hover:bg-white/[0.18] dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)]'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -1772,6 +1879,265 @@ export default function App() {
         playingSongId={playbackMode === 'song' && isPlaying && activeTopSong ? activeTopSong.id : null}
         onTogglePreview={handleToggleSongPlayback}
       />
+
+      {/* My Den Modal (Collection & Playlists) */}
+      {showMyDen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="My Den - Collection and Playlists"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+        >
+          <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#030408]/95 backdrop-blur-2xl p-6 sm:p-7 space-y-6 shadow-[0_24px_80px_rgba(0,0,0,0.8)] text-white max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                <Bookmark className="w-5 h-5 text-[#FF5A1F]" />
+                <h3 className="font-display text-lg font-bold text-white tracking-tight">
+                  My Den — Collection &amp; Playlists
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMyDen(false)}
+                className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              {/* Saved Collection Channels */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Saved Collection Channels ({favorites.length})
+                  </h4>
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {favorites.length === 0 ? (
+                    <p className="text-xs text-zinc-500 py-3 text-center">No saved channels in collection yet.</p>
+                  ) : (
+                    favorites.map((favId) => {
+                      const st = allKnownStations.find((s) => s.id === favId);
+                      if (!st) return null;
+                      return (
+                        <div
+                          key={st.id}
+                          className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] transition-all"
+                        >
+                          <div
+                            onClick={() => {
+                              handleSelectStation(st, true);
+                              setShowMyDen(false);
+                            }}
+                            className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
+                          >
+                            <div className="w-9 h-9 rounded-xl overflow-hidden bg-black/20 shrink-0">
+                              <ResilientImage
+                                src={st.image}
+                                alt={st.name}
+                                title={st.name}
+                                fallbackGradient={st.fallbackGradient}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-white truncate">{st.name}</p>
+                              <p className="text-[10px] text-zinc-400 truncate">{st.city}, {st.country}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => handleToggleFavorite(st.id, e)}
+                            className="text-xs text-red-400 hover:text-red-300 px-2.5 py-1 rounded-lg bg-red-950/30 border border-red-500/20 cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Saved Playlists Songs */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Saved Playlist Songs ({savedPlaylist.length})
+                  </h4>
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {savedPlaylist.length === 0 ? (
+                    <p className="text-xs text-zinc-500 py-3 text-center">No saved songs in playlist yet.</p>
+                  ) : (
+                    savedPlaylist.map((song) => (
+                      <div
+                        key={song.id}
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] transition-all"
+                      >
+                        <div
+                          onClick={() => {
+                            handlePlaySavedSong(song);
+                            setShowMyDen(false);
+                          }}
+                          className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
+                        >
+                          <div className="w-9 h-9 rounded-xl overflow-hidden bg-black/20 shrink-0">
+                            <ResilientImage
+                              src={song.thumbnail}
+                              alt={song.track}
+                              title={song.track}
+                              fallbackGradient="from-blue-600 to-indigo-900"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-white truncate">{song.track}</p>
+                            <p className="text-[10px] text-zinc-400 truncate">{song.artist} · {song.stationName}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSavedSong(song.id)}
+                          className="text-xs text-red-400 hover:text-red-300 px-2.5 py-1 rounded-lg bg-red-950/30 border border-red-500/20 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowMyDen(false)}
+                className="rounded-xl bg-[#FF5A1F] hover:bg-[#FF703D] px-5 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
+              >
+                Close My Den
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Quick Access Buttons Modal */}
+      {showEditQuickButtons && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Customize Quick Access Buttons"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#030408]/95 backdrop-blur-2xl p-6 sm:p-7 space-y-6 shadow-[0_24px_80px_rgba(0,0,0,0.8)] text-white">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <h3 className="font-display text-base font-bold text-white tracking-tight">
+                Customize Quick Access Buttons
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowEditQuickButtons(false)}
+                className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-zinc-300 mb-1.5">Quick Genres</label>
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto mb-2">
+                  {quickGenres.map((g) => (
+                    <span key={g} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 text-xs font-semibold">
+                      <span>{g}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuickGenres(quickGenres.filter((item) => item !== g))}
+                        className="text-zinc-400 hover:text-red-400 ml-1 cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newQuickGenreInput}
+                    onChange={(e) => setNewQuickGenreInput(e.target.value)}
+                    placeholder="Add genre..."
+                    className="flex-1 rounded-xl bg-white/[0.07] px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#FF5A1F]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newQuickGenreInput.trim() && !quickGenres.includes(newQuickGenreInput.trim())) {
+                        setQuickGenres([...quickGenres, newQuickGenreInput.trim()]);
+                        setNewQuickGenreInput('');
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#FF5A1F] text-xs font-bold text-white cursor-pointer"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-300 mb-1.5">Quick Countries</label>
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto mb-2">
+                  {quickCountries.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 text-xs font-semibold">
+                      <span>{c}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuickCountries(quickCountries.filter((item) => item !== c))}
+                        className="text-zinc-400 hover:text-red-400 ml-1 cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newQuickCountryInput}
+                    onChange={(e) => setNewQuickCountryInput(e.target.value)}
+                    placeholder="Add country..."
+                    className="flex-1 rounded-xl bg-white/[0.07] px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#FF5A1F]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newQuickCountryInput.trim() && !quickCountries.includes(newQuickCountryInput.trim())) {
+                        setQuickCountries([...quickCountries, newQuickCountryInput.trim()]);
+                        setNewQuickCountryInput('');
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#FF5A1F] text-xs font-bold text-white cursor-pointer"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowEditQuickButtons(false)}
+                className="rounded-xl bg-[#FF5A1F] hover:bg-[#FF703D] px-5 py-2.5 text-xs font-bold text-white transition-colors cursor-pointer"
+              >
+                Save Quick Access
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
